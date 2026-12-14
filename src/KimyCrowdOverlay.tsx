@@ -92,6 +92,7 @@ async function prepareSprites(source: HTMLElement): Promise<Sprite[]> {
 export default function KimyCrowdOverlay() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const artRef = useRef<HTMLDivElement>(null);
+  const replayRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -100,10 +101,8 @@ export default function KimyCrowdOverlay() {
     if (!canvas || !source || !ctx) return;
 
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    if (motion.matches) return;
 
     let disposed = false;
-    let finished = false;
     let raf = 0;
     let width = 0;
     let height = 270;
@@ -114,7 +113,20 @@ export default function KimyCrowdOverlay() {
     let sprites: Sprite[] = [];
     let lanes: Sprite[][] = [];
     const overlay = canvas.parentElement!;
-    const startingScroll = window.scrollY;
+    let finished = motion.matches || overlay.getBoundingClientRect().bottom <= 0;
+    let startingScroll = window.scrollY;
+    let replaying = false;
+
+    replayRef.current = () => {
+      if (!finished && exitAt === Infinity) return;
+      finished = false;
+      startingScroll = window.scrollY;
+      replaying = !motion.matches;
+      exitAt = Infinity;
+      time = 0;
+      last = 0;
+      wake();
+    };
 
     function wake() {
       if (!disposed && !finished && !document.hidden && !raf && sprites.length) {
@@ -129,14 +141,14 @@ export default function KimyCrowdOverlay() {
       ctx!.setTransform(density, 0, 0, density, 0, 0);
       ctx!.clearRect(0, 0, width, height);
       const out = clamp((time - exitAt) / 0.95);
-      if (out === 1 || motion.matches) {
+      if (out === 1) {
         finished = true;
         return;
       }
 
       const pull = clamp((out * 1.35) ** 1.7);
       const trail = Math.sin(Math.PI * out) ** 0.75;
-      const fade = 1 - smooth((out - 0.12) / 0.82);
+      const fade = (replaying ? smooth(time / 0.45) : 1) * (1 - smooth((out - 0.12) / 0.82));
       const compact = Math.min(1, 0.68 + width / 3900);
       const center = width / 2;
 
@@ -227,7 +239,7 @@ export default function KimyCrowdOverlay() {
         }
         ctx!.globalAlpha = 1;
       }
-      wake();
+      if (!motion.matches) wake();
     }
 
     function onResize() {
@@ -240,6 +252,7 @@ export default function KimyCrowdOverlay() {
     }
     function onScroll() {
       if (
+        motion.matches ||
         finished ||
         window.scrollY - startingScroll < 64 ||
         overlay.getBoundingClientRect().bottom > window.innerHeight - 16
@@ -256,7 +269,6 @@ export default function KimyCrowdOverlay() {
     }
 
     onResize();
-    if (overlay.getBoundingClientRect().bottom <= 0) return;
     void prepareSprites(source)
       .then((art) => {
         if (disposed || !art.length) return;
@@ -282,6 +294,7 @@ export default function KimyCrowdOverlay() {
     window.addEventListener("resize", onResize, { passive: true });
     return () => {
       disposed = true;
+      replayRef.current = null;
       layout.disconnect();
       cancelAnimationFrame(raf);
       document.removeEventListener("visibilitychange", onVisibility);
@@ -291,11 +304,17 @@ export default function KimyCrowdOverlay() {
   }, []);
 
   return (
-    <div className="kimy-crowd-overlay" aria-hidden="true">
+    <div className="kimy-crowd-overlay">
       <div ref={artRef} hidden>
         <LabCrowd />
       </div>
-      <canvas ref={canvasRef} />
+      <canvas ref={canvasRef} aria-hidden="true" />
+      <button
+        type="button"
+        className="crowd-replay"
+        aria-label="Tampilkan kembali tim KimyLab"
+        onClick={() => replayRef.current?.()}
+      />
     </div>
   );
 }
