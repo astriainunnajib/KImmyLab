@@ -86,6 +86,27 @@ function FounderBadge({ founder, index }: { founder: (typeof founders)[number]; 
         </div>
         <div className="lanyard-clip" aria-hidden="true" />
         <div className="lab-badge">
+          <svg
+            className="badge-coat"
+            viewBox="0 0 260 360"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              className="coat-body"
+              d="M6 118 17 45Q19 32 34 26L92 8Q110 3 130 5Q150 3 168 8L226 26Q241 32 243 45L254 118Q256 127 248 130L230 134L230 343Q230 354 219 354H41Q30 354 30 343V134L12 130Q4 127 6 118Z"
+            />
+            <path
+              className="coat-fold"
+              d="M92 8 130 45 168 8 159 35 148 35 153 44 130 60 107 44 112 35 101 35Z"
+            />
+            <path className="coat-neck" d="M112 7H148L130 39Z" />
+            <path
+              className="coat-seams"
+              d="M37 42Q30 71 30 134M223 42Q230 71 230 134M8 114 30 120M230 120 252 114M31 339H229M130 325V353"
+            />
+            <circle className="coat-button" cx="130" cy="346" r="2.2" />
+          </svg>
           <div className="badge-meta" aria-hidden="true">
             <span>KIMYLAB / TIM INTI</span>
             <span>0{index + 1}</span>

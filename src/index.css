@@ -1,6 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=La+Belle+Aurore&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900;1000&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Anton&display=swap");
 @import "tailwindcss";
 
 :root {
@@ -2412,15 +2413,52 @@
 
 .lab-badge {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   width: 100%;
-  padding: 13px 9px 48px;
-  border: 1px solid #d5e2f0;
-  border-radius: 17px;
-  background: linear-gradient(125deg, #fff 37%, #e8f0f9);
+  padding: max(43px, 22cqw) 14% 54px;
+  border-radius: 14px;
   color: #132747;
-  box-shadow: 0 10px 24px #030e262d;
+}
+
+.badge-coat {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 9px 12px #030e2638);
+  pointer-events: none;
+}
+
+.coat-body {
+  fill: #f9fcff;
+  stroke: #b8c9de;
+  stroke-width: 1.5;
+}
+
+.coat-fold {
+  fill: #e7f0f9;
+  stroke: #a9bfd8;
+  stroke-linejoin: round;
+}
+
+.coat-neck {
+  fill: color-mix(in srgb, var(--badge-accent) 22%, #dce7f4);
+}
+
+.coat-seams {
+  fill: none;
+  stroke: #b6c9de;
+  stroke-width: 1.2;
+  stroke-dasharray: 2 2;
+}
+
+.coat-button {
+  fill: #d1deee;
+  stroke: #96aec8;
 }
 
 .badge-meta {
@@ -2428,9 +2466,9 @@
   justify-content: space-between;
   align-items: center;
   gap: 4px;
-  margin: 5px 2px 8px;
+  margin: 0 2px 7px;
   color: #465a75;
-  font: 700 clamp(6px, 4cqw, 10px)/1.3 var(--mono);
+  font: 700 clamp(7px, 3.75cqw, 10px)/1.3 var(--mono);
   letter-spacing: 0.045em;
 }
 
@@ -2438,11 +2476,13 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  aspect-ratio: 1 / 1.23;
+  aspect-ratio: 1 / 1.32;
   border: 1px solid color-mix(in srgb, var(--badge-tone) 35%, var(--border));
   border-radius: 9px;
   overflow: hidden;
   background:
+    repeating-linear-gradient(0deg, transparent 0 17px, var(--border) 17px 18px),
+    repeating-linear-gradient(90deg, transparent 0 17px, var(--border) 17px 18px),
     radial-gradient(
       ellipse at 50% 85%,
       color-mix(in srgb, var(--badge-accent) 32%, transparent),
@@ -2453,11 +2493,14 @@
 
 .badge-role-echo {
   position: absolute;
-  inset: 1% 0 auto;
+  inset: 4% 0 auto;
   color: var(--badge-tone);
   text-align: center;
-  font: 1000 31cqw/1 var(--rounded);
-  letter-spacing: -0.07em;
+  font:
+    400 31cqw/0.98 "Anton",
+    Impact,
+    sans-serif;
+  letter-spacing: -0.035em;
 }
 
 @supports (background-clip: text) {
@@ -2474,7 +2517,7 @@
   position: absolute;
   inset: auto 0 0;
   width: 100%;
-  height: 82%;
+  height: 79%;
   object-fit: contain;
   object-position: center bottom;
   pointer-events: none;
@@ -2535,29 +2578,8 @@
   padding: 14px 4px 0;
 }
 
-.badge-info::before,
-.badge-info::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  width: 28%;
-  height: 64px;
-  background: linear-gradient(120deg, #fff, #d9e5f3);
-  clip-path: polygon(0 0, 100% 0, 73% 38%, 91% 53%, 48% 100%);
-  opacity: 0.7;
-}
-
-.badge-info::before {
-  left: -9px;
-}
-.badge-info::after {
-  right: -9px;
-  transform: scaleX(-1);
-}
-
 .badge-info h3 {
-  font-size: clamp(13px, 8.5cqw, 21px);
+  font-size: clamp(13px, 7.4cqw, 20px);
   line-height: 1.13;
   min-height: 2.25em;
   text-wrap: balance;
@@ -2601,7 +2623,7 @@
   inset: 0;
   display: grid;
   align-items: end;
-  padding: 0 9px 9px;
+  padding: 0 14% 18px;
   border-radius: inherit;
   touch-action: pan-y;
   user-select: none;
@@ -2624,7 +2646,7 @@
   border-radius: 8px;
   background: #fff;
   color: #203556;
-  font: 800 12px var(--rounded);
+  font: 800 clamp(9px, 5cqw, 12px) var(--rounded);
 }
 
 .badge-handle:is(:hover, :focus-visible) span {
