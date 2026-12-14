@@ -78,28 +78,12 @@ function Logo({ footer = false }: { footer?: boolean }) {
   return (
     <a className="brand" href="#beranda" aria-label="KimyLab, kembali ke beranda">
       <span className="brand-icon">
-        <svg viewBox="0 0 30 30" fill="none" aria-hidden="true">
-          <path
-            d="M11.8 6.6h6.4v6.1l5.9 8.5a2.2 2.2 0 0 1-1.8 3.4H7.7a2.2 2.2 0 0 1-1.8-3.4l5.9-8.5Z"
-            fill="#0c3150"
-            stroke="currentColor"
-            strokeWidth="1.55"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M7.3 20.2c3.1-1.7 5.4-1.9 8.4-.6 2.9 1.3 4.6.5 6.1-.2l2.3 3.8H6.4Z"
-            fill="currentColor"
-            opacity=".82"
-          />
-          <path
-            d="M10.4 6.4h9.2M13 17.4h.1m3.9 0h.1"
-            stroke="currentColor"
-            strokeWidth="1.85"
-            strokeLinecap="round"
-          />
-          <circle cx="22.4" cy="9.4" r="1.18" fill="currentColor" />
-          <circle cx="24.5" cy="5.3" r=".8" fill="currentColor" />
-        </svg>
+        <img
+          src={`${import.meta.env.BASE_URL}kimylab-maskot.png`}
+          alt=""
+          width={192}
+          height={192}
+        />
       </span>
       <span className="brand-type">
         Kimy<span>Lab</span>

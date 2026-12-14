@@ -429,9 +429,15 @@ export default function LabCrowd() {
             <stop offset="1" stopColor="#9eb6d4" />
           </linearGradient>
           <linearGradient id="mascot-liquid" x2="1" y2="1">
-            <stop stopColor="#a6fcff" />
-            <stop offset=".6" stopColor="#40e6ee" />
-            <stop offset="1" stopColor="#4587e8" />
+            <stop stopColor="#8cf2eb" />
+            <stop offset=".34" stopColor="#48d4e5" />
+            <stop offset=".69" stopColor="#598ce0" />
+            <stop offset="1" stopColor="#a08cf0" />
+          </linearGradient>
+          <linearGradient id="mascot-glass" x1="0" y1="0" x2="1" y2=".68">
+            <stop stopColor="#e3faff" />
+            <stop offset=".56" stopColor="#c7f2f6" />
+            <stop offset="1" stopColor="#aedaee" />
           </linearGradient>
         </defs>
         <g className="crowd-sparks" stroke="#69eafd" strokeWidth="1.4">
@@ -493,7 +499,7 @@ export default function LabCrowd() {
             <path d="M145 193 L145 201" stroke="#50b7cf" />
             <path
               d="M82 29 H124 V60 Q125 70 133 81 L157 115 Q173 138 155 151 Q141 164 103 164 Q63 165 48 150 Q34 137 49 115 L74 78 Q82 67 82 58Z"
-              fill="#d1faff"
+              fill="url(#mascot-glass)"
             />
             <path
               d="M56 113 Q79 100 102 110 Q129 121 151 111 L158 123 Q170 151 128 157 Q76 165 54 149 Q40 140 51 120Z"
@@ -523,8 +529,8 @@ export default function LabCrowd() {
               stroke="#23526c"
             />
             <path d="M67 113 L74 108 M116 113 L125 108" stroke="#e9ffff" strokeWidth="2.7" />
-            <circle cx="112" cy="70" r="3.6" fill="#8ae6ed" stroke="none" />
-            <circle cx="98" cy="88" r="5" fill="#b1f4f9" stroke="none" />
+            <circle cx="112" cy="70" r="3.6" fill="#9edfea" stroke="none" />
+            <circle cx="98" cy="88" r="5" fill="#b4a6fd" stroke="none" opacity=".85" />
             <path
               d="M198 88 Q194 70 203 66 Q208 65 209 72 L209 83 Q220 78 222 85 Q222 96 212 102 Q201 105 197 96Z"
               fill="#c2f8ff"
