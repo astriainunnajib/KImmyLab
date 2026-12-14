@@ -333,12 +333,9 @@ export default function App() {
               <span className="online-dot" />
               <span>Platform Virtual Lab WebXR (VR + AR) #1 untuk Pelajar & Guru</span>
             </div>
-            <h1 id="hero-title" aria-label="Seru Bereaksi, Aman Berkreasi bersama KimyLab.">
+            <h1 id="hero-title">
               <span className="hero-first">Seru Bereaksi,</span>
-              <span className="hero-gradient">Aman Berkreasi</span>
-              <span className="hero-signature">
-                bersama KimyLab<span>.</span>
-              </span>
+              <span className="hero-gradient">Aman Berkreasi.</span>
             </h1>
             <p className="hero-description">
               Eksplorasi praktikum kimia berbasis WebXR yang menggabungkan Virtual Lab VR 360° dan
@@ -382,18 +379,31 @@ export default function App() {
             </div>
           </div>
           <div className="crowd-scene">
-            <span className="crowd-caption crowd-caption-left" aria-hidden="true">
-              <span /> RUANG PRAKTIKUM 01
-            </span>
-            <span className="crowd-caption crowd-caption-right" aria-hidden="true">
-              <span /> VIRTUAL · INTERAKTIF
-            </span>
-            <div className="crowd-wrap crowd-spacer" aria-hidden="true" />
+            <div className="crowd-orbit" aria-hidden="true" />
+            <div className="crowd-signoff">
+              <span className="signoff-index" aria-hidden="true">
+                FIG. 01 <span /> TIM KIMYLAB
+              </span>
+              <p className="hero-signature">
+                with <strong>KimyLab</strong>
+                <svg viewBox="0 0 232 22" fill="none" aria-hidden="true">
+                  <path
+                    d="M2 17C55 5 141 1 222 6c-37 1-62 6-74 12"
+                    stroke="currentColor"
+                    strokeWidth="1.25"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </p>
+              <span className="signoff-index" aria-hidden="true">
+                3D <span /> VR <span /> AR
+              </span>
+            </div>
+            <KimyCrowdOverlay />
           </div>
         </section>
 
         <section className="partner-strip" aria-label="Kemitraan">
-          <KimyCrowdOverlay />
           <div className="partner-inner wrap">
             <div className="partner-label">
               <span /> PARTNERSHIP WITH <span />

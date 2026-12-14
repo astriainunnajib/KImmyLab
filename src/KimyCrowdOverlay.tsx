@@ -114,7 +114,6 @@ export default function KimyCrowdOverlay() {
     let sprites: Sprite[] = [];
     let lanes: Sprite[][] = [];
     const overlay = canvas.parentElement!;
-    const strip = overlay.parentElement!;
     const startingScroll = window.scrollY;
 
     function wake() {
@@ -243,7 +242,7 @@ export default function KimyCrowdOverlay() {
       if (
         finished ||
         window.scrollY - startingScroll < 64 ||
-        strip.getBoundingClientRect().top > window.innerHeight - 65
+        overlay.getBoundingClientRect().bottom > window.innerHeight - 16
       )
         return;
       exitAt = Math.min(exitAt, time);
@@ -257,7 +256,7 @@ export default function KimyCrowdOverlay() {
     }
 
     onResize();
-    if (strip.getBoundingClientRect().bottom <= 0) return;
+    if (overlay.getBoundingClientRect().bottom <= 0) return;
     void prepareSprites(source)
       .then((art) => {
         if (disposed || !art.length) return;
