@@ -10,6 +10,7 @@ type Person = {
   flip?: boolean;
   glasses?: boolean;
   back?: boolean;
+  doctor?: boolean;
 };
 
 const people: Person[] = [
@@ -163,6 +164,7 @@ const people: Person[] = [
     hair: "#6c68b7",
     shirt: "#727fbd",
     style: "hijab",
+    doctor: true,
     prop: "flask",
     glasses: true,
   },
@@ -219,6 +221,7 @@ const people: Person[] = [
     hair: "#5c4b70",
     shirt: "#6f94c9",
     style: "fade",
+    doctor: true,
     prop: "tube",
     flip: true,
   },
@@ -270,6 +273,7 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
         <g
           className="crowd-person"
           data-prop={p.prop}
+          data-doctor={p.doctor || undefined}
           style={{ animationDelay: `${-index * 0.39}s` }}
           stroke="#10192e"
           strokeWidth="2.5"
@@ -289,6 +293,19 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
           />
           <path d="M74 150 H89 V164 Q82 168 75 163Z" fill="#ccdded" />
           <path d="M85 153 L83 161" stroke={p.shirt} />
+          {p.doctor && (
+            <g>
+              <path
+                d="M43 107v15q0 13 9 13t9-13v-14m-9 27v14q0 14 10 14t10-13v-7"
+                fill="none"
+                stroke="#305373"
+                strokeWidth="2.7"
+              />
+              <circle cx="72" cy="143" r="4.5" fill="#98dce9" />
+              <path d="M76 152h10v7H76z" fill="#edfaff" />
+              <path d="M81 153v5m-2.5-2.5h5" stroke="#467eaa" strokeWidth="1.3" />
+            </g>
+          )}
           {!hijab && (
             <path
               d="M26 61 Q14 57 17 71 Q19 80 28 79 M89 64 Q101 58 99 71 Q97 80 89 81"
@@ -360,7 +377,7 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
               />
               {p.prop === "tube" && (
                 <>
-                  <g transform="rotate(18 129 107)">
+                  <g transform="rotate(9 129 107)">
                     <path d="M119 68 H137 L135 111 Q128 121 121 111Z" fill="#b9f6fd" />
                     <path
                       d="M122 89 Q128 86 135 90 L134 110 Q128 118 123 110Z"
@@ -378,7 +395,7 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
               )}
               {p.prop === "flask" && (
                 <>
-                  <g transform="rotate(16 129 105)">
+                  <g transform="rotate(8 129 105)">
                     <path
                       d="M121 71 H137 M123 72 V85 L109 108 Q107 115 114 117 H145 Q152 115 148 108 L135 85 V72"
                       fill="#bff6fc"

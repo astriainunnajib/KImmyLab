@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import LabCrowd from "./LabCrowd";
 
 const layers = [
+  { scale: 0.58, alpha: 0.44, floor: 126 },
   { scale: 0.68, alpha: 0.58, floor: 165 },
   { scale: 0.8, alpha: 0.76, floor: 200 },
   { scale: 0.92, alpha: 0.93, floor: 242 },
@@ -9,6 +10,10 @@ const layers = [
 ];
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const smooth = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t));
+const assembleTime = 4.4;
+const front = layers.length - 1;
+// Cast assignments follow the order in LabCrowd, with the mascot counted separately.
+const women = new Set([1, 2, 5, 7, 10, 11, 14, 16, 18, 20]);
 
 type Sprite = {
   open: HTMLCanvasElement;
@@ -16,6 +21,8 @@ type Sprite = {
   width: number;
   height: number;
   prop?: string;
+  doctor: boolean;
+  woman: boolean;
 };
 
 function loadArt(markup: string) {
@@ -48,7 +55,7 @@ async function prepareSprites(source: HTMLElement): Promise<Sprite[]> {
   const definitions = source.querySelector("defs");
   const defs = definitions ? serializer.serializeToString(definitions) : "";
   return Promise.all(
-    [...source.querySelectorAll<SVGGElement>(".crowd-person")].map(async (figure) => {
+    [...source.querySelectorAll<SVGGElement>(".crowd-person")].map(async (figure, index) => {
       const mascot = figure.classList.contains("crowd-mascot");
       const width = mascot ? 253 : 154;
       const height = mascot ? 242 : 197;
@@ -57,14 +64,19 @@ async function prepareSprites(source: HTMLElement): Promise<Sprite[]> {
         coat.setAttribute("fill", "url(#coat-shade)");
       }
       const prop = figure.dataset.prop;
-      if (prop === "flask" || prop === "tube") {
-        art.querySelector(".crowd-hand")?.setAttribute("transform", "rotate(-19 94 142)");
-      }
       const drawing = serializer.serializeToString(art);
       const svg = (blurred: boolean) =>
         `<svg xmlns="http://www.w3.org/2000/svg" width="${width * 2}" height="${height * 2}" viewBox="-6 -5 ${width} ${height}" fill="none">${defs}<defs><filter id="depth-softness" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.1 2.3"/></filter></defs><g${blurred ? ' filter="url(#depth-softness)"' : ""}>${drawing}</g></svg>`;
       const [open, soft] = await Promise.all([loadArt(svg(false)), loadArt(svg(true))]);
-      return { open, soft, width, height, prop };
+      return {
+        open,
+        soft,
+        width,
+        height,
+        prop,
+        doctor: figure.dataset.doctor === "true",
+        woman: women.has(index),
+      };
     }),
   );
 }
@@ -90,9 +102,10 @@ export default function KimyCrowdOverlay() {
     let density = 1;
     let last = 0;
     let time = 0;
-    let exitAt = 2.65;
+    let exitAt = Infinity;
     let sprites: Sprite[] = [];
     let subjects: Sprite[] = [];
+    let cast: [Sprite[], Sprite[]] = [[], []];
 
     function wake() {
       if (!disposed && !finished && !document.hidden && !raf && sprites.length) {
@@ -106,38 +119,38 @@ export default function KimyCrowdOverlay() {
       last = now;
       ctx!.setTransform(density, 0, 0, density, 0, 0);
       ctx!.clearRect(0, 0, width, height);
-      const out = clamp((time - exitAt) / 0.68);
+      const out = clamp((time - exitAt) / 0.95);
       if (out === 1 || motion.matches) {
         finished = true;
         return;
       }
 
-      const gather = 1 - (1 - smooth(Math.min(time, exitAt) / 1.7)) ** 2;
+      const gatherTime = Math.min(time, exitAt);
+      const gather = smooth(gatherTime / assembleTime);
       const pull = clamp((out * 1.35) ** 1.7);
       const trail = Math.sin(Math.PI * out) ** 0.75;
       const fade = 1 - smooth((out - 0.12) / 0.82);
       const compact = Math.min(1, 0.65 + width / 3900);
       const center = width / 2;
       const span = Math.max(430, width * 0.52);
-      const count = Math.min(4, Math.max(2, Math.floor((width / 2 + 80) / (123 * compact))));
+      const count = Math.min(6, Math.max(3, Math.floor((width / 2 + 100) / (120 * compact))));
 
       for (const [depth, layer] of layers.entries()) {
         // Depth rows assemble in sequence; neighbors stay at a fixed pitch in each row.
-        const arrival =
-          depth === 3 ? 1 : smooth((Math.min(time, exitAt) - (2 - depth) * 0.21) / 0.85);
-        const pitch = Math.max((141 - (3 - depth) * 12) * compact, span / count);
+        const arrival = depth === front ? 1 : smooth((gatherTime - (front - depth) * 0.28) / 1.75);
+        const pitch = Math.max((141 - (front - depth) * 12) * compact, span / count);
         for (const side of [-1, 1]) {
           for (let slot = count - 1; slot >= 0; slot--) {
-            const index = (depth * 7 + slot * 3 + (side === 1 ? 2 : 0)) % (sprites.length - 1);
+            const pool = cast[(depth + slot + (side === 1 ? 1 : 0)) % 2];
             const sprite =
-              depth === 3 && slot < 2
+              depth === front && slot < 2
                 ? subjects[(side === -1 ? 0 : 2) + slot]
                 : depth === 1 && slot === 0
                   ? sprites[sprites.length - 1]
-                  : sprites[index];
+                  : pool[(depth * 7 + slot + (side === 1 ? 2 : 0)) % pool.length];
             const mascot = sprite.width > 200;
             const scale = layer.scale * compact * (mascot ? 0.76 : 1);
-            const space = (1 - gather) * (80 + depth * 10) * compact;
+            const space = (1 - gather) * Math.min(width * 0.45, 330);
             const stagger = depth % 2 ? pitch * 0.31 : 0;
             const drift = (1 - arrival) * (175 + slot * 12);
             const x =
@@ -148,8 +161,8 @@ export default function KimyCrowdOverlay() {
                   space +
                   drift +
                   pull * (center + 180 + depth * 27 + slot * 8));
-            const stride = Math.sin(time * 7.5 + slot * 0.8 + depth) * (1 - gather) * 3;
-            const pose = depth === 3 && slot < 2 ? Math.sin(time * 3.2 + slot) * 2 * gather : 0;
+            const stride = Math.sin(time * 4.1 + slot * 0.8 + depth) * (1 - gather) * 3;
+            const pose = depth === front && slot < 2 ? Math.sin(time * 2.2 + slot) * 2 * gather : 0;
             const y =
               height -
               (270 - layer.floor) * compact +
@@ -176,15 +189,15 @@ export default function KimyCrowdOverlay() {
             }
             ctx!.globalAlpha = alpha;
             ctx!.drawImage(
-              depth < 2 || out > 0.14 ? sprite.soft : sprite.open,
+              depth < 3 || out > 0.14 ? sprite.soft : sprite.open,
               -sprite.width / 2,
               -sprite.height,
               sprite.width,
               sprite.height,
             );
-            if (!out && depth === 3 && slot < 2) {
+            if (!out && depth === front && slot < 2) {
               const photo = sprite.prop === "camera";
-              const flash = photo ? Math.max(0, 1 - Math.abs(time - 1.38) / 0.17) : 0;
+              const flash = photo ? Math.max(0, 1 - Math.abs(time - 3.65) / 0.17) : 0;
               if (flash > 0) {
                 ctx!.globalAlpha = flash * 0.85;
                 ctx!.fillStyle = "#f3fbff";
@@ -200,7 +213,7 @@ export default function KimyCrowdOverlay() {
                   ctx!.beginPath();
                   ctx!.arc(
                     45 + Math.sin(bubble * 2 + age * 3) * 9,
-                    -118 - age * 47,
+                    -129 - age * 38,
                     2 + bubble,
                     0,
                     Math.PI * 2,
@@ -243,8 +256,8 @@ export default function KimyCrowdOverlay() {
     }
     function onScroll() {
       if (finished || window.scrollY < 64) return;
-      // Scrolling can cue the exit earlier, but never rewinds or replays the scene.
-      exitAt = Math.min(exitAt, Math.max(1.28, time + 0.08));
+      // Once cued, let both sides finish gathering before pulling them apart.
+      exitAt = Math.min(exitAt, Math.max(assembleTime, time));
     }
     function onVisibility() {
       if (document.hidden) {
@@ -260,9 +273,14 @@ export default function KimyCrowdOverlay() {
       .then((art) => {
         if (disposed || !art.length) return;
         sprites = art;
-        subjects = ["camera", "wave", "flask", "tube"].map(
-          (prop) => sprites.find((sprite) => sprite.prop === prop) ?? sprites[0],
-        );
+        const humans = art.slice(0, -1);
+        cast = [humans.filter((sprite) => !sprite.woman), humans.filter((sprite) => sprite.woman)];
+        subjects = [
+          cast[0].find((sprite) => sprite.prop === "camera") ?? cast[0][0],
+          cast[1].find((sprite) => sprite.prop === "wave") ?? cast[1][0],
+          cast[1].find((sprite) => sprite.doctor) ?? cast[1][0],
+          cast[0].find((sprite) => sprite.doctor) ?? cast[0][0],
+        ];
         wake();
       })
       .catch(() => {
