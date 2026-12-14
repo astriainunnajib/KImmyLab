@@ -91,7 +91,9 @@ function Logo({ footer = false }: { footer?: boolean }) {
           height={192}
         />
       </span>
-      <span className="brand-type">KimyLab</span>
+      <span className="brand-type">
+        Kimy<span className="brand-lab">Lab</span>
+      </span>
       {!footer && <span className="brand-tag">WEB XR</span>}
     </a>
   );
@@ -223,11 +225,10 @@ function Impact() {
           [90, "Kepercayaan Diri Praktikum"],
         ].map(([number, label]) => (
           <div key={label}>
-            <strong aria-hidden="true">
+            <strong aria-label={`${number}%`}>
               {Math.round(Number(number) * factor)}
               <span>%</span>
             </strong>
-            <span className="sr-only">{number}% </span>
             <p>{label}</p>
           </div>
         ))}
@@ -437,7 +438,10 @@ export default function App() {
                 FIG. 01 <span /> TIM KIMYLAB
               </span>
               <p className="hero-signature">
-                with <strong>KimyLab</strong>
+                with{" "}
+                <strong>
+                  Kimy<span className="brand-lab">Lab</span>
+                </strong>
                 <svg viewBox="0 0 232 22" fill="none" aria-hidden="true">
                   <path
                     d="M2 17C55 5 141 1 222 6c-37 1-62 6-74 12"
