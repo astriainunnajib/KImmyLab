@@ -393,6 +393,7 @@ export default function App() {
         </section>
 
         <section className="partner-strip" aria-label="Kemitraan">
+          <KimyCrowdOverlay />
           <div className="partner-inner wrap">
             <div className="partner-label">
               <span /> PARTNERSHIP WITH <span />
@@ -522,7 +523,6 @@ export default function App() {
           </a>
         </div>
       </footer>
-      <KimyCrowdOverlay />
     </div>
   );
 }

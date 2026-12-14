@@ -14,6 +14,11 @@ type Sprite = {
   woman: boolean;
 };
 
+function tone(hex: string, target: number[], amount: number) {
+  const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return `rgb(${rgb.map((value, i) => Math.round(value + (target[i] - value) * amount)).join(",")})`;
+}
+
 function loadArt(markup: string) {
   return new Promise<HTMLCanvasElement>((resolve, reject) => {
     const image = new Image();
@@ -52,9 +57,26 @@ async function prepareSprites(source: HTMLElement): Promise<Sprite[]> {
       for (const coat of art.querySelectorAll('[fill="var(--coat)"]')) {
         coat.setAttribute("fill", "url(#coat-shade)");
       }
+      const palette = new Map<string, string>();
+      for (const element of art.querySelectorAll("[fill]")) {
+        const fill = element.getAttribute("fill") ?? "";
+        if (!/^#[0-9a-f]{6}$/i.test(fill)) continue;
+        if (!palette.has(fill)) palette.set(fill, `shade-${palette.size}`);
+        element.setAttribute("fill", `url(#${palette.get(fill)})`);
+      }
+      const shades = [...palette]
+        .map(
+          ([fill, id]) =>
+            `<linearGradient id="${id}" x1="10%" y1="0%" x2="92%" y2="100%">
+          <stop stop-color="${tone(fill, [237, 251, 255], 0.31)}"/>
+          <stop offset="47%" stop-color="${fill}"/>
+          <stop offset="100%" stop-color="${tone(fill, [68, 72, 122], 0.42)}"/>
+        </linearGradient>`,
+        )
+        .join("");
       const drawing = serializer.serializeToString(art);
       const svg = (blurred: boolean) =>
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${width * 2}" height="${height * 2}" viewBox="-6 -5 ${width} ${height}" fill="none">${defs}<defs><filter id="depth-softness" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.1 2.3"/></filter></defs><g${blurred ? ' filter="url(#depth-softness)"' : ""}>${drawing}</g></svg>`;
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width * 2}" height="${height * 2}" viewBox="-6 -5 ${width} ${height}" fill="none">${defs}<defs>${shades}<filter id="depth-softness" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.1 2.3"/></filter></defs><g${blurred ? ' filter="url(#depth-softness)"' : ""}>${drawing}</g></svg>`;
       const [open, soft] = await Promise.all([loadArt(svg(false)), loadArt(svg(true))]);
       return {
         open,
@@ -92,7 +114,8 @@ export default function KimyCrowdOverlay() {
     let sprites: Sprite[] = [];
     let lanes: Sprite[][] = [];
     const overlay = canvas.parentElement!;
-    const controls = document.querySelector(".hero-buttons");
+    const strip = overlay.parentElement!;
+    const startingScroll = window.scrollY;
 
     function wake() {
       if (!disposed && !finished && !document.hidden && !raf && sprites.length) {
@@ -133,8 +156,10 @@ export default function KimyCrowdOverlay() {
         const alpha = fade * (depth === 0 ? 0.76 : depth === 1 ? 0.88 : 1);
         ctx!.save();
         ctx!.translate(x, y);
-        ctx!.rotate(side * out * 0.13);
-        ctx!.scale(direction * size * (1 + trail * 0.12), size);
+        const lean = depth === 4 ? 0 : direction * (0.075 + 0.022 * Math.sin(time * 2 + x * 0.023));
+        ctx!.rotate(lean + side * out * 0.13);
+        ctx!.scale(direction * size * (depth === 4 ? 1 : 0.91) * (1 + trail * 0.12), size);
+        if (depth !== 4) ctx!.transform(1, 0, -0.065, 1, -6, 0);
         for (let ghost = 3; ghost > 0 && trail > 0.02; ghost--) {
           ctx!.globalAlpha = alpha * trail * (0.27 - ghost * 0.045);
           ctx!.drawImage(
@@ -173,14 +198,17 @@ export default function KimyCrowdOverlay() {
           const x = start + (((distance % track) + track) % track);
           const bounce = Math.sin(walkTime * 3.3 + slot * 1.6 + depth) ** 2 * 3;
           // Pin each row by its face line, not its feet, so heads remain readable across lanes.
-          const faceY = 55 + depth * 52 * compact;
+          const faceY = 58 + depth * Math.min(49 * compact, height * 0.14);
           const y = faceY + (sprite.height - 73) * size - bounce;
           paint(sprite, depth, x, y, size, direction, x < center ? -1 : 1);
         }
       }
       const mascot = sprites[sprites.length - 1];
       const mascotSize = 0.92 * compact;
-      const mascotY = 75 + 3 * 52 * compact + (mascot.height - 36) * mascotSize;
+      const mascotY = Math.min(
+        height + 12,
+        105 + 3 * Math.min(49 * compact, height * 0.14) + (mascot.height - 121) * mascotSize,
+      );
       paint(mascot, 4, center, mascotY + Math.sin(walkTime * 1.65) * 2, mascotSize, 1, 1);
 
       if (trail > 0.02) {
@@ -203,8 +231,6 @@ export default function KimyCrowdOverlay() {
     }
 
     function onResize() {
-      const controlsTop = controls?.getBoundingClientRect().top ?? window.innerHeight - 270;
-      overlay.style.height = `${Math.min(window.innerHeight, Math.max(380, window.innerHeight - controlsTop + 50))}px`;
       width = canvas!.clientWidth;
       height = canvas!.clientHeight;
       density = Math.min(window.devicePixelRatio || 1, 3);
@@ -213,7 +239,12 @@ export default function KimyCrowdOverlay() {
       wake();
     }
     function onScroll() {
-      if (finished || window.scrollY < 64) return;
+      if (
+        finished ||
+        window.scrollY - startingScroll < 64 ||
+        strip.getBoundingClientRect().top > window.innerHeight - 65
+      )
+        return;
       exitAt = Math.min(exitAt, time);
     }
     function onVisibility() {
@@ -225,7 +256,7 @@ export default function KimyCrowdOverlay() {
     }
 
     onResize();
-    if (window.scrollY >= 64) return;
+    if (strip.getBoundingClientRect().bottom <= 0) return;
     void prepareSprites(source)
       .then((art) => {
         if (disposed || !art.length) return;
@@ -245,7 +276,7 @@ export default function KimyCrowdOverlay() {
       });
 
     const layout = new ResizeObserver(onResize);
-    if (controls?.parentElement) layout.observe(controls.parentElement);
+    layout.observe(overlay);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
