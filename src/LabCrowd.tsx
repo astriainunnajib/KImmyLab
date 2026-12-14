@@ -10,7 +10,6 @@ type Person = {
   flip?: boolean;
   glasses?: boolean;
   back?: boolean;
-  doctor?: boolean;
 };
 
 const people: Person[] = [
@@ -164,7 +163,6 @@ const people: Person[] = [
     hair: "#6c68b7",
     shirt: "#727fbd",
     style: "hijab",
-    doctor: true,
     prop: "flask",
     glasses: true,
   },
@@ -221,7 +219,6 @@ const people: Person[] = [
     hair: "#5c4b70",
     shirt: "#6f94c9",
     style: "fade",
-    doctor: true,
     prop: "tube",
     flip: true,
   },
@@ -264,6 +261,11 @@ const hairShapes = {
 
 function PersonArt({ person: p, index }: { person: Person; index: number }) {
   const hijab = p.style === "hijab";
+  const prop = p.prop ?? (["reagent", "laptop", "tube", "flask", "camera"] as const)[index % 5];
+  const liquid = ["#b5dcd0", "#bec8f0", "#e9bfcf", "#efd3b2", "#b4dce9"][Math.floor(index / 2) % 5];
+  const faceWidth = [0.91, 1.04, 0.96, 1.09, 0.99][index % 5];
+  const eyes = index % 4;
+  const smile = index % 3;
   return (
     <g
       transform={`translate(${p.x} ${p.y}) scale(${p.size})`}
@@ -272,8 +274,6 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
       <g transform={p.flip ? "translate(116 0) scale(-1 1)" : undefined}>
         <g
           className="crowd-person"
-          data-prop={p.prop}
-          data-doctor={p.doctor || undefined}
           style={{ animationDelay: `${-index * 0.39}s` }}
           stroke="#10192e"
           strokeWidth="2.5"
@@ -293,19 +293,6 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
           />
           <path d="M74 150 H89 V164 Q82 168 75 163Z" fill="#ccdded" />
           <path d="M85 153 L83 161" stroke={p.shirt} />
-          {p.doctor && (
-            <g>
-              <path
-                d="M43 107v15q0 13 9 13t9-13v-14m-9 27v14q0 14 10 14t10-13v-7"
-                fill="none"
-                stroke="#305373"
-                strokeWidth="2.7"
-              />
-              <circle cx="72" cy="143" r="4.5" fill="#98dce9" />
-              <path d="M76 152h10v7H76z" fill="#edfaff" />
-              <path d="M81 153v5m-2.5-2.5h5" stroke="#467eaa" strokeWidth="1.3" />
-            </g>
-          )}
           {!hijab && (
             <path
               d="M26 61 Q14 57 17 71 Q19 80 28 79 M89 64 Q101 58 99 71 Q97 80 89 81"
@@ -319,6 +306,7 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
                 : "M26 52 Q46 18 86 35 L93 57 L91 73 Q88 96 61 100 Q32 100 26 75Z"
             }
             fill={p.skin}
+            transform={`translate(${59 * (1 - faceWidth)} 0) scale(${faceWidth} 1)`}
           />
           {!hijab && (
             <path
@@ -340,16 +328,44 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
           )}
           <path d="M38 63 Q43 60 48 62 M69 62 Q74 59 79 62" fill="none" strokeWidth="1.7" />
           <g className="crowd-eyes">
-            <ellipse cx="44" cy="69" rx="2.4" ry="3" fill="#121928" stroke="none" />
-            <ellipse cx="74" cy="69" rx="2.4" ry="3" fill="#121928" stroke="none" />
+            <ellipse
+              cx={42 + eyes}
+              cy={68 + (eyes % 2)}
+              rx={1.8 + eyes * 0.24}
+              ry={2.7 + eyes * 0.35}
+              fill="#121928"
+              stroke="none"
+            />
+            <ellipse
+              cx={76 - eyes}
+              cy={68 + (eyes % 2)}
+              rx={1.8 + eyes * 0.24}
+              ry={2.7 + eyes * 0.35}
+              fill="#121928"
+              stroke="none"
+            />
           </g>
           <path d="M58 71 L55 78 L60 79" fill="none" strokeWidth="1.4" opacity=".7" />
           <path
-            d="M50 84 Q59 90 68 83 Q65 94 58 94 Q53 93 50 84Z"
+            d={
+              [
+                "M50 84 Q59 90 68 83 Q65 94 58 94 Q53 93 50 84Z",
+                "M51 87 Q58 93 66 85",
+                "M53 85 Q64 82 66 88 Q61 93 53 85Z",
+              ][smile]
+            }
             fill="#171a30"
             strokeWidth="1.25"
           />
-          <path d="M53 86 Q61 89 66 85" fill="none" stroke="#fff1dc" strokeWidth="1.8" />
+          {smile === 0 && (
+            <path d="M53 86 Q61 89 66 85" fill="none" stroke="#fff1dc" strokeWidth="1.8" />
+          )}
+          {index % 7 === 0 && (
+            <path d="M48 82q6-6 11-2 5-4 11 2-5 5-11 1-6 4-11-1z" fill={p.hair} stroke="none" />
+          )}
+          {index % 5 === 2 && (
+            <path d="M39 77h.1m4 2h.1m4-2h.1m28 0h.1m4 2h.1" stroke="#825965" strokeWidth="1.6" />
+          )}
           <path d="M33 78 L39 80 M78 80 L84 77" stroke="#ec9092" strokeWidth="3" opacity=".75" />
           {p.glasses ? (
             <path
@@ -369,19 +385,19 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
             />
           )}
           <path d="M35 64 L40 60 M69 64 L75 60" stroke="#dafaff" strokeWidth="1.7" opacity=".75" />
-          {p.prop && (
+          {prop && (
             <g className="crowd-hand">
               <path
                 d="M91 139 Q107 148 113 130 L121 111 L133 118 Q131 149 114 161 Q102 169 90 157"
                 fill="#e7f4ff"
               />
-              {p.prop === "tube" && (
+              {prop === "tube" && (
                 <>
                   <g transform="rotate(9 129 107)">
                     <path d="M119 68 H137 L135 111 Q128 121 121 111Z" fill="#b9f6fd" />
                     <path
                       d="M122 89 Q128 86 135 90 L134 110 Q128 118 123 110Z"
-                      fill="#40deeb"
+                      fill={liquid}
                       strokeWidth="1.6"
                     />
                     <path d="M117 68 H139 M125 75 V86" stroke="#437e98" />
@@ -393,7 +409,7 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
                   />
                 </>
               )}
-              {p.prop === "flask" && (
+              {prop === "flask" && (
                 <>
                   <g transform="rotate(8 129 105)">
                     <path
@@ -402,7 +418,7 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
                     />
                     <path
                       d="M118 98 Q130 95 141 99 L147 110 Q149 115 143 115 H115 Q110 114 113 109Z"
-                      fill="#a091f6"
+                      fill={liquid}
                       strokeWidth="1.4"
                     />
                     <path
@@ -417,13 +433,13 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
                   />
                 </>
               )}
-              {p.prop === "wave" && (
+              {prop === "wave" && (
                 <path
                   d="M119 115 L115 105 Q111 97 116 96 L122 102 L120 88 Q121 83 124 88 L128 99 L128 84 Q130 80 132 86 L133 99 L136 88 Q140 85 140 90 L138 104 Q144 99 145 103 Q140 117 132 121Z"
                   fill={p.skin}
                 />
               )}
-              {p.prop === "camera" && (
+              {prop === "camera" && (
                 <g transform="rotate(12 128 101)">
                   <path d="M106 83h12l4-6h12l4 6h8v27h-40z" fill="#223755" />
                   <path d="M109 86h12" stroke="#b4a6fd" />
@@ -431,6 +447,23 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
                   <circle cx="127" cy="97" r="4" fill="#182840" />
                   <path d="M125 95h.1m15-8h2" stroke="#e8ffff" />
                   <path d="M116 110q1-8 6-6l4 6h11q-5 9-13 10z" fill={p.skin} />
+                </g>
+              )}
+              {prop === "reagent" && (
+                <g>
+                  <path d="M119 87h18v7l7 9v21q0 5-5 5h-22q-5 0-5-5v-21l7-9z" fill="#a27762" />
+                  <rect x="118" y="83" width="20" height="7" rx="2" fill="#596984" />
+                  <path d="M115 105h26v15h-26z" fill={liquid} />
+                  <path d="m128 107 5 5-5 5-5-5z" fill="none" strokeWidth="1.3" />
+                  <path d="M120 125q9-6 15-2 5 4-1 7h-13z" fill={p.skin} />
+                </g>
+              )}
+              {prop === "laptop" && (
+                <g>
+                  <path d="M62 103h53l10 37H72z" fill="#aab9d6" />
+                  <path d="M72 140h62l-5 7H77z" fill="#778bab" />
+                  <circle cx="94" cy="122" r="4" fill="#e4f4fb" stroke="none" />
+                  <path d="M126 137q10-7 11 0t-9 7" fill={p.skin} />
                 </g>
               )}
             </g>
@@ -525,6 +558,13 @@ export default function LabCrowd() {
             />
             <path d="M135 193 H153 L156 211 L138 214Z" fill="#d6edf8" />
             <path d="M145 193 L145 201" stroke="#50b7cf" />
+            <path
+              d="M80 158v17q0 14 10 14t10-14v-11m-10 25v10q0 16 12 16t13-14v-5"
+              fill="none"
+              stroke="#364d74"
+              strokeWidth="3.2"
+            />
+            <circle cx="115" cy="195" r="5" fill="#aedaee" />
             <path
               d="M82 29 H124 V60 Q125 70 133 81 L157 115 Q173 138 155 151 Q141 164 103 164 Q63 165 48 150 Q34 137 49 115 L74 78 Q82 67 82 58Z"
               fill="url(#mascot-glass)"
