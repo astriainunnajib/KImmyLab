@@ -21,6 +21,7 @@ import {
   Zap,
 } from "lucide-react";
 import KimyCrowdOverlay from "./KimyCrowdOverlay";
+import Founders from "./Founders";
 import Studio from "./Studio";
 import bpvpLogo from "./assets/bpvp-bandung-barat.png";
 import { modules } from "./lab-data";
@@ -32,13 +33,6 @@ const links = [
   ["Skenario", "skenario"],
   ["Visi", "visi"],
   ["Pendiri", "pendiri"],
-];
-
-const founders = [
-  { name: "Rida Astria, S.Pd", role: "CEO", focus: "Strategi & kepemimpinan", photo: "rida.webp" },
-  { name: "Rahmah Inayah, S.M", role: "CFO", focus: "Keuangan", photo: "rahmah.webp" },
-  { name: "Yasmin Azhara Malik, S.Pd", role: "CMO", focus: "Pemasaran", photo: "yasmin.webp" },
-  { name: "Astri Ainun Najib, S.Pd", role: "CTO", focus: "Teknologi", photo: "astri.webp" },
 ];
 
 const steps = [
@@ -546,43 +540,7 @@ export default function App() {
           </a>
         </section>
 
-        <section
-          id="pendiri"
-          className="wrap page-section founders"
-          aria-labelledby="founders-title"
-        >
-          <header className="section-title">
-            <span className="eyebrow">05 / PERKENALAN PEMBUATNYA</span>
-            <h2 id="founders-title" lang="en">
-              Meet our Founder
-            </h2>
-            <p>Kenali empat pendiri yang membangun KimyLab.</p>
-          </header>
-          <ol className="founder-grid">
-            {founders.map(({ name, role, focus, photo }, index) => (
-              <li key={role} className="founder-card">
-                <div className="founder-portrait">
-                  <img
-                    src={`${import.meta.env.BASE_URL}pendiri/${photo}`}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span className="founder-number" aria-hidden="true">
-                    0{index + 1} / 04
-                  </span>
-                </div>
-                <div className="founder-info">
-                  <h3>{name}</h3>
-                  <div>
-                    <span className="founder-role">{role}</span>
-                    <span>{focus}</span>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <Founders />
       </main>
 
       <footer className="site-footer">

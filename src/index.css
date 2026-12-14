@@ -1,9 +1,11 @@
 @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=La+Belle+Aurore&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900;1000&display=swap");
 @import "tailwindcss";
 
 :root {
   --signature-face: "La Belle Aurore", "Segoe Print", cursive;
+  --rounded: "Nunito", var(--display);
   --lab-ink: linear-gradient(115deg, #8ed9ff 12%, #a9a4ff 69%, #d0aafa);
   color-scheme: dark;
   --brand-frost: #c7f2f6;
@@ -2241,95 +2243,419 @@
   font-size: 12px;
 }
 
+/* Keep the personal signatures, but set reading-heavy sections in rounded sans. */
+:is(.steps-section, .scenario-section, .founders) :is(.section-title h2, h3, .impact-grid strong) {
+  font-family: var(--rounded);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  -webkit-text-stroke: 0;
+}
+
+:is(.steps-section, .scenario-section, .founders) .section-title h2 {
+  font-size: clamp(32px, 5.2vw, 66px);
+  line-height: 1.09;
+}
+
+:is(.steps-section, .scenario-section, .founders) :is(p, .impact-top > span:last-child) {
+  font-family: var(--display);
+}
+
+:is(.steps-section, .scenario-section, .founders) :is(.eyebrow, .card-topic, .card-number) {
+  font-family: var(--mono);
+}
+
+.steps-section .step-card h3,
+.scenario-section .scenario-card h3 {
+  font-size: clamp(16px, 1.8vw, 24px);
+  line-height: 1.25;
+}
+
+.steps-section .step-card p,
+.scenario-section .scenario-card p {
+  font-size: 13px;
+}
+
 .founders {
-  padding-block: clamp(48px, 7vw, 96px) clamp(55px, 8vw, 105px);
+  padding-block: clamp(48px, 7vw, 92px) clamp(55px, 8vw, 105px);
   border-top: 1px solid var(--border);
-  scroll-margin-top: 20px;
+}
+
+.founders h2 span {
+  color: transparent;
+  background: var(--lab-ink) text;
+}
+
+.founder-display {
+  padding: clamp(15px, 3vw, 32px);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 50% 2%, var(--hero-aqua-glow), transparent 65%),
+    radial-gradient(circle, var(--border) 1px, transparent 1.5px) 0 0 / 19px 19px,
+    var(--inset);
+  overflow: clip;
+}
+
+.founder-guide,
+.founder-guide span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.founder-guide {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.founder-guide span:first-child {
+  color: var(--cyan);
 }
 
 .founder-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(12px, 2vw, 24px);
+  gap: clamp(10px, 2.3vw, 27px);
 }
 
 .founder-card {
-  min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  overflow: hidden;
-  background: var(--glass);
-}
-
-.founder-portrait {
+  --badge-tone: var(--badge-accent);
   position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  background: #ddd0be;
+  min-width: 0;
+  container-type: inline-size;
 }
 
-.founder-portrait img {
-  display: block;
-  width: 100%;
+[data-theme="light"] .founder-card {
+  --badge-tone: var(--badge-deep);
+}
+
+.founder-card:is(:hover, :focus-within, [data-dragging]) {
+  z-index: 1;
+}
+
+.lanyard-swing {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 34%;
-  transition: transform 0.35s ease;
+  justify-items: center;
+  transform-origin: 50% 0;
+  rotate: var(--pull, 0deg);
+  transition: rotate 0.65s cubic-bezier(0.16, 1.55, 0.45, 1);
 }
 
-.founder-card:hover img {
-  transform: scale(1.035);
+[data-in-view="true"] .lanyard-swing {
+  animation: lanyard-breeze 6s ease-in-out var(--phase) 2;
 }
 
-.founder-number {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  border: 1px solid #ffffff55;
-  border-radius: 99px;
-  background: #101829dc;
-  color: #f6faff;
-  padding: 5px 9px;
-  font: 500 9px/1.3 var(--mono);
-  letter-spacing: 0.09em;
+[data-dragging] .lanyard-swing {
+  transition: none;
 }
 
-.founder-info {
-  min-height: 109px;
-  padding: 15px;
+@keyframes lanyard-breeze {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(1.75deg);
+  }
+  75% {
+    transform: rotate(-1.75deg);
+  }
 }
 
-.founder-info h3 {
-  margin: 0 0 9px;
-  color: var(--ink);
-  font:
-    700 clamp(15px, 1.6vw, 21px)/1.24 "Kalam",
-    var(--display);
+.lanyard-strap {
+  width: 24px;
+  height: 62px;
+  display: grid;
+  place-content: center;
+  color: #142744;
+  border-inline: 2px solid #20305035;
+  border-radius: 0 0 5px 5px;
+  background:
+    repeating-linear-gradient(0deg, #13203c16 0 1px, transparent 1px 3px), var(--badge-accent);
+  box-shadow: 2px 5px 12px #050d2c35;
 }
 
-.founder-info > div {
+.lanyard-strap span {
+  writing-mode: vertical-rl;
+  font: 800 7px/1 var(--mono);
+  letter-spacing: 0.05em;
+}
+
+.lanyard-clip {
+  width: 18px;
+  height: 24px;
+  border: 2px solid #819ab9;
+  border-radius: 5px;
+  margin: -3px 0 -10px;
+  z-index: 1;
+  background: linear-gradient(105deg, #9aabc1, #fff 50%, #859bb7);
+  box-shadow: 0 2px 6px #2336554d;
+  pointer-events: none;
+}
+
+.lab-badge {
+  position: relative;
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
+  width: 100%;
+  padding: 13px 9px 48px;
+  border: 1px solid #d5e2f0;
+  border-radius: 17px;
+  background: linear-gradient(125deg, #fff 37%, #e8f0f9);
+  color: #132747;
+  box-shadow: 0 10px 24px #030e262d;
+}
+
+.badge-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  margin: 5px 2px 8px;
+  color: #465a75;
+  font: 700 clamp(6px, 4cqw, 10px)/1.3 var(--mono);
+  letter-spacing: 0.045em;
+}
+
+.badge-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  aspect-ratio: 1 / 1.23;
+  border: 1px solid color-mix(in srgb, var(--badge-tone) 35%, var(--border));
+  border-radius: 9px;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 50% 85%,
+      color-mix(in srgb, var(--badge-accent) 32%, transparent),
+      transparent 78%
+    ),
+    linear-gradient(155deg, var(--glass-strong), var(--inset));
+}
+
+.badge-role-echo {
+  position: absolute;
+  inset: 1% 0 auto;
+  color: var(--badge-tone);
+  text-align: center;
+  font: 1000 31cqw/1 var(--rounded);
+  letter-spacing: -0.07em;
+}
+
+.badge-stage img {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 82%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    transform 0.45s;
+}
+
+.badge-sketch {
+  opacity: 0;
+  transform: translateY(4px) scale(0.985);
+}
+
+[data-sketch="true"] .badge-photo {
+  opacity: 0;
+}
+
+[data-sketch="true"] .badge-sketch {
+  opacity: 1;
+  transform: none;
+  transform-origin: 50% 100%;
+  animation: portrait-breathe 3.4s ease-in-out 3;
+}
+
+@keyframes portrait-breathe {
+  50% {
+    transform: translateY(1px) scale(1.025, 1.018);
+  }
+}
+
+.badge-bubbles {
+  position: absolute;
+  top: 40%;
+  left: 13%;
+  color: var(--badge-tone);
+}
+
+.badge-bubbles i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  border: 1px solid currentColor;
+  opacity: 0;
+}
+
+.badge-bubbles i:nth-child(2) {
+  left: 14px;
+  width: 4px;
+  height: 4px;
+}
+.badge-bubbles i:nth-child(3) {
+  left: 25px;
+  width: 6px;
+  height: 6px;
+}
+
+.founder-card:is(:hover, [data-dragging]) .badge-bubbles i,
+[data-sketch="true"] .badge-bubbles i {
+  animation: badge-bubble 1.9s ease-out 3;
+}
+
+.founder-card .badge-bubbles i:nth-child(2) {
+  animation-delay: 0.45s;
+}
+.founder-card .badge-bubbles i:nth-child(3) {
+  animation-delay: 0.8s;
+}
+
+@keyframes badge-bubble {
+  15% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(9px, -28px) scale(0.6);
+    opacity: 0;
+  }
+}
+
+.badge-info {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  padding: 14px 4px 0;
+}
+
+.badge-info::before,
+.badge-info::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  width: 28%;
+  height: 64px;
+  background: linear-gradient(120deg, #fff, #d9e5f3);
+  clip-path: polygon(0 0, 100% 0, 73% 38%, 91% 53%, 48% 100%);
+  opacity: 0.7;
+}
+
+.badge-info::before {
+  left: -9px;
+}
+.badge-info::after {
+  right: -9px;
+  transform: scaleX(-1);
+}
+
+.badge-info h3 {
+  font-size: clamp(13px, 8.5cqw, 21px);
+  line-height: 1.13;
+  min-height: 2.25em;
+  text-wrap: balance;
+}
+
+.badge-info p {
+  display: flex;
   flex-wrap: wrap;
-  gap: 4px 9px;
-  color: var(--muted);
-  font:
-    400 13px/1.3 "Kalam",
-    var(--display);
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 6px;
+  color: #425670;
+  font-size: clamp(9px, 5.4cqw, 12px);
+  line-height: 1.3;
 }
 
-.founder-role {
-  color: var(--cyan);
-  font: 700 10px/1.3 var(--mono);
-  letter-spacing: 0.09em;
+.badge-info strong {
+  padding: 2px 5px;
+  border-radius: 5px;
+  color: var(--badge-deep);
+  background: color-mix(in srgb, var(--badge-accent) 19%, white);
+  font: 700 0.95em var(--mono);
 }
 
-@media (max-width: 740px) {
+.badge-mark {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 5px;
+  top: -26px;
+  width: 35px;
+  height: 33px;
+  border: 1px solid #c6d5e7;
+  border-radius: 5px 5px 12px 12px;
+  background: #fff;
+  color: var(--badge-deep);
+}
+
+.badge-toggle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: end;
+  padding: 0 9px 9px;
+  border-radius: inherit;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.lab-badge .badge-toggle:not(:disabled) {
+  cursor: grab;
+}
+[data-dragging] .lab-badge .badge-toggle:not(:disabled) {
+  cursor: grabbing;
+}
+
+.badge-toggle span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  border: 1px solid #c9d8ea;
+  border-radius: 8px;
+  background: #fff;
+  color: #203556;
+  font: 800 12px var(--rounded);
+}
+
+.badge-toggle:is(:hover, :focus-visible) span {
+  border-color: var(--badge-deep);
+  color: var(--badge-deep);
+}
+
+@media (max-width: 760px) {
   .founder-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .founder-info {
-    min-height: 102px;
-    padding: 12px;
+  .lanyard-strap {
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .founder-grid .lanyard-swing {
+    rotate: none;
+    animation: none;
+    transition: none;
+  }
+  .badge-stage img,
+  .badge-bubbles i {
+    animation: none !important;
+    transition: none;
   }
 }
