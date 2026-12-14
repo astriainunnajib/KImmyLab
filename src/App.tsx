@@ -331,10 +331,24 @@ export default function App() {
           <div className="hero-content">
             <div className="hero-badge">
               <span className="online-dot" />
-              <span>Platform Virtual Lab WebXR (VR + AR) #1 untuk Pelajar & Guru</span>
+              <span className="hero-badge-note">Platform Virtual Lab</span>
+              <strong>
+                WebXR <span>(VR + AR)</span>
+              </strong>
+              <span className="hero-badge-audience">#1 untuk Pelajar & Guru</span>
             </div>
             <h1 id="hero-title">
-              <span className="hero-first">Seru Bereaksi,</span>
+              <span className="hero-first">
+                Seru Bereaksi,
+                <svg className="hero-ink-rays" viewBox="0 0 42 38" fill="none" aria-hidden="true">
+                  <path
+                    d="M14 32 4 27M23 23 14 9M35 18 34 4"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
               <span className="hero-gradient">Aman Berkreasi.</span>
             </h1>
             <p className="hero-description">
@@ -378,6 +392,46 @@ export default function App() {
               </a>
             </div>
           </div>
+          <section className="partner-strip" aria-label="Kemitraan">
+            <div className="partner-inner wrap">
+              <div className="partner-label">
+                <span /> PARTNERSHIP WITH <span />
+              </div>
+              <div className="partner-window">
+                <div className="partner-track">
+                  {[0, 1].map((copy) => (
+                    <div
+                      className="partner-group"
+                      key={copy}
+                      aria-hidden={copy === 1 ? "true" : undefined}
+                    >
+                      {partners.map(({ name, note, icon: Icon, logo }) => (
+                        <div className="partner-badge" key={name}>
+                          {logo ? (
+                            <img
+                              className="partner-logo"
+                              src={logo.src}
+                              alt={name}
+                              width={logo.width}
+                              height={logo.height}
+                            />
+                          ) : (
+                            Icon && <Icon size={21} strokeWidth={1.7} aria-hidden="true" />
+                          )}
+                          {note && (
+                            <span>
+                              {!logo && <strong>{name}</strong>}
+                              <small>{note}</small>
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
           <div className="crowd-scene">
             <div className="crowd-orbit" aria-hidden="true" />
             <div className="crowd-signoff">
@@ -400,47 +454,6 @@ export default function App() {
               </span>
             </div>
             <KimyCrowdOverlay />
-          </div>
-        </section>
-
-        <section className="partner-strip" aria-label="Kemitraan">
-          <div className="partner-inner wrap">
-            <div className="partner-label">
-              <span /> PARTNERSHIP WITH <span />
-            </div>
-            <div className="partner-window">
-              <div className="partner-track">
-                {[0, 1].map((copy) => (
-                  <div
-                    className="partner-group"
-                    key={copy}
-                    aria-hidden={copy === 1 ? "true" : undefined}
-                  >
-                    {partners.map(({ name, note, icon: Icon, logo }) => (
-                      <div className="partner-badge" key={name}>
-                        {logo ? (
-                          <img
-                            className="partner-logo"
-                            src={logo.src}
-                            alt={name}
-                            width={logo.width}
-                            height={logo.height}
-                          />
-                        ) : (
-                          Icon && <Icon size={21} strokeWidth={1.7} aria-hidden="true" />
-                        )}
-                        {note && (
-                          <span>
-                            {!logo && <strong>{name}</strong>}
-                            <small>{note}</small>
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
         </section>
 

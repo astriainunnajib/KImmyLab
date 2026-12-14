@@ -574,15 +574,6 @@ export default function LabCrowd() {
             strokeLinejoin="round"
           >
             <path
-              d="M60 116 Q39 116 33 136 L17 170 Q8 181 0 171 Q-5 163 3 153 L9 143 Q15 139 18 145 L21 151 L35 120 Q44 104 59 109Z"
-              fill="#c2f8ff"
-              className="crowd-hand"
-            />
-            <path
-              d="M138 128 Q174 131 186 110 L193 93 Q196 86 203 92 Q212 100 203 117 Q191 147 150 152Z"
-              fill="#c2f8ff"
-            />
-            <path
               d="M76 122 Q51 133 46 152 L30 232 H178 L160 151 Q154 129 132 124Z"
               fill="url(#coat-shade)"
             />
@@ -632,17 +623,6 @@ export default function LabCrowd() {
               stroke="#23526c"
             />
             <path d="M67 113 L74 108 M116 113 L125 108" stroke="#e9ffff" strokeWidth="2.7" />
-            <circle cx="112" cy="70" r="3.6" fill="#9edfea" stroke="none" />
-            <circle cx="98" cy="88" r="5" fill="#b4a6fd" stroke="none" opacity=".85" />
-            <path
-              d="M198 88 Q194 70 203 66 Q208 65 209 72 L209 83 Q220 78 222 85 Q222 96 212 102 Q201 105 197 96Z"
-              fill="#c2f8ff"
-            />
-            <path
-              d="M222 70 L232 63 M219 61 L223 51 M229 79 L241 77"
-              stroke="#81f2ff"
-              strokeWidth="2"
-            />
           </g>
         </g>
       </svg>

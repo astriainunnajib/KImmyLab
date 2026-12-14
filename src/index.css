@@ -1,5 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,500..700&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=La+Belle+Aurore&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=La+Belle+Aurore&display=swap");
 @import "tailwindcss";
 
 :root {
@@ -398,6 +398,24 @@
     0 5px 35px #49b9d213,
     inset 0 1px 0 #88dafa12;
 }
+.hero-badge-note {
+  font:
+    400 1.55em/1 "Kalam",
+    var(--display);
+  color: var(--cyan);
+}
+.hero-badge > strong {
+  border-inline: 1px solid var(--border-strong);
+  padding-inline: 0.7em;
+  font: 700 0.92em/1.5 var(--mono);
+}
+.hero-badge > strong span {
+  font-weight: 400;
+  color: var(--muted);
+}
+.hero-badge-audience {
+  color: var(--soft-ink);
+}
 .online-dot {
   flex: 0 0 auto;
   display: inline-block;
@@ -412,26 +430,32 @@
   background: #0089a7;
 }
 .hero h1 {
-  margin: clamp(27px, 3.2vw, 47px) auto 0;
+  margin: clamp(20px, 2.4vw, 33px) auto 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-family: "Bricolage Grotesque", var(--display);
-  font-size: clamp(52px, 8.35vw, 124px);
-  line-height: 0.92;
-  letter-spacing: -0.075em;
-  font-weight: 750;
+  font-family: "Kalam", var(--display);
+  font-size: clamp(50px, 7.8vw, 112px);
+  line-height: 0.91;
+  letter-spacing: -0.063em;
+  font-weight: 700;
 }
 .hero-first {
+  position: relative;
+  transform: rotate(-3deg);
   color: var(--ink);
 }
+.hero-ink-rays {
+  position: absolute;
+  top: -0.25em;
+  left: -0.49em;
+  width: 0.41em;
+  color: var(--cyan);
+}
 .hero-gradient {
-  padding: 0.06em 0.16em 0.16em 0.1em;
-  font-family: "Bodoni Moda", Georgia, serif;
+  padding: 0.07em 0.15em 0.1em;
   font-size: 1.025em;
-  font-style: italic;
-  font-weight: 600;
-  letter-spacing: -0.065em;
+  transform: rotate(1.5deg);
   background: var(--gradient);
   -webkit-background-clip: text;
   background-clip: text;
@@ -442,7 +466,7 @@
   position: relative;
   color: var(--cyan);
   font:
-    400 clamp(40px, 5.6vw, 82px)/0.97 "La Belle Aurore",
+    400 clamp(44px, 6.1vw, 90px)/0.97 "La Belle Aurore",
     cursive;
   white-space: nowrap;
   transform: rotate(-6deg);
@@ -602,8 +626,8 @@
 .crowd-scene {
   position: relative;
   width: 100%;
-  margin-top: clamp(70px, 9vw, 138px);
-  height: clamp(360px, 37vw, 500px);
+  margin-top: clamp(18px, 3.2vw, 48px);
+  height: clamp(315px, 31vw, 415px);
 }
 .crowd-signoff {
   position: relative;
@@ -785,6 +809,10 @@
   padding: 23px 0 26px;
   border-block: 1px solid var(--border);
   background: color-mix(in srgb, var(--canvas) 90%, var(--glass-strong));
+}
+.hero .partner-strip {
+  margin-top: clamp(28px, 4.2vw, 62px);
+  background: color-mix(in srgb, var(--canvas) 52%, transparent);
 }
 .partner-label {
   display: flex;
@@ -1904,7 +1932,7 @@
     display: none;
   }
   .crowd-scene {
-    margin-top: 75px;
+    margin-top: 27px;
   }
   .crowd-signoff {
     width: calc(100% - 36px);

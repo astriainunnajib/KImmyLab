@@ -51,7 +51,7 @@ async function prepareSprites(source: HTMLElement): Promise<Sprite[]> {
   return Promise.all(
     [...source.querySelectorAll<SVGGElement>(".crowd-person")].map(async (figure, index) => {
       const mascot = figure.classList.contains("crowd-mascot");
-      const width = mascot ? 253 : 154;
+      const width = mascot ? 172 : 154;
       const height = mascot ? 242 : 197;
       const art = figure.cloneNode(true) as SVGGElement;
       for (const coat of art.querySelectorAll('[fill="var(--coat)"]')) {
@@ -76,7 +76,7 @@ async function prepareSprites(source: HTMLElement): Promise<Sprite[]> {
         .join("");
       const drawing = serializer.serializeToString(art);
       const svg = (blurred: boolean) =>
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${width * 2}" height="${height * 2}" viewBox="-6 -5 ${width} ${height}" fill="none">${defs}<defs>${shades}<filter id="depth-softness" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.1 2.3"/></filter></defs><g${blurred ? ' filter="url(#depth-softness)"' : ""}>${drawing}</g></svg>`;
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width * 2}" height="${height * 2}" viewBox="${mascot ? 18 : -6} -5 ${width} ${height}" fill="none">${defs}<defs>${shades}<filter id="depth-softness" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.1 2.3"/></filter></defs><g${blurred ? ' filter="url(#depth-softness)"' : ""}>${drawing}</g></svg>`;
       const [open, soft] = await Promise.all([loadArt(svg(false)), loadArt(svg(true))]);
       return {
         open,
