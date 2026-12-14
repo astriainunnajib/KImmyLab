@@ -66,7 +66,7 @@ const partners = [
   {
     name: "BPVP Bandung Barat",
     note: "Pelatihan vokasi dan produktivitas",
-    logo: { file: "bpvp-bandung-barat.png", width: 500, height: 178 },
+    logo: { file: "bpvp-bandung-barat-monokrom.png", width: 226, height: 80 },
   },
   { name: "TIH", note: "Talent & Innovation Hub", icon: Sparkles },
   { name: "Talenta Kewirausahaan", note: "Pengembangan talenta", icon: Zap },
