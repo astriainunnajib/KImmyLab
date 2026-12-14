@@ -6,7 +6,7 @@ type Person = {
   hair: string;
   shirt: string;
   style: "swoop" | "curl" | "hijab" | "bun" | "spiky" | "bob" | "fade";
-  prop?: "tube" | "flask" | "wave";
+  prop?: "tube" | "flask" | "wave" | "camera";
   flip?: boolean;
   glasses?: boolean;
   back?: boolean;
@@ -174,7 +174,7 @@ const people: Person[] = [
     hair: "#333551",
     shirt: "#5498a5",
     style: "spiky",
-    prop: "wave",
+    prop: "camera",
     flip: true,
   },
   {
@@ -269,6 +269,7 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
       <g transform={p.flip ? "translate(116 0) scale(-1 1)" : undefined}>
         <g
           className="crowd-person"
+          data-prop={p.prop}
           style={{ animationDelay: `${-index * 0.39}s` }}
           stroke="#10192e"
           strokeWidth="2.5"
@@ -404,6 +405,16 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
                   d="M119 115 L115 105 Q111 97 116 96 L122 102 L120 88 Q121 83 124 88 L128 99 L128 84 Q130 80 132 86 L133 99 L136 88 Q140 85 140 90 L138 104 Q144 99 145 103 Q140 117 132 121Z"
                   fill={p.skin}
                 />
+              )}
+              {p.prop === "camera" && (
+                <g transform="rotate(12 128 101)">
+                  <path d="M106 83h12l4-6h12l4 6h8v27h-40z" fill="#223755" />
+                  <path d="M109 86h12" stroke="#b4a6fd" />
+                  <circle cx="127" cy="97" r="8" fill="#78a8ed" />
+                  <circle cx="127" cy="97" r="4" fill="#182840" />
+                  <path d="M125 95h.1m15-8h2" stroke="#e8ffff" />
+                  <path d="M116 110q1-8 6-6l4 6h11q-5 9-13 10z" fill={p.skin} />
+                </g>
               )}
             </g>
           )}

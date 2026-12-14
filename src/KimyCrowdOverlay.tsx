@@ -11,13 +11,13 @@ const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const easeOutExpo = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
 const frameTime = 1000 / 60;
 const gutter = 140;
-const randomSpeed = ({ min, max }: (typeof layers)[number]) => min + Math.random() * (max - min);
 
 type Sprite = {
   open: HTMLCanvasElement;
   blink: HTMLCanvasElement;
   width: number;
   height: number;
+  prop?: string;
 };
 
 function loadArt(markup: string) {
@@ -58,6 +58,10 @@ async function prepareSprites(source: HTMLElement): Promise<Sprite[]> {
       for (const coat of art.querySelectorAll('[fill="var(--coat)"]')) {
         coat.setAttribute("fill", "url(#coat-shade)");
       }
+      const prop = figure.dataset.prop;
+      if (prop === "flask" || prop === "tube") {
+        art.querySelector(".crowd-hand")?.setAttribute("transform", "rotate(-19 94 142)");
+      }
       const svg = () =>
         `<svg xmlns="http://www.w3.org/2000/svg" width="${width * 2.5}" height="${height * 2.5}" viewBox="-6 -5 ${width} ${height}" fill="none">${defs}${serializer.serializeToString(art)}</svg>`;
       const open = loadArt(svg());
@@ -65,7 +69,7 @@ async function prepareSprites(source: HTMLElement): Promise<Sprite[]> {
         eye.setAttribute("ry", "0.65");
       }
       const [normal, blink] = await Promise.all([open, loadArt(svg())]);
-      return { open: normal, blink, width, height };
+      return { open: normal, blink, width, height, prop };
     }),
   );
 }
@@ -103,6 +107,12 @@ export default function KimyCrowdOverlay() {
     let split = false;
 
     const strideBoost = () => 1 + exit * 2.4 * (1 - exit ** 8);
+    const trackWidth = (view = width) => Math.max(view + gutter * 2, 900);
+    const wrapX = (x: number) => {
+      const span = trackWidth();
+      const start = (width - span) / 2;
+      return start + ((((x - start) % span) + span) % span);
+    };
 
     function wake() {
       if (ready && !disposed && !raf && !document.hidden) raf = requestAnimationFrame(draw);
@@ -110,16 +120,14 @@ export default function KimyCrowdOverlay() {
 
     // Share decoded illustrations between walkers and only composite rasters in the loop.
     let walkers: ReturnType<typeof makeWalkers> = [];
+    let scenes: Sprite[] = [];
     function makeWalkers(sprites: Sprite[]) {
       const mascot = sprites[sprites.length - 1];
-      const humans = sprites.slice(0, -1);
+      const humans = sprites.slice(0, -1).filter((sprite) => sprite.prop !== "camera");
       return layers.flatMap((layer, depth) => {
-        const directions = [1, -1, 1, -1, 1, -1, 1, -1];
-        for (let i = directions.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [directions[i], directions[j]] = [directions[j], directions[i]];
-        }
-        return directions.map((dir, i) => ({
+        // Alternate directions by lane; equal speed and spacing prevent bunching or overtaking.
+        const dir = depth % 2 === 0 ? 1 : -1;
+        return Array.from({ length: 8 }, (_, i) => ({
           layer,
           depth,
           dir,
@@ -127,15 +135,14 @@ export default function KimyCrowdOverlay() {
             (depth === 2 && i === 2) || (depth === 3 && i === 5)
               ? mascot
               : humans[(depth * 8 + i) % humans.length],
-          x: width * ((i + 0.15 + depth * 0.17 + Math.random() * 0.22) / 8),
+          x: wrapX(width / 2 + trackWidth() * ((i + depth * 0.23) / 8 - 0.5)),
           side: 0,
-          speed: randomSpeed(layer),
-          phase: Math.random() * Math.PI * 2,
+          speed: (layer.min + layer.max) / 2,
+          phase: i * 1.73,
           blinkOffset: Math.random() * 6,
-          stride: 5 + Math.random() * 3,
-          bounce: 3 + Math.random() * 3,
+          stride: 5.2 + depth * 0.48,
+          bounce: 2.8 + depth * 0.42,
           blink: 3 + Math.random() * 5,
-          stagger: Math.random() * 14 - 7,
         }));
       });
     }
@@ -171,13 +178,8 @@ export default function KimyCrowdOverlay() {
 
       for (const walker of walkers) {
         if (!still) {
-          walker.x += walker.dir * walker.speed * frames * boost;
-          walker.phase += seconds * walker.stride * (1 + exit * 0.65);
-        }
-        if (!split && (walker.x < -gutter || walker.x > width + gutter)) {
-          const span = width + gutter * 2;
-          walker.x = ((((walker.x + gutter) % span) + span) % span) - gutter;
-          walker.speed = randomSpeed(walker.layer);
+          if (!split) walker.x = wrapX(walker.x + walker.dir * walker.speed * frames);
+          walker.phase += seconds * walker.stride * boost;
         }
         const { depth, layer, sprite } = walker;
         const depthFactor = depth / (layers.length - 1);
@@ -191,7 +193,6 @@ export default function KimyCrowdOverlay() {
         const y =
           height -
           (270 - layer.floor) * compact +
-          walker.stagger +
           exit * (75 + depth * 28) -
           Math.abs(step) * walker.bounce;
         if (x < -gutter || x > width + gutter) continue;
@@ -200,7 +201,7 @@ export default function KimyCrowdOverlay() {
         ctx!.save();
         ctx!.globalAlpha = fade * (light && depth === 0 ? 0.72 : layer.alpha);
         ctx!.translate(x, y);
-        ctx!.rotate(step * 0.035 + (still ? 0 : tilt * 0.0014 * depthFactor));
+        ctx!.rotate(step * 0.018 + (still ? 0 : tilt * 0.0014 * depthFactor));
         ctx!.scale(walker.dir * scale, scale);
         ctx!.drawImage(
           blink ? sprite.blink : sprite.open,
@@ -211,9 +212,75 @@ export default function KimyCrowdOverlay() {
         );
         ctx!.restore();
       }
+      drawScenes(still, fade);
 
       if (!still || exit !== target) wake();
       else last = 0;
+    }
+
+    function drawScenes(still: boolean, fade: number) {
+      if (scenes.length !== 4) return;
+      const narrow = width < 650;
+      const spacing = narrow ? 43 : 71;
+      const scale = (narrow ? 0.64 : 0.87) * (1 - exit * 0.08);
+      const orbit = (clock + 1.2) % 8;
+      const celebrate = still ? 0 : Math.sin(Math.PI * clamp((orbit - 2.5) / 3));
+      const shutter = still ? 0 : Math.max(0, 1 - Math.abs(orbit - 1.7) / 0.29) ** 2;
+
+      [1, 0, 2, 3].forEach((i) => {
+        const sprite = scenes[i];
+        const photo = i < 2;
+        const side = photo ? -1 : 1;
+        const center = width * (photo ? 0.23 : 0.77);
+        const x = center + ((i % 2) - 0.5) * spacing + side * exit * 420;
+        const y =
+          height +
+          5 +
+          exit * 145 -
+          (still ? 0 : Math.sin(clock * 2 + i * 1.1) * 2 + (photo ? shutter : celebrate) * 8);
+        if (x < -150 || x > width + 150) return;
+
+        ctx!.save();
+        ctx!.globalAlpha = fade;
+        ctx!.translate(x, y);
+        ctx!.scale(i === 3 ? -scale : scale, scale);
+        ctx!.drawImage(sprite.open, -sprite.width / 2, -sprite.height, sprite.width, sprite.height);
+        if (still || i === 1) {
+          ctx!.restore();
+          return;
+        }
+
+        const tipX = 45;
+        const tipY = i === 0 ? -94 : -147;
+        if (i === 0 && shutter > 0) {
+          ctx!.globalAlpha = fade * shutter;
+          ctx!.strokeStyle = light ? "#5577ab" : "#f1fcff";
+          ctx!.lineWidth = 2;
+          for (const sign of [-1, 1]) {
+            ctx!.beginPath();
+            ctx!.moveTo(tipX + sign * 28, tipY - 16);
+            ctx!.lineTo(tipX + sign * 28, tipY - 25);
+            ctx!.lineTo(tipX + sign * 17, tipY - 25);
+            ctx!.stroke();
+          }
+          ctx!.fillStyle = "#f1fcff";
+          ctx!.beginPath();
+          ctx!.arc(tipX, tipY, 5 + shutter * 11, 0, Math.PI * 2);
+          ctx!.fill();
+        } else if (!photo) {
+          for (let particle = 0; particle < 5; particle++) {
+            const age = (clock * (0.62 + celebrate * 0.19) + particle * 0.23) % 1;
+            const dx = Math.sin(particle * 3.4 + age * 4) * (5 + age * 9);
+            ctx!.globalAlpha = fade * Math.sin(age * Math.PI) * (0.43 + celebrate * 0.5);
+            ctx!.strokeStyle = particle % 2 ? "#b4a6fd" : "#79e2ea";
+            ctx!.lineWidth = 1.5;
+            ctx!.beginPath();
+            ctx!.arc(tipX + dx, tipY - 8 - age * 40, 2 + particle * 0.64, 0, Math.PI * 2);
+            ctx!.stroke();
+          }
+        }
+        ctx!.restore();
+      });
     }
 
     function onScroll() {
@@ -223,7 +290,9 @@ export default function KimyCrowdOverlay() {
     function onResize() {
       const next = canvas!.clientWidth;
       if (width && width !== next) {
-        for (const walker of walkers) walker.x = (walker.x / width) * next;
+        for (const walker of walkers) {
+          walker.x = next / 2 + ((walker.x - width / 2) / trackWidth()) * trackWidth(next);
+        }
       }
       width = next;
       height = canvas!.clientHeight;
@@ -262,6 +331,11 @@ export default function KimyCrowdOverlay() {
       .then((sprites) => {
         if (disposed) return;
         walkers = makeWalkers(sprites);
+        const camera = sprites.find((sprite) => sprite.prop === "camera");
+        const wave = sprites.find((sprite) => sprite.prop === "wave");
+        const flask = sprites.find((sprite) => sprite.prop === "flask");
+        const tube = sprites.find((sprite) => sprite.prop === "tube");
+        if (camera && wave && flask && tube) scenes = [camera, wave, flask, tube];
         ready = true;
         wake();
       })
