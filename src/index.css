@@ -2240,3 +2240,96 @@
   text-transform: none;
   font-size: 12px;
 }
+
+.founders {
+  padding-block: clamp(48px, 7vw, 96px) clamp(55px, 8vw, 105px);
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 20px;
+}
+
+.founder-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 24px);
+}
+
+.founder-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--glass);
+}
+
+.founder-portrait {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #ddd0be;
+}
+
+.founder-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 34%;
+  transition: transform 0.35s ease;
+}
+
+.founder-card:hover img {
+  transform: scale(1.035);
+}
+
+.founder-number {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  border: 1px solid #ffffff55;
+  border-radius: 99px;
+  background: #101829dc;
+  color: #f6faff;
+  padding: 5px 9px;
+  font: 500 9px/1.3 var(--mono);
+  letter-spacing: 0.09em;
+}
+
+.founder-info {
+  min-height: 109px;
+  padding: 15px;
+}
+
+.founder-info h3 {
+  margin: 0 0 9px;
+  color: var(--ink);
+  font:
+    700 clamp(15px, 1.6vw, 21px)/1.24 "Kalam",
+    var(--display);
+}
+
+.founder-info > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+  color: var(--muted);
+  font:
+    400 13px/1.3 "Kalam",
+    var(--display);
+}
+
+.founder-role {
+  color: var(--cyan);
+  font: 700 10px/1.3 var(--mono);
+  letter-spacing: 0.09em;
+}
+
+@media (max-width: 740px) {
+  .founder-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .founder-info {
+    min-height: 102px;
+    padding: 12px;
+  }
+}
