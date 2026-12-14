@@ -3,6 +3,7 @@
 @import "tailwindcss";
 
 :root {
+  --signature-face: "La Belle Aurore", "Segoe Print", cursive;
   color-scheme: dark;
   --brand-frost: #c7f2f6;
   --brand-aqua: #79e2ea;
@@ -191,13 +192,13 @@
   height: auto;
 }
 .brand-type {
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: -0.065em;
+  font-family: var(--signature-face);
+  font-size: 31px;
+  font-weight: 400;
+  letter-spacing: -0.025em;
   line-height: 1;
-}
-.brand-type > span {
-  color: var(--cyan);
+  padding-top: 0.15em;
+  -webkit-text-stroke: 0.012em currentColor;
 }
 .brand-tag {
   font: 600 9px var(--mono);
@@ -434,16 +435,17 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-family: "Kalam", var(--display);
+  font-family: var(--signature-face);
   font-size: clamp(50px, 7.8vw, 112px);
-  line-height: 0.91;
-  letter-spacing: -0.063em;
-  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.023em;
+  font-weight: 400;
 }
 .hero-first {
   position: relative;
   transform: rotate(-3deg);
   color: var(--ink);
+  -webkit-text-stroke: 0.017em currentColor;
 }
 .hero-ink-rays {
   position: absolute;
@@ -453,21 +455,20 @@
   color: var(--cyan);
 }
 .hero-gradient {
-  padding: 0.07em 0.15em 0.1em;
+  padding: 0.09em 0.17em 0.19em;
   font-size: 1.025em;
   transform: rotate(1.5deg);
   background: var(--gradient);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  -webkit-text-stroke: 0.013em color-mix(in srgb, var(--cyan) 65%, transparent);
   filter: drop-shadow(0 0 30px #7aabec29);
 }
 .hero-signature {
   position: relative;
   color: var(--cyan);
-  font:
-    400 clamp(44px, 6.1vw, 90px)/0.97 "La Belle Aurore",
-    cursive;
+  font: 400 clamp(44px, 6.1vw, 90px)/0.97 var(--signature-face);
   white-space: nowrap;
   transform: rotate(-6deg);
 }
@@ -818,16 +819,20 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 10px;
-  font: 600 9px var(--mono);
-  letter-spacing: 0.24em;
-  color: var(--dim);
-  margin-bottom: 14px;
+  gap: 15px;
+  font: 400 clamp(24px, 2.4vw, 36px)/1 var(--signature-face);
+  color: var(--soft-ink);
+  margin-bottom: 8px;
 }
 .partner-label > span {
-  width: 24px;
+  width: clamp(22px, 4.5vw, 64px);
   height: 1px;
-  background: var(--border-strong);
+  background: linear-gradient(90deg, transparent, var(--cyan));
+  opacity: 0.66;
+  transform: rotate(-5deg);
+}
+.partner-label > span:last-child {
+  transform: rotate(175deg);
 }
 .partner-window {
   overflow: hidden;
@@ -1796,7 +1801,7 @@
   color: var(--cyan);
 }
 .footer-inner .brand-type {
-  font-size: 20px;
+  font-size: 27px;
 }
 .footer-inner .brand-icon {
   width: 36px;
@@ -2003,7 +2008,7 @@
     gap: 5px;
   }
   .brand-type {
-    font-size: 19px;
+    font-size: 25px;
   }
   .brand-icon {
     width: 34px;

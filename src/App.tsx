@@ -91,9 +91,7 @@ function Logo({ footer = false }: { footer?: boolean }) {
           height={192}
         />
       </span>
-      <span className="brand-type">
-        Kimy<span>Lab</span>
-      </span>
+      <span className="brand-type">KimyLab</span>
       {!footer && <span className="brand-tag">WEB XR</span>}
     </a>
   );
@@ -395,7 +393,7 @@ export default function App() {
           <section className="partner-strip" aria-label="Kemitraan">
             <div className="partner-inner wrap">
               <div className="partner-label">
-                <span /> PARTNERSHIP WITH <span />
+                <span aria-hidden="true" /> Partnership with <span aria-hidden="true" />
               </div>
               <div className="partner-window">
                 <div className="partner-track">
