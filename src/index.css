@@ -2244,14 +2244,15 @@
 }
 
 /* Keep the personal signatures, but set reading-heavy sections in rounded sans. */
-:is(.steps-section, .scenario-section, .founders) :is(.section-title h2, h3, .impact-grid strong) {
+:is(.steps-section, .scenario-section) :is(.section-title h2, h3, .impact-grid strong),
+.founders .badge-info h3 {
   font-family: var(--rounded);
   font-weight: 900;
   letter-spacing: -0.035em;
   -webkit-text-stroke: 0;
 }
 
-:is(.steps-section, .scenario-section, .founders) .section-title h2 {
+:is(.steps-section, .scenario-section) .section-title h2 {
   font-size: clamp(32px, 5.2vw, 66px);
   line-height: 1.09;
 }
@@ -2280,9 +2281,14 @@
   border-top: 1px solid var(--border);
 }
 
-.founders h2 span {
-  color: transparent;
-  background: var(--lab-ink) text;
+.founders .section-title h2 {
+  font-size: clamp(44px, 7.8vw, 96px);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.founders h2 .brand-lab {
+  box-decoration-break: clone;
 }
 
 .founder-display {
@@ -2325,6 +2331,8 @@
 
 .founder-card {
   --badge-tone: var(--badge-accent);
+  --role-light: color-mix(in srgb, var(--badge-accent) 50%, white);
+  --role-shade: color-mix(in srgb, var(--badge-accent) 76%, var(--badge-deep));
   position: relative;
   min-width: 0;
   container-type: inline-size;
@@ -2332,6 +2340,8 @@
 
 [data-theme="light"] .founder-card {
   --badge-tone: var(--badge-deep);
+  --role-light: color-mix(in srgb, var(--badge-deep) 78%, var(--badge-accent));
+  --role-shade: color-mix(in srgb, var(--badge-deep) 68%, #0b1833);
 }
 
 .founder-card:is(:hover, :focus-within, [data-dragging]) {
@@ -2450,6 +2460,16 @@
   letter-spacing: -0.07em;
 }
 
+@supports (background-clip: text) {
+  .badge-role-echo {
+    background:
+      repeating-linear-gradient(128deg, #ffffff22 0 1px, transparent 1px 4px),
+      linear-gradient(155deg, var(--role-light) 10%, var(--badge-tone) 53%, var(--role-shade) 86%);
+    background-clip: text;
+    color: transparent;
+  }
+}
+
 .badge-stage img {
   position: absolute;
   inset: auto 0 0;
@@ -2458,31 +2478,6 @@
   object-fit: contain;
   object-position: center bottom;
   pointer-events: none;
-  transition:
-    opacity 0.3s,
-    transform 0.45s;
-}
-
-.badge-sketch {
-  opacity: 0;
-  transform: translateY(4px) scale(0.985);
-}
-
-[data-sketch="true"] .badge-photo {
-  opacity: 0;
-}
-
-[data-sketch="true"] .badge-sketch {
-  opacity: 1;
-  transform: none;
-  transform-origin: 50% 100%;
-  animation: portrait-breathe 3.4s ease-in-out 3;
-}
-
-@keyframes portrait-breathe {
-  50% {
-    transform: translateY(1px) scale(1.025, 1.018);
-  }
 }
 
 .badge-bubbles {
@@ -2512,8 +2507,7 @@
   height: 6px;
 }
 
-.founder-card:is(:hover, [data-dragging]) .badge-bubbles i,
-[data-sketch="true"] .badge-bubbles i {
+.founder-card:is(:hover, [data-dragging]) .badge-bubbles i {
   animation: badge-bubble 1.9s ease-out 3;
 }
 
@@ -2602,7 +2596,7 @@
   color: var(--badge-deep);
 }
 
-.badge-toggle {
+.badge-handle {
   position: absolute;
   inset: 0;
   display: grid;
@@ -2613,14 +2607,14 @@
   user-select: none;
 }
 
-.lab-badge .badge-toggle:not(:disabled) {
+.lab-badge .badge-handle:not(:disabled) {
   cursor: grab;
 }
-[data-dragging] .lab-badge .badge-toggle:not(:disabled) {
+[data-dragging] .lab-badge .badge-handle:not(:disabled) {
   cursor: grabbing;
 }
 
-.badge-toggle span {
+.badge-handle span {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2633,7 +2627,7 @@
   font: 800 12px var(--rounded);
 }
 
-.badge-toggle:is(:hover, :focus-visible) span {
+.badge-handle:is(:hover, :focus-visible) span {
   border-color: var(--badge-deep);
   color: var(--badge-deep);
 }
@@ -2653,7 +2647,6 @@
     animation: none;
     transition: none;
   }
-  .badge-stage img,
   .badge-bubbles i {
     animation: none !important;
     transition: none;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { FlaskConical, MoveHorizontal, Repeat2 } from "lucide-react";
+import { FlaskConical, MoveHorizontal } from "lucide-react";
 
 const founders = [
   {
@@ -38,13 +38,15 @@ const founders = [
 
 function FounderBadge({ founder, index }: { founder: (typeof founders)[number]; index: number }) {
   const { name, role, focus, image, color, dark } = founder;
-  const [sketch, setSketch] = useState(false);
   const card = useRef<HTMLLIElement>(null);
+  const swing = useRef<HTMLDivElement>(null);
+  const impulse = useRef<Animation | null>(null);
   const gesture = useRef({ id: -1, origin: 0, moved: false });
   const source = `${import.meta.env.BASE_URL}pendiri/${image}`;
 
   function start(event: PointerEvent<HTMLButtonElement>) {
     if (!event.isPrimary || event.button !== 0) return;
+    impulse.current?.cancel();
     gesture.current = { id: event.pointerId, origin: event.clientX, moved: false };
   }
 
@@ -78,12 +80,12 @@ function FounderBadge({ founder, index }: { founder: (typeof founders)[number]; 
         } as CSSProperties
       }
     >
-      <div className="lanyard-swing">
+      <div className="lanyard-swing" ref={swing}>
         <div className="lanyard-strap" aria-hidden="true">
           <span>KIMYLAB · XR</span>
         </div>
         <div className="lanyard-clip" aria-hidden="true" />
-        <div className="lab-badge" data-sketch={sketch}>
+        <div className="lab-badge">
           <div className="badge-meta" aria-hidden="true">
             <span>KIMYLAB / TIM INTI</span>
             <span>0{index + 1}</span>
@@ -91,16 +93,7 @@ function FounderBadge({ founder, index }: { founder: (typeof founders)[number]; 
           <div className="badge-stage" aria-hidden="true">
             <span className="badge-role-echo">{role}</span>
             <img
-              className="badge-photo"
               src={`${source}-foto.webp`}
-              alt=""
-              draggable={false}
-              loading="lazy"
-              decoding="async"
-            />
-            <img
-              className="badge-sketch"
-              src={`${source}-sketsa.webp`}
               alt=""
               draggable={false}
               loading="lazy"
@@ -124,11 +117,23 @@ function FounderBadge({ founder, index }: { founder: (typeof founders)[number]; 
           </div>
           <button
             type="button"
-            className="badge-toggle"
-            aria-label={`Tampilan ilustrasi ${name}`}
-            aria-pressed={sketch}
+            className="badge-handle"
+            aria-label={`Ayunkan lanyard ${name}`}
             onClick={(event) => {
-              if (!gesture.current.moved || event.detail === 0) setSketch(!sketch);
+              if (gesture.current.moved && event.detail !== 0) return;
+              if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+              impulse.current?.cancel();
+              impulse.current =
+                swing.current?.animate(
+                  [
+                    { rotate: "0deg" },
+                    { rotate: "8deg" },
+                    { rotate: "-5deg" },
+                    { rotate: "2deg" },
+                    { rotate: "0deg" },
+                  ],
+                  { duration: 820, easing: "ease-in-out" },
+                ) ?? null;
             }}
             onPointerDown={start}
             onPointerMove={move}
@@ -140,7 +145,7 @@ function FounderBadge({ founder, index }: { founder: (typeof founders)[number]; 
             }}
           >
             <span>
-              <Repeat2 size={14} aria-hidden="true" /> {sketch ? "Lihat foto" : "Lihat sketsa"}
+              <MoveHorizontal size={14} aria-hidden="true" /> Ayunkan lanyard
             </span>
           </button>
         </div>
@@ -168,7 +173,7 @@ export default function Founders() {
       <header className="section-title">
         <span className="eyebrow">05 / PERKENALAN PEMBUATNYA</span>
         <h2 id="founders-title" lang="en">
-          Meet our <span>Founder</span>
+          Meet our <span className="brand-lab">StartUp Founder</span>
         </h2>
         <p>Kenali empat pendiri yang membangun KimyLab.</p>
       </header>
@@ -178,7 +183,7 @@ export default function Founders() {
             <FlaskConical size={15} /> Tim di balik KimyLab
           </span>
           <span>
-            <MoveHorizontal size={15} /> Geser untuk mengayun · Ketuk untuk ganti tampilan
+            <MoveHorizontal size={15} /> Geser atau ketuk untuk mengayun
           </span>
         </div>
         <ol className="founder-grid" data-in-view={inView} ref={grid}>
