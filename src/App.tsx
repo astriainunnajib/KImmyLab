@@ -10,7 +10,6 @@ import {
   Droplets,
   FlaskConical,
   Glasses,
-  Globe2,
   Layers3,
   Menu,
   Moon,
@@ -58,17 +57,20 @@ const steps = [
 ];
 
 const partners = [
-  { name: "Kemnaker", note: "Kementerian Ketenagakerjaan RI", icon: Globe2, accent: "#73cbe5" },
-  { name: "MagangHub", note: "Kemnaker", icon: Layers3, accent: "#9695f0" },
+  {
+    name: "Kemnaker",
+    note: "Kementerian Ketenagakerjaan RI",
+    logo: { file: "kemnaker.png", width: 240, height: 204 },
+  },
+  { name: "MagangHub", logo: { file: "maganghub.png", width: 640, height: 137 } },
   {
     name: "BPVP Bandung Barat",
     note: "Pelatihan vokasi dan produktivitas",
     icon: ShieldCheck,
-    accent: "#77dac4",
   },
-  { name: "TIH", note: "Talent & Innovation Hub", icon: Sparkles, accent: "#8edbed" },
-  { name: "Talenta Kewirausahaan", note: "Pengembangan talenta", icon: Zap, accent: "#ada8f4" },
-  { name: "Mitra Pendidikan STEM", note: "Indonesia", icon: Atom, accent: "#76d7f1" },
+  { name: "TIH", note: "Talent & Innovation Hub", icon: Sparkles },
+  { name: "Talenta Kewirausahaan", note: "Pengembangan talenta", icon: Zap },
+  { name: "Mitra Pendidikan STEM", note: "Indonesia", icon: Atom },
 ];
 
 const moduleIcons = [FlaskConical, Layers3, Zap, Atom, ScanLine, Droplets];
@@ -399,18 +401,25 @@ export default function App() {
                     key={copy}
                     aria-hidden={copy === 1 ? "true" : undefined}
                   >
-                    {partners.map(({ name, note, icon: Icon, accent }) => (
-                      <div
-                        className="partner-badge"
-                        key={name}
-                        style={{ "--partner-accent": accent } as CSSProperties}
-                      >
-                        {/* Ganti ikon sementara dengan <img src="..." alt="" /> saat logo resmi tersedia. */}
-                        <Icon size={21} strokeWidth={1.7} aria-hidden="true" />
-                        <span>
-                          <strong>{name}</strong>
-                          <small>{note}</small>
-                        </span>
+                    {partners.map(({ name, note, icon: Icon, logo }) => (
+                      <div className="partner-badge" key={name}>
+                        {logo ? (
+                          <img
+                            className="partner-logo"
+                            src={`${import.meta.env.BASE_URL}mitra/${logo.file}`}
+                            alt={name}
+                            width={logo.width}
+                            height={logo.height}
+                          />
+                        ) : (
+                          Icon && <Icon size={21} strokeWidth={1.7} aria-hidden="true" />
+                        )}
+                        {note && (
+                          <span>
+                            {!logo && <strong>{name}</strong>}
+                            <small>{note}</small>
+                          </span>
+                        )}
                       </div>
                     ))}
                   </div>

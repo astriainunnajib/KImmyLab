@@ -7,6 +7,8 @@
   --brand-aqua: #79e2ea;
   --brand-blue: #78a8ed;
   --brand-lavender: #b4a6fd;
+  --partner-mark: #fff;
+  --partner-logo-filter: none;
   --canvas: #060b15;
   --header: rgba(8, 15, 27, 0.84);
   --ink: #f2f7ff;
@@ -37,6 +39,8 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
+  --partner-mark: #3d3d3d;
+  --partner-logo-filter: brightness(0) invert(24%);
   --canvas: #f3f9ff;
   --header: rgba(244, 250, 255, 0.87);
   --ink: #061630;
@@ -745,13 +749,22 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 49px;
-  padding: 6px 16px;
+  min-height: 57px;
+  padding: 6px 15px;
   border: 1px solid var(--border);
   background: var(--glass);
   border-radius: 8px;
-  color: var(--partner-accent);
+  color: var(--partner-mark);
   white-space: nowrap;
+}
+.partner-logo {
+  width: auto;
+  height: 34px;
+  flex-shrink: 0;
+  filter: var(--partner-logo-filter);
+}
+.partner-logo:not(:only-child) {
+  height: 42px;
 }
 .partner-badge > span {
   display: grid;
@@ -760,15 +773,12 @@
 .partner-badge strong {
   font-size: 12px;
   font-weight: 800;
-  color: var(--soft-ink);
+  color: var(--partner-mark);
 }
 .partner-badge small {
   font-size: 9px;
   color: var(--muted);
   font-weight: 600;
-}
-[data-theme="light"] .partner-badge svg {
-  color: color-mix(in srgb, var(--partner-accent) 45%, #133958);
 }
 @keyframes marquee {
   from {
