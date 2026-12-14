@@ -20,7 +20,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import LabCrowd from "./LabCrowd";
+import KimyCrowdOverlay from "./KimyCrowdOverlay";
 import Studio from "./Studio";
 import bpvpLogo from "./assets/bpvp-bandung-barat.png";
 import { modules } from "./lab-data";
@@ -388,7 +388,7 @@ export default function App() {
             <span className="crowd-caption crowd-caption-right" aria-hidden="true">
               <span /> VIRTUAL · INTERAKTIF
             </span>
-            <LabCrowd />
+            <div className="crowd-wrap crowd-spacer" aria-hidden="true" />
           </div>
         </section>
 
@@ -522,6 +522,7 @@ export default function App() {
           </a>
         </div>
       </footer>
+      <KimyCrowdOverlay />
     </div>
   );
 }

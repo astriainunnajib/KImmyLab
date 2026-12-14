@@ -603,6 +603,22 @@
   height: auto;
   overflow: visible;
 }
+.crowd-spacer {
+  aspect-ratio: 1400 / 270;
+}
+.kimy-crowd-overlay {
+  position: fixed;
+  inset: auto 0 0;
+  height: 270px;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+.kimy-crowd-overlay canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .crowd-back {
   opacity: 0.64;
   filter: saturate(0.7) brightness(0.76);
