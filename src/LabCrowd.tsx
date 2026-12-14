@@ -266,6 +266,7 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
   const faceWidth = [0.91, 1.04, 0.96, 1.09, 0.99][index % 5];
   const eyes = index % 4;
   const smile = index % 3;
+  const expression = index % 5;
   return (
     <g
       transform={`translate(${p.x} ${p.y}) scale(${p.size})`}
@@ -283,12 +284,19 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
           <path d={hairShapes[p.style]} fill={p.hair} />
           <path d="M44 87 L41 106 L29 111 L58 137 L85 111 L72 104 L71 88Z" fill={p.skin} />
           <path
-            d="M41 102 Q32 108 24 113 Q11 117 7 139 L0 187 H114 L109 139 Q105 119 91 115 L73 104 Q55 117 41 102Z"
+            d="M47 102 Q33 105 20 116 Q10 123 9 141 L4 187 H105 L101 137 Q98 123 88 117 L77 104 Q63 116 47 102Z"
             fill="var(--coat)"
           />
-          <path d="M42 105 Q56 118 72 104 L73 185 H45Z" fill={p.shirt} />
+          <path d="M49 105 Q64 116 77 105 L82 185 H54Z" fill={p.shirt} />
           <path
-            d="M38 105 L27 119 L41 124 L32 136 L54 157 L43 108 M76 105 L87 119 L73 126 L81 137 L61 157 L71 108 M23 143 L20 187 M94 147 L98 187"
+            d="M44 104 L29 118 L45 124 L36 135 L62 158 L49 107 M79 106 L89 119 L81 125 L90 137 L70 157 L76 109 M24 146 L23 187 M92 149 L97 187"
+            fill="none"
+          />
+          <path
+            d="M18 137 Q22 119 40 116 M29 153 L28 178"
+            stroke="#f8fdff"
+            strokeWidth="3"
+            opacity=".54"
             fill="none"
           />
           <path d="M74 150 H89 V164 Q82 168 75 163Z" fill="#ccdded" />
@@ -326,43 +334,55 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
               strokeOpacity=".47"
             />
           )}
-          <path d="M38 63 Q43 60 48 62 M69 62 Q74 59 79 62" fill="none" strokeWidth="1.7" />
+          <path d="M41 63 Q46 60 51 62 M70 62 Q74 60 78 62" fill="none" strokeWidth="1.55" />
           <g className="crowd-eyes">
-            <ellipse
-              cx={42 + eyes}
-              cy={68 + (eyes % 2)}
-              rx={1.8 + eyes * 0.24}
-              ry={2.7 + eyes * 0.35}
-              fill="#121928"
-              stroke="none"
-            />
-            <ellipse
-              cx={76 - eyes}
-              cy={68 + (eyes % 2)}
-              rx={1.8 + eyes * 0.24}
-              ry={2.7 + eyes * 0.35}
-              fill="#121928"
-              stroke="none"
-            />
+            {expression === 2 || expression === 4 ? (
+              <path d="M42 71 Q47 64 53 70" fill="none" strokeWidth="1.8" />
+            ) : (
+              <ellipse
+                cx={46 + eyes}
+                cy={68 + (eyes % 2)}
+                rx={1.8 + eyes * 0.24}
+                ry={2.7 + eyes * 0.35}
+                fill="#121928"
+                stroke="none"
+              />
+            )}
+            {expression === 2 ? (
+              <path d="M70 70 Q74 65 79 70" fill="none" strokeWidth="1.8" />
+            ) : (
+              <ellipse
+                cx={77 - eyes * 0.65}
+                cy={68 + (eyes % 2)}
+                rx={1.5 + eyes * 0.19}
+                ry={2.4 + eyes * 0.29}
+                fill="#121928"
+                stroke="none"
+              />
+            )}
           </g>
-          <path d="M58 71 L55 78 L60 79" fill="none" strokeWidth="1.4" opacity=".7" />
+          <path d="M65 70 Q65 74 69 77 Q67 80 63 79" fill="none" strokeWidth="1.4" opacity=".7" />
           <path
             d={
-              [
-                "M50 84 Q59 90 68 83 Q65 94 58 94 Q53 93 50 84Z",
-                "M48 85 Q58 91 69 84 Q65 97 57 96 Q52 94 48 85Z",
-                "M51 86 Q60 90 70 82 Q67 94 60 95 Q55 95 51 86Z",
-              ][smile]
+              expression === 0
+                ? "M54 85 Q61 90 69 84"
+                : [
+                    "M50 84 Q59 90 68 83 Q65 94 58 94 Q53 93 50 84Z",
+                    "M48 85 Q58 91 69 84 Q65 97 57 96 Q52 94 48 85Z",
+                    "M51 86 Q60 90 70 82 Q67 94 60 95 Q55 95 51 86Z",
+                  ][smile]
             }
-            fill="#171a30"
+            fill={expression === 0 ? "none" : "#171a30"}
             strokeWidth="1.25"
           />
-          <path
-            d={smile === 2 ? "M55 88 Q62 90 67 85" : "M53 87 Q61 90 66 86"}
-            fill="none"
-            stroke="#fff1dc"
-            strokeWidth="1.8"
-          />
+          {expression !== 0 && (
+            <path
+              d={smile === 2 ? "M55 88 Q62 90 67 85" : "M53 87 Q61 90 66 86"}
+              fill="none"
+              stroke="#fff1dc"
+              strokeWidth="1.8"
+            />
+          )}
           {index % 7 === 0 && (
             <path d="M48 82q6-6 11-2 5-4 11 2-5 5-11 1-6 4-11-1z" fill={p.hair} stroke="none" />
           )}

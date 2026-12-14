@@ -68,9 +68,9 @@ async function prepareSprites(source: HTMLElement): Promise<Sprite[]> {
         .map(
           ([fill, id]) =>
             `<linearGradient id="${id}" x1="10%" y1="0%" x2="92%" y2="100%">
-          <stop stop-color="${tone(fill, [237, 251, 255], 0.31)}"/>
-          <stop offset="47%" stop-color="${fill}"/>
-          <stop offset="100%" stop-color="${tone(fill, [68, 72, 122], 0.42)}"/>
+          <stop stop-color="${tone(fill, [226, 239, 246], 0.19)}"/>
+          <stop offset="52%" stop-color="${fill}"/>
+          <stop offset="100%" stop-color="${tone(fill, [58, 65, 87], 0.25)}"/>
         </linearGradient>`,
         )
         .join("");
@@ -149,17 +149,16 @@ export default function KimyCrowdOverlay() {
         size: number,
         direction: number,
         side: number,
+        presence = 1,
       ) {
         x += side * pull * (center + 220);
         y += out * 25;
         if (x < -190 || x > width + 190) return;
-        const alpha = fade * (depth === 0 ? 0.76 : depth === 1 ? 0.88 : 1);
+        const alpha = fade * presence * (depth === 0 ? 0.76 : depth === 1 ? 0.88 : 1);
         ctx!.save();
         ctx!.translate(x, y);
-        const lean = depth === 4 ? 0 : direction * (0.075 + 0.022 * Math.sin(time * 2 + x * 0.023));
-        ctx!.rotate(lean + side * out * 0.13);
+        ctx!.rotate(side * out * 0.13);
         ctx!.scale(direction * size * (depth === 4 ? 1 : 0.91) * (1 + trail * 0.12), size);
-        if (depth !== 4) ctx!.transform(1, 0, -0.065, 1, -6, 0);
         for (let ghost = 3; ghost > 0 && trail > 0.02; ghost--) {
           ctx!.globalAlpha = alpha * trail * (0.27 - ghost * 0.045);
           ctx!.drawImage(
@@ -183,24 +182,26 @@ export default function KimyCrowdOverlay() {
 
       const walkTime = Math.min(time, exitAt);
       for (const [depth, scale] of layers.entries()) {
-        const direction = depth % 2 === 0 ? 1 : -1;
-        const track = width + 250;
+        const track = center + 110;
         const speed = 21 + depth * 8;
         const size = scale * compact;
         const lane = lanes[depth].slice(
           0,
-          Math.min(lanes[depth].length, Math.max(4, Math.round(track / (119 * size)))),
+          Math.min(lanes[depth].length, 2 * Math.max(2, Math.round(track / (112 * size)))),
         );
-        const start = (width - track) / 2;
         for (const [slot, sprite] of lane.entries()) {
-          const distance =
-            (track * (slot + 0.45 + depth * 0.23)) / lane.length + direction * walkTime * speed;
-          const x = start + (((distance % track) + track) % track);
+          const side = slot % 2 ? 1 : -1;
+          const phase =
+            ((Math.floor(slot / 2) + 0.42 + depth * 0.19) / (lane.length / 2) +
+              (walkTime * speed) / track) %
+            1;
+          const x = center + side * (34 + (1 - phase) * track);
+          const presence = 1 - smooth((phase - 0.87) / 0.13);
           const bounce = Math.sin(walkTime * 3.3 + slot * 1.6 + depth) ** 2 * 3;
           // Pin each row by its face line, not its feet, so heads remain readable across lanes.
           const faceY = 58 + depth * Math.min(49 * compact, height * 0.14);
           const y = faceY + (sprite.height - 73) * size - bounce;
-          paint(sprite, depth, x, y, size, direction, x < center ? -1 : 1);
+          paint(sprite, depth, x, y, size, -side, side, presence);
         }
       }
       const mascot = sprites[sprites.length - 1];
