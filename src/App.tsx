@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import LabCrowd from "./LabCrowd";
 import Studio from "./Studio";
+import bpvpLogo from "./assets/bpvp-bandung-barat.png";
 import { modules } from "./lab-data";
 
 const links = [
@@ -60,13 +61,16 @@ const partners = [
   {
     name: "Kemnaker",
     note: "Kementerian Ketenagakerjaan RI",
-    logo: { file: "kemnaker.png", width: 240, height: 204 },
+    logo: { src: `${import.meta.env.BASE_URL}mitra/kemnaker.png`, width: 240, height: 204 },
   },
-  { name: "MagangHub", logo: { file: "maganghub.png", width: 640, height: 137 } },
+  {
+    name: "MagangHub",
+    logo: { src: `${import.meta.env.BASE_URL}mitra/maganghub.png`, width: 640, height: 137 },
+  },
   {
     name: "BPVP Bandung Barat",
     note: "Pelatihan vokasi dan produktivitas",
-    logo: { file: "bpvp-bandung-barat-monokrom.png", width: 226, height: 80 },
+    logo: { src: bpvpLogo, width: 480, height: 171 },
   },
   { name: "TIH", note: "Talent & Innovation Hub", icon: Sparkles },
   { name: "Talenta Kewirausahaan", note: "Pengembangan talenta", icon: Zap },
@@ -406,7 +410,7 @@ export default function App() {
                         {logo ? (
                           <img
                             className="partner-logo"
-                            src={`${import.meta.env.BASE_URL}mitra/${logo.file}`}
+                            src={logo.src}
                             alt={name}
                             width={logo.width}
                             height={logo.height}
