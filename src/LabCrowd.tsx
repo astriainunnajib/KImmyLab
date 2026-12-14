@@ -350,16 +350,19 @@ function PersonArt({ person: p, index }: { person: Person; index: number }) {
             d={
               [
                 "M50 84 Q59 90 68 83 Q65 94 58 94 Q53 93 50 84Z",
-                "M51 87 Q58 93 66 85",
-                "M53 85 Q64 82 66 88 Q61 93 53 85Z",
+                "M48 85 Q58 91 69 84 Q65 97 57 96 Q52 94 48 85Z",
+                "M51 86 Q60 90 70 82 Q67 94 60 95 Q55 95 51 86Z",
               ][smile]
             }
             fill="#171a30"
             strokeWidth="1.25"
           />
-          {smile === 0 && (
-            <path d="M53 86 Q61 89 66 85" fill="none" stroke="#fff1dc" strokeWidth="1.8" />
-          )}
+          <path
+            d={smile === 2 ? "M55 88 Q62 90 67 85" : "M53 87 Q61 90 66 86"}
+            fill="none"
+            stroke="#fff1dc"
+            strokeWidth="1.8"
+          />
           {index % 7 === 0 && (
             <path d="M48 82q6-6 11-2 5-4 11 2-5 5-11 1-6 4-11-1z" fill={p.hair} stroke="none" />
           )}
@@ -529,6 +532,18 @@ export default function LabCrowd() {
         </g>
         {people.map((person, i) => (
           <PersonArt key={person.x} person={person} index={i} />
+        ))}
+        {people.map((person, i) => (
+          <PersonArt
+            key={`variant-${person.x}`}
+            person={{
+              ...person,
+              hair: ["#494166", "#414d67", "#674a55", "#376270", "#464369"][i % 5],
+              shirt: ["#b5a9d8", "#8eb9bf", "#bea1a8", "#8ea8ca"][i % 4],
+              glasses: !person.glasses,
+            }}
+            index={i + people.length}
+          />
         ))}
         <g transform="translate(571 38)" className="mascot-wrap">
           <g

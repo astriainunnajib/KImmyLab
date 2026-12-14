@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import LabCrowd from "./LabCrowd";
 
-const layers = [0.67, 0.76, 0.86, 0.96];
+const layers = [0.88, 0.98, 1.1, 1.19];
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const smooth = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t));
 const women = new Set([1, 2, 5, 7, 10, 11, 14, 16, 18, 20, 21]);
@@ -61,7 +61,7 @@ async function prepareSprites(source: HTMLElement): Promise<Sprite[]> {
         soft,
         width,
         height,
-        woman: women.has(index),
+        woman: women.has(index % 22),
       };
     }),
   );
@@ -158,11 +158,14 @@ export default function KimyCrowdOverlay() {
 
       const walkTime = Math.min(time, exitAt);
       for (const [depth, scale] of layers.entries()) {
-        const lane = lanes[depth];
         const direction = depth % 2 === 0 ? 1 : -1;
-        const track = Math.max(width + 260, lane.length * 144 * compact);
+        const track = width + 250;
         const speed = 21 + depth * 8;
         const size = scale * compact;
+        const lane = lanes[depth].slice(
+          0,
+          Math.min(lanes[depth].length, Math.max(4, Math.round(track / (119 * size)))),
+        );
         const start = (width - track) / 2;
         for (const [slot, sprite] of lane.entries()) {
           const distance =
@@ -170,14 +173,14 @@ export default function KimyCrowdOverlay() {
           const x = start + (((distance % track) + track) % track);
           const bounce = Math.sin(walkTime * 3.3 + slot * 1.6 + depth) ** 2 * 3;
           // Pin each row by its face line, not its feet, so heads remain readable across lanes.
-          const faceY = 46 + depth * 54 * compact;
+          const faceY = 55 + depth * 52 * compact;
           const y = faceY + (sprite.height - 73) * size - bounce;
           paint(sprite, depth, x, y, size, direction, x < center ? -1 : 1);
         }
       }
       const mascot = sprites[sprites.length - 1];
-      const mascotSize = 0.73 * compact;
-      const mascotY = 67 + 3 * 54 * compact + mascot.height * mascotSize;
+      const mascotSize = 0.92 * compact;
+      const mascotY = 75 + 3 * 52 * compact + (mascot.height - 36) * mascotSize;
       paint(mascot, 4, center, mascotY + Math.sin(walkTime * 1.65) * 2, mascotSize, 1, 1);
 
       if (trail > 0.02) {
@@ -201,7 +204,7 @@ export default function KimyCrowdOverlay() {
 
     function onResize() {
       const controlsTop = controls?.getBoundingClientRect().top ?? window.innerHeight - 270;
-      overlay.style.height = `${Math.min(window.innerHeight, Math.max(330, window.innerHeight - controlsTop + 36))}px`;
+      overlay.style.height = `${Math.min(window.innerHeight, Math.max(380, window.innerHeight - controlsTop + 50))}px`;
       width = canvas!.clientWidth;
       height = canvas!.clientHeight;
       density = Math.min(window.devicePixelRatio || 1, 3);

@@ -605,6 +605,10 @@
 }
 .crowd-spacer {
   aspect-ratio: 1400 / 270;
+  max-height: clamp(40px, 5vw, 76px);
+}
+.crowd-scene:has(.crowd-spacer) {
+  min-height: 0;
 }
 .kimy-crowd-overlay {
   position: fixed;
