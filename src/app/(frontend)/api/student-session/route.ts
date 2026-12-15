@@ -151,11 +151,33 @@ export async function POST(request: Request) {
         password,
         options: { data: { name, grade, schoolType } },
       })
-      if (error)
-        return reply(
-          'Pendaftaran belum berhasil. Jika email sudah terdaftar, pilih Masuk atau Lupa kata sandi.',
-          error.status === 429 ? 429 : providerUnavailable(error) ? 503 : 400,
+      if (error) {
+        if (error.status === 429 || error.code === 'over_email_send_rate_limit')
+          return reply(
+            'Batas percobaan pendaftaran tercapai. Tunggu beberapa saat sebelum mencoba lagi.',
+            429,
+          )
+        if (error.code === 'weak_password')
+          return reply(
+            'Kata sandi belum memenuhi syarat keamanan. Gunakan kata sandi yang lebih panjang dan sulit ditebak.',
+            400,
+          )
+        if (error.code === 'email_address_invalid' || error.code === 'email_address_not_authorized')
+          return reply(
+            'Alamat email ini tidak dapat menerima konfirmasi. Periksa alamatnya atau gunakan email lain.',
+            400,
+          )
+        if (
+          providerUnavailable(error) ||
+          error.code === 'signup_disabled' ||
+          error.code === 'email_provider_disabled'
         )
+          return reply('Pendaftaran akun sedang tidak tersedia. Coba lagi nanti.', 503)
+        return reply(
+          'Pendaftaran belum dapat diproses. Periksa kembali data yang kamu isi dan coba lagi.',
+          400,
+        )
+      }
       return account.session
         ? finishSignIn()
         : reply('Periksa email untuk konfirmasi akun, lalu masuk dengan kata sandi.')
