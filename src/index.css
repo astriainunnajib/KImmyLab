@@ -2275,17 +2275,29 @@
 .studio-title-accent {
   display: inline-block;
   padding-block: 0.08em;
-  background: linear-gradient(115deg, #70e9f2, #84aaff 51%, #c4a3ff);
-  background-clip: text;
-  color: transparent;
   font: 400 clamp(24px, 5.2vw, 63px)/1.35 var(--showcase-face);
   letter-spacing: -0.03em;
   text-transform: uppercase;
   -webkit-text-stroke: 0;
 }
 
-[data-theme="light"] .studio-title-accent {
+.studio-title-accent,
+.steps-title-signature {
+  background: linear-gradient(115deg, #70e9f2, #84aaff 51%, #c4a3ff);
+  background-clip: text;
+  color: transparent;
+}
+
+[data-theme="light"] :is(.studio-title-accent, .steps-title-signature) {
   background-image: linear-gradient(115deg, #087186, #3059ac 51%, #713aac);
+}
+
+.steps-title-signature {
+  display: inline-block;
+  padding: 0.08em 0.1em;
+  font: 400 clamp(32px, 5.5vw, 68px)/1.2 var(--signature-face);
+  text-transform: none;
+  -webkit-text-stroke: 0.012em color-mix(in srgb, var(--cyan) 35%, transparent);
 }
 
 /* Keep the personal signatures, but set reading-heavy sections in rounded sans. */

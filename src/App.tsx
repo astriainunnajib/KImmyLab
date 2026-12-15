@@ -477,7 +477,14 @@ export default function App() {
         </section>
 
         <section id="langkah" className="wrap page-section steps-section">
-          <SectionTitle label="02 / ALUR PRAKTIKUM" title="Simulasi dalam 5 Langkah">
+          <SectionTitle
+            label="02 / ALUR PRAKTIKUM"
+            title={
+              <>
+                <span className="steps-title-signature">Simulasi dalam</span> 5 Langkah
+              </>
+            }
+          >
             Dari memilih modul hingga menganalisis hasil, setiap tahap membantu kamu belajar dengan
             terarah.
           </SectionTitle>
