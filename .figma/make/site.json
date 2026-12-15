@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Platform WebXR untuk pelajar dan guru yang menghadirkan praktikum kimia interaktif dalam mode VR, AR, dan 3D dengan panduan belajar yang aman.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
