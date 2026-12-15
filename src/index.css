@@ -2316,6 +2316,19 @@
   -webkit-text-stroke: 0;
 }
 
+.scenario-section .section-title h2 {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  background: linear-gradient(110deg, var(--cyan), var(--brand-blue));
+  background-clip: text;
+  color: transparent;
+}
+
+[data-theme="light"] .scenario-section .section-title h2 {
+  background-image: linear-gradient(110deg, var(--cyan), #2457a5);
+}
+
 .scenario-section .impact-grid strong {
   font: 400 clamp(26px, 4.4vw, 56px)/1.15 var(--showcase-face);
   letter-spacing: -0.035em;
