@@ -264,26 +264,6 @@ export default function App() {
       <header className="site-header">
         <div className="nav-shell">
           <Logo />
-          <nav
-            className={menu ? 'main-nav nav-open' : 'main-nav'}
-            aria-label="Navigasi utama"
-            id="navigasi-utama"
-          >
-            {links.map(([title, id]) => (
-              <a
-                key={id}
-                href={`#${id}`}
-                className={active === id ? 'active' : ''}
-                aria-current={active === id ? 'location' : undefined}
-                onClick={() => setMenu(false)}
-              >
-                {title}
-              </a>
-            ))}
-            <Link href="/dashboard" className="md:hidden" onClick={() => setMenu(false)}>
-              Dashboard Virtual Lab
-            </Link>
-          </nav>
           <div className="header-actions">
             <button
               className="theme-toggle"
@@ -297,9 +277,6 @@ export default function App() {
               {theme === 'dark' ? <Moon size={15} /> : <Sun size={16} />}{' '}
               <span>{theme === 'dark' ? 'Gelap' : 'Terang'}</span>
             </button>
-            <Link className="button header-cta" href="/dashboard">
-              <FlaskConical size={17} aria-hidden="true" /> Dashboard
-            </Link>
             <button
               className="mobile-toggle"
               type="button"
@@ -311,6 +288,32 @@ export default function App() {
               {menu ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
+          <nav
+            className={menu ? 'main-nav nav-open' : 'main-nav'}
+            aria-label="Navigasi utama"
+            id="navigasi-utama"
+          >
+            {menu && (
+              <Link
+                href="/dashboard"
+                className="dashboard-menu-link"
+                onClick={() => setMenu(false)}
+              >
+                <FlaskConical size={17} aria-hidden="true" /> Dashboard
+              </Link>
+            )}
+            {links.map(([title, id]) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                className={active === id ? 'active' : ''}
+                aria-current={active === id ? 'location' : undefined}
+                onClick={() => setMenu(false)}
+              >
+                {title}
+              </a>
+            ))}
+          </nav>
         </div>
       </header>
 
