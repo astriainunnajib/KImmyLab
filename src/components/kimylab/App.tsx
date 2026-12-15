@@ -474,7 +474,7 @@ export default function App() {
             label="02 / ALUR PRAKTIKUM"
             title={
               <>
-                <span className="section-title-signature">Simulasi dalam</span> 5 Langkah
+                Simulasi dalam <span className="studio-title-accent">5 Langkah</span>
               </>
             }
           >
@@ -502,7 +502,7 @@ export default function App() {
             label="03 / PILIH EKSPERIMEN"
             title={
               <>
-                <span className="section-title-signature">Skenario</span> Praktikum
+                Skenario <span className="studio-title-accent">Praktikum</span>
               </>
             }
           >

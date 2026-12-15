@@ -57,7 +57,7 @@ export default function Founders() {
       <header className="section-title">
         <span className="eyebrow">05 / PERKENALAN PEMBUATNYA</span>
         <h2 id="founders-title" lang="en">
-          Meet our <span className="brand-lab">StartUp Founder</span>
+          Meet our <span className="studio-title-accent">StartUp Founder</span>
         </h2>
         <p>Kenali empat pendiri yang membangun KimyLab.</p>
       </header>
