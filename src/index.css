@@ -1,12 +1,13 @@
 @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=La+Belle+Aurore&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900;1000&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Anton&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Boldonse&display=swap");
 @import "tailwindcss";
 
 :root {
   --signature-face: "La Belle Aurore", "Segoe Print", cursive;
   --rounded: "Nunito", var(--display);
+  --showcase-face: "Boldonse", var(--rounded);
   --lab-ink: linear-gradient(115deg, #8ed9ff 12%, #a9a4ff 69%, #d0aafa);
   color-scheme: dark;
   --brand-frost: #c7f2f6;
@@ -2255,7 +2256,7 @@
 }
 
 /* Keep the personal signatures, but set reading-heavy sections in rounded sans. */
-:is(.steps-section, .scenario-section) :is(.section-title h2, h3, .impact-grid strong),
+:is(.steps-section, .scenario-section) :is(h3, .impact-grid strong),
 .founders .founder-caption h3 {
   font-family: var(--rounded);
   font-weight: 900;
@@ -2264,8 +2265,10 @@
 }
 
 :is(.steps-section, .scenario-section) .section-title h2 {
-  font-size: clamp(32px, 5.2vw, 66px);
-  line-height: 1.09;
+  font: 400 clamp(24px, 4.3vw, 54px)/1.35 var(--showcase-face);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  -webkit-text-stroke: 0;
 }
 
 :is(.steps-section, .scenario-section, .founders) :is(p, .impact-top > span:last-child) {
@@ -2370,10 +2373,7 @@
   position: absolute;
   inset: 0 0 auto;
   text-align: center;
-  font:
-    400 clamp(43px, 8.3vw, 120px)/1 "Anton",
-    Impact,
-    sans-serif;
+  font: 400 clamp(34px, 6.65vw, 94px)/1.12 var(--showcase-face);
   letter-spacing: -0.04em;
   color: var(--founder-tone);
 }
@@ -2503,7 +2503,7 @@
     --face: 1;
   }
   .founder-role-backdrop {
-    font-size: clamp(46px, 13vw, 86px);
+    font-size: clamp(32px, 11vw, 72px);
   }
   .founder-visual {
     aspect-ratio: 1 / 1.07;
