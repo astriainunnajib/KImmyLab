@@ -462,7 +462,8 @@ export default function App() {
             label="01 / RUANG PRAKTIKUM"
             title={
               <>
-                KimyLab <span className="studio-title-accent">XR Studio</span>
+                Kimy<span className="brand-lab">Lab</span>{" "}
+                <span className="studio-title-accent">XR Studio</span>
               </>
             }
           >
