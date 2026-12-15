@@ -6,14 +6,10 @@ import {
   Atom,
   BookOpen,
   ChevronDown,
-  ClipboardCheck,
-  Droplets,
   FlaskConical,
   Glasses,
-  Layers3,
   Menu,
   Moon,
-  ScanLine,
   ShieldCheck,
   Sparkles,
   Sun,
@@ -36,24 +32,24 @@ const links = [
 ];
 
 const steps = [
-  { icon: Layers3, title: "Pilih Modul", text: "Temukan topik kimia yang ingin kamu jelajahi." },
+  { icon: "layers", title: "Pilih Modul", text: "Temukan topik kimia yang ingin kamu jelajahi." },
   {
-    icon: ShieldCheck,
+    icon: "health_and_safety",
     title: "Persiapan APD & Jas Lab",
     text: "Biasakan langkah keselamatan, bahkan di dunia virtual.",
   },
   {
-    icon: Glasses,
+    icon: "eyeglasses",
     title: "Masuk Ruang XR",
     text: "Jelajahi meja 3D, ruang VR 360°, atau proyeksi AR.",
   },
   {
-    icon: FlaskConical,
+    icon: "science",
     title: "Eksperimen & KimyPad",
     text: "Campur reagen, amati perubahan, dan jawab kuis.",
   },
   {
-    icon: ClipboardCheck,
+    icon: "checklist",
     title: "Laporan & Analisis",
     text: "Tinjau hasil praktikum dan unduh laporan belajarmu.",
   },
@@ -79,7 +75,7 @@ const partners = [
   { name: "Mitra Pendidikan STEM", note: "Indonesia", icon: Atom },
 ];
 
-const moduleIcons = [FlaskConical, Layers3, Zap, Atom, ScanLine, Droplets];
+const moduleIcons = ["science", "layers", "bolt", "model_training", "select_all", "water_drop"];
 const moduleColors = ["#6ce9f3", "#a99aff", "#fdaf83", "#73b9ff", "#84e7b1", "#f2a2d0"];
 
 function Logo({ footer = false }: { footer?: boolean }) {
@@ -478,11 +474,13 @@ export default function App() {
             terarah.
           </SectionTitle>
           <ol className="steps-grid">
-            {steps.map(({ icon: Icon, title, text }, i) => (
+            {steps.map(({ icon, title, text }, i) => (
               <li key={title} className="step-card glass">
                 <div>
                   <span className="card-number">0{i + 1}</span>
-                  <Icon size={25} strokeWidth={1.5} />
+                  <span className="card-symbol" aria-hidden="true">
+                    {icon}
+                  </span>
                 </div>
                 <h3>{title}</h3>
                 <p>{text}</p>
@@ -498,7 +496,6 @@ export default function App() {
           </SectionTitle>
           <div className="scenarios-grid">
             {modules.map(({ title, topic, desc }, i) => {
-              const Icon = moduleIcons[i];
               return (
                 <a
                   className="scenario-card glass"
@@ -509,9 +506,13 @@ export default function App() {
                 >
                   <div className="scenario-top">
                     <span className="scenario-icon">
-                      <Icon size={20} strokeWidth={1.65} />
+                      <span className="card-symbol" aria-hidden="true">
+                        {moduleIcons[i]}
+                      </span>
                     </span>
-                    <ArrowUpRight className="scenario-link" size={18} />
+                    <span className="scenario-link card-symbol" aria-hidden="true">
+                      arrow_outward
+                    </span>
                   </div>
                   <span className="card-topic">{topic}</span>
                   <h3>{title}</h3>
