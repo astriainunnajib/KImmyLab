@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   ArrowRight,
   ArrowUp,
@@ -166,7 +166,7 @@ function SectionTitle({
   children,
 }: {
   label: string;
-  title: string;
+  title: ReactNode;
   children: string;
 }) {
   return (
@@ -458,7 +458,14 @@ export default function App() {
         </section>
 
         <section id="studio" className="wrap page-section studio-section">
-          <SectionTitle label="01 / RUANG PRAKTIKUM" title="KimyLab XR Studio">
+          <SectionTitle
+            label="01 / RUANG PRAKTIKUM"
+            title={
+              <>
+                KimyLab <span className="studio-title-accent">XR Studio</span>
+              </>
+            }
+          >
             Satu ruang untuk menjelajah, bereksperimen, dan memahami kimia dengan caramu.
           </SectionTitle>
           <Studio moduleIndex={moduleIndex} choose={openModule} vrShortcut={vrShortcut} />

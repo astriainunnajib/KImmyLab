@@ -2272,6 +2272,22 @@
   font-size: 12px;
 }
 
+.studio-title-accent {
+  display: inline-block;
+  padding-block: 0.08em;
+  background: linear-gradient(115deg, #70e9f2, #84aaff 51%, #c4a3ff);
+  background-clip: text;
+  color: transparent;
+  font: 400 clamp(24px, 5.2vw, 63px)/1.35 var(--showcase-face);
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  -webkit-text-stroke: 0;
+}
+
+[data-theme="light"] .studio-title-accent {
+  background-image: linear-gradient(115deg, #087186, #3059ac 51%, #713aac);
+}
+
 /* Keep the personal signatures, but set reading-heavy sections in rounded sans. */
 .founders .founder-caption h3 {
   font-family: var(--rounded);
