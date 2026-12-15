@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { studentAuth } from '@/lib/app-auth'
+import { currentSupabaseStudent } from '@/lib/supabase-student'
 import { modules } from '@/components/kimylab/lab-data'
 import Dashboard from './Dashboard'
 
@@ -13,7 +14,10 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<{ mode?: string; modul?: string }>
 }) {
-  const [profile, query] = await Promise.all([studentAuth.currentUser(), searchParams])
+  const [profile, query] = await Promise.all([
+    currentSupabaseStudent().then((student) => student ?? studentAuth.currentUser()),
+    searchParams,
+  ])
   const requested =
     typeof query.modul === 'string' && /^\d+$/.test(query.modul) ? Number(query.modul) : -1
   const moduleIndex = modules[requested] ? requested : null

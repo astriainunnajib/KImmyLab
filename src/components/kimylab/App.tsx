@@ -13,15 +13,14 @@ import {
   FlaskConical,
   Glasses,
   Menu,
-  Moon,
   ShieldCheck,
   Sparkles,
-  Sun,
   X,
   Zap,
 } from 'lucide-react'
 import KimyCrowdOverlay from './KimyCrowdOverlay'
 import Founders from './Founders'
+import ThemeToggle from './ThemeToggle'
 import { modules } from './lab-data'
 
 const links = [
@@ -233,7 +232,6 @@ function Impact() {
 }
 
 export default function App() {
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark')
   const [active, setActive] = useState('beranda')
   const [menu, setMenu] = useState(false)
   const [preset, setPreset] = useState(0)
@@ -252,10 +250,6 @@ export default function App() {
     return () => window.removeEventListener('scroll', mark)
   }, [])
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-  }, [theme])
-
   return (
     <div className="site">
       <a className="skip-link" href="#konten">
@@ -265,18 +259,7 @@ export default function App() {
         <div className="nav-shell">
           <Logo />
           <div className="header-actions">
-            <button
-              className="theme-toggle"
-              type="button"
-              role="switch"
-              aria-checked={theme === 'light'}
-              aria-label="Mode terang"
-              title={theme === 'dark' ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'}
-              onClick={() => setTheme((previous) => (previous === 'dark' ? 'light' : 'dark'))}
-            >
-              {theme === 'dark' ? <Moon size={15} /> : <Sun size={16} />}{' '}
-              <span>{theme === 'dark' ? 'Gelap' : 'Terang'}</span>
-            </button>
+            <ThemeToggle />
             <button
               className="mobile-toggle"
               type="button"

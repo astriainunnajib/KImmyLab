@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { useState, type FormEvent } from 'react'
 import {
-  ArrowLeft,
   ArrowRight,
   Atom,
   Beaker,
@@ -14,6 +13,7 @@ import {
   Zap,
 } from 'lucide-react'
 import Studio from '@/components/kimylab/Studio'
+import SectionHeader from '@/components/kimylab/SectionHeader'
 import type { Mode } from '@/components/kimylab/lab-data'
 import { grades, schoolTypes, type Grade, type SchoolType } from '@/lib/student-options'
 
@@ -43,36 +43,48 @@ const input =
   'mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--inset)] px-3 py-3 text-[var(--ink)]'
 
 function AccountForm({ vr }: { vr: boolean }) {
-  const [signup, setSignup] = useState(false)
+  const [mode, setMode] = useState<'login' | 'subscriber' | 'signup' | 'forgot'>('login')
+  const signup = mode === 'signup'
+  const subscriber = mode === 'subscriber'
+  const forgot = mode === 'forgot'
+  const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  const [notice, setNotice] = useState('')
+  function changeMode(next: typeof mode) {
+    setMode(next)
+    setNotice('')
     setError('')
+  }
+  async function request(intent: string, details: Record<string, FormDataEntryValue> = {}) {
+    setError('')
+    setNotice('')
     setBusy(true)
     try {
-      const form = Object.fromEntries(new FormData(event.currentTarget))
       const response = await fetch('/api/student-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, intent: signup ? 'signup' : 'login' }),
+        body: JSON.stringify({ ...details, email, intent }),
       })
-      if (response.ok) {
-        window.location.reload()
-        return
-      }
       const result = await response.json().catch(() => null)
-      setError(result?.message ?? 'Tidak dapat melanjutkan. Coba lagi.')
+      if (!response.ok) setError(result?.message ?? 'Tidak dapat melanjutkan. Coba lagi.')
+      else if (result?.message) setNotice(result.message)
+      else window.location.reload()
     } catch {
       setError('Koneksi terputus. Coba lagi.')
+    } finally {
+      setBusy(false)
     }
-    setBusy(false)
+  }
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    await request(mode, Object.fromEntries(new FormData(event.currentTarget)))
   }
   return (
     <div className="mx-auto grid w-full max-w-5xl items-start gap-9 py-10 md:grid-cols-2 md:gap-16 md:py-16">
       <div className="md:pt-8">
         <span className="eyebrow">AKUN SISWA / AKSES STUDIO</span>
-        <h1 className="mt-4 max-w-md text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">
+        <h1 className="mt-5 max-w-md font-(--showcase-face) text-3xl leading-relaxed tracking-tight sm:text-4xl">
           Masuk ke <span className="brand-lab">Virtual Lab{vr ? ' VR' : ''}</span>
         </h1>
         <p className="mt-4 max-w-sm leading-relaxed text-[var(--muted)]">
@@ -83,34 +95,44 @@ function AccountForm({ vr }: { vr: boolean }) {
         </div>
       </div>
       <div className="glass rounded-3xl p-5 sm:p-7">
-        <div className="mb-5 flex gap-2" aria-label="Pilihan akun">
-          <button
-            type="button"
-            className={`button ${!signup ? 'primary' : 'secondary'}`}
-            aria-pressed={!signup}
-            disabled={busy}
-            onClick={() => {
-              setSignup(false)
-              setError('')
-            }}
+        <h2 className="mb-4 font-(--rounded) text-2xl font-black">
+          {forgot ? 'Lupa kata sandi' : signup ? 'Buat akun siswa' : 'Masuk ke Dashboard'}
+        </h2>
+        {!forgot && !signup && (
+          <div
+            role="group"
+            aria-label="Cara masuk"
+            className="mb-5 grid grid-cols-2 gap-2 rounded-xl border border-(--border) bg-(--inset) p-1.5"
           >
-            Masuk
-          </button>
-          <button
-            type="button"
-            className={`button ${signup ? 'primary' : 'secondary'}`}
-            aria-pressed={signup}
-            disabled={busy}
-            onClick={() => {
-              setSignup(true)
-              setError('')
-            }}
-          >
-            Buat akun
-          </button>
-        </div>
+            <button
+              type="button"
+              className={`button ${subscriber ? 'secondary' : 'primary'}`}
+              aria-pressed={!subscriber}
+              disabled={busy}
+              onClick={() => changeMode('login')}
+            >
+              Akun biasa
+            </button>
+            <button
+              type="button"
+              className={`button ${subscriber ? 'primary' : 'secondary'}`}
+              aria-pressed={subscriber}
+              disabled={busy}
+              onClick={() => changeMode('subscriber')}
+            >
+              Pelanggan
+            </button>
+          </div>
+        )}
+        {(forgot || subscriber) && (
+          <p className="mb-4 text-sm leading-relaxed text-(--muted)">
+            {forgot
+              ? 'Masukkan email akunmu untuk menerima tautan membuat kata sandi baru.'
+              : 'Masukkan nama yang terdaftar dan token sekali pakai yang dikirim ke email pelanggan.'}
+          </p>
+        )}
         <form onSubmit={submit} className="grid gap-4 text-sm">
-          {signup && (
+          {(signup || subscriber) && (
             <label>
               Nama
               <input
@@ -131,25 +153,59 @@ function AccountForm({ vr }: { vr: boolean }) {
               name="email"
               type="email"
               autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
               required
               maxLength={254}
               placeholder="nama@contoh.id"
             />
           </label>
-          <label>
-            Kata sandi
-            <input
-              key={String(signup)}
-              className={input}
-              name="password"
-              type="password"
-              autoComplete={signup ? 'new-password' : 'current-password'}
-              required
-              minLength={8}
-              maxLength={72}
-              placeholder="Minimal 8 karakter"
-            />
-          </label>
+          {subscriber && (
+            <>
+              <label>
+                Token pelanggan
+                <input
+                  className={input}
+                  name="token"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  minLength={6}
+                  maxLength={10}
+                  pattern="[0-9]{6,10}"
+                  required
+                />
+              </label>
+              <button
+                type="button"
+                className="justify-self-start text-sm font-bold text-(--cyan) underline underline-offset-4"
+                disabled={busy}
+                onClick={(event) => {
+                  const emailInput = event.currentTarget.form?.elements.namedItem('email')
+                  if (emailInput instanceof HTMLInputElement && emailInput.reportValidity())
+                    void request('send-token')
+                }}
+              >
+                Kirim token ke email
+              </button>
+            </>
+          )}
+          {!subscriber && !forgot && (
+            <label>
+              Kata sandi
+              <input
+                key={String(signup)}
+                className={input}
+                name="password"
+                type="password"
+                autoComplete={signup ? 'new-password' : 'current-password'}
+                required
+                minLength={8}
+                maxLength={72}
+                placeholder="Minimal 8 karakter"
+              />
+            </label>
+          )}
           {signup && (
             <div className="grid grid-cols-2 gap-3">
               <label>
@@ -183,11 +239,41 @@ function AccountForm({ vr }: { vr: boolean }) {
               {error}
             </p>
           )}
+          {notice && (
+            <p role="status" className="rounded-lg border border-(--border) bg-(--accent-soft) p-3">
+              {notice}
+            </p>
+          )}
           <button type="submit" className="button primary mt-1 justify-center" disabled={busy}>
-            {busy ? 'Memproses…' : signup ? 'Buat akun siswa' : 'Masuk ke dashboard'}
+            {busy
+              ? 'Memproses…'
+              : signup
+                ? 'Buat akun siswa'
+                : forgot
+                  ? 'Kirim tautan reset'
+                  : subscriber
+                    ? 'Masuk dengan token'
+                    : 'Masuk ke dashboard'}
             <ArrowRight size={16} aria-hidden="true" />
           </button>
         </form>
+        <div className="mt-4 flex flex-wrap justify-between gap-3 text-sm font-bold text-(--cyan)">
+          {mode === 'login' && (
+            <button type="button" disabled={busy} onClick={() => changeMode('forgot')}>
+              Lupa kata sandi?
+            </button>
+          )}
+          {mode === 'login' && (
+            <button type="button" disabled={busy} onClick={() => changeMode('signup')}>
+              Buat akun
+            </button>
+          )}
+          {(forgot || signup) && (
+            <button type="button" disabled={busy} onClick={() => changeMode('login')}>
+              Kembali ke masuk
+            </button>
+          )}
+        </div>
       </div>
     </div>
   )
@@ -321,29 +407,21 @@ export default function Dashboard({
   requestedModule: number | null
 }) {
   return (
-    <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,var(--hero-aqua-glow),transparent_55%)] px-4 pb-12 sm:px-7">
-      <div className="mx-auto max-w-[1380px]">
-        <header className="flex items-center justify-between gap-3 border-b border-[var(--border)] py-5">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm font-bold text-[var(--cyan)]"
-          >
-            <ArrowLeft size={17} aria-hidden="true" /> Beranda KimyLab
-          </Link>
-          <span className="font-mono text-[10px] tracking-widest text-[var(--muted)]">
-            RUANG SISWA / XR
-          </span>
-        </header>
-        {profile ? (
-          <StudentLab
-            profile={profile}
-            initialMode={initialMode}
-            requestedModule={requestedModule}
-          />
-        ) : (
-          <AccountForm vr={initialMode === 'vr'} />
-        )}
-      </div>
-    </main>
+    <>
+      <SectionHeader label="DASHBOARD / RUANG SISWA" />
+      <main className="min-h-[calc(100svh-68px)] bg-[var(--hero-glow)] px-4 pb-12 sm:px-7">
+        <div className="mx-auto max-w-[1380px]">
+          {profile ? (
+            <StudentLab
+              profile={profile}
+              initialMode={initialMode}
+              requestedModule={requestedModule}
+            />
+          ) : (
+            <AccountForm vr={initialMode === 'vr'} />
+          )}
+        </div>
+      </main>
+    </>
   )
 }

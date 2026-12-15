@@ -1,10 +1,8 @@
 'use client'
 
-import Link from 'next/link'
 import { useState } from 'react'
 import {
   ArrowDown,
-  ArrowLeft,
   ArrowUpRight,
   Atom,
   Beaker,
@@ -12,12 +10,12 @@ import {
   Boxes,
   ChevronRight,
   Flame,
-  FlaskConical,
   GraduationCap,
   Leaf,
   Scale,
   TestTubes,
 } from 'lucide-react'
+import SectionHeader from '../SectionHeader'
 import Lab from './Lab'
 import { experiments, units, type Experiment } from './experiments'
 
@@ -173,43 +171,24 @@ export default function Catalog() {
 
   return (
     <>
-      <header className="border-b border-(--border) bg-(--header)">
-        <div className="mx-auto flex max-w-320 items-center justify-between gap-4 px-4 py-3 sm:px-8">
-          <Link href="/" aria-label="KimyLab, kembali ke beranda" className="brand">
-            <span className="grid size-9 place-items-center rounded-xl border border-(--border-strong) bg-(--accent-soft) text-(--cyan)">
-              <FlaskConical size={18} aria-hidden="true" />
-            </span>
-            <span className="brand-type">
-              Kimy<span className="brand-lab">Lab</span>
-            </span>
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-bold text-(--muted) hover:text-(--cyan)"
-          >
-            <ArrowLeft size={16} aria-hidden="true" /> Beranda
-          </Link>
-        </div>
-      </header>
+      <SectionHeader label="KATALOG PERCOBAAN" />
 
       <main className="mx-auto max-w-320 px-4 pt-7 pb-16 sm:px-8 sm:pt-10">
-        <div className="relative isolate grid overflow-hidden rounded-3xl border border-[#324c77] bg-[radial-gradient(ellipse_at_80%_36%,#293b71,transparent_64%),linear-gradient(115deg,#132c44,#101a35_70%)] text-[#f2f7ff] md:grid-cols-[1.25fr_1fr]">
+        <div className="relative isolate grid overflow-hidden rounded-3xl border border-(--border-strong) bg-(--inset) bg-[radial-gradient(ellipse_at_80%_36%,var(--hero-violet-glow),transparent_65%),radial-gradient(ellipse_at_15%_20%,var(--hero-aqua-glow),transparent_82%)] md:grid-cols-[1.25fr_1fr]">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 -z-10 opacity-35 [background-image:radial-gradient(#90aef0_1px,transparent_1px)] [background-size:24px_24px] [mask-image:linear-gradient(to_right,transparent,#000)]"
           />
           <div className="z-10 self-center px-5 pt-8 pb-2 sm:px-10 md:py-10 lg:px-12">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#6de4f2]/35 bg-[#142e49] px-3 py-1.5 font-mono text-[10px] tracking-wider text-[#98eff7] sm:text-xs">
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-(--border-strong) bg-(--accent-soft) px-3 py-1.5 font-mono text-[10px] tracking-wider text-(--cyan) sm:text-xs">
               <Beaker size={14} aria-hidden="true" /> LAB KIMIA · KURIKULUM MERDEKA
             </p>
             <h1 className="font-(--showcase-face) text-[clamp(1.55rem,4vw,3.25rem)] leading-[1.36] tracking-[-0.035em]">
               KATALOG
               <br />
-              <span className="bg-linear-to-r from-[#87f2ee] via-[#98caff] to-[#c5b3ff] bg-clip-text text-transparent">
-                PERCOBAAN
-              </span>
+              <span className="brand-lab">PERCOBAAN</span>
             </h1>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-[#c8d6ed] sm:text-base">
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-(--muted) sm:text-base">
               Rakit atom, amati reaksi, dan uji solusi kimia hijau di meja lab 3D. Mulai dengan
               materi Kimia SMA Kelas X, Fase E.
             </p>
