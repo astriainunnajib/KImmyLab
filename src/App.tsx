@@ -481,7 +481,7 @@ export default function App() {
             label="02 / ALUR PRAKTIKUM"
             title={
               <>
-                <span className="steps-title-signature">Simulasi dalam</span> 5 Langkah
+                <span className="section-title-signature">Simulasi dalam</span> 5 Langkah
               </>
             }
           >
@@ -505,7 +505,14 @@ export default function App() {
         </section>
 
         <section id="skenario" className="wrap page-section scenario-section">
-          <SectionTitle label="03 / PILIH EKSPERIMEN" title="Skenario Praktikum">
+          <SectionTitle
+            label="03 / PILIH EKSPERIMEN"
+            title={
+              <>
+                <span className="section-title-signature">Skenario</span> Praktikum
+              </>
+            }
+          >
             Mulai dari satu pertanyaan. Temukan jawabannya lewat eksperimen yang bisa kamu ulang
             sesuka hati.
           </SectionTitle>
