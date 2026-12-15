@@ -294,13 +294,22 @@ export default function App() {
             id="navigasi-utama"
           >
             {menu && (
-              <Link
-                href="/dashboard"
-                className="dashboard-menu-link"
-                onClick={() => setMenu(false)}
-              >
-                <FlaskConical size={17} aria-hidden="true" /> Dashboard
-              </Link>
+              <div className="grid gap-1 min-[701px]:absolute min-[701px]:top-[calc(100%+6px)] min-[701px]:right-0 min-[701px]:min-w-54 min-[701px]:rounded-xl min-[701px]:border min-[701px]:border-(--border) min-[701px]:bg-(--glass-strong) min-[701px]:p-2 min-[701px]:shadow-xl">
+                <Link
+                  href="/dashboard"
+                  className="dashboard-menu-link rounded-lg px-3 py-2.5 hover:bg-(--accent-soft)"
+                  onClick={() => setMenu(false)}
+                >
+                  <FlaskConical size={17} aria-hidden="true" /> Dashboard
+                </Link>
+                <Link
+                  href="/katalog-percobaan"
+                  className="dashboard-menu-link rounded-lg px-3 py-2.5 hover:bg-(--accent-soft)"
+                  onClick={() => setMenu(false)}
+                >
+                  <BookOpen size={17} aria-hidden="true" /> Katalog Percobaan
+                </Link>
+              </div>
             )}
             {links.map(([title, id]) => (
               <a

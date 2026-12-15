@@ -354,16 +354,6 @@
   .nav-shell {
     position: relative;
   }
-  .main-nav .dashboard-menu-link {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    height: auto;
-    padding: 11px 16px;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    background: var(--glass-strong);
-  }
 }
 
 .hero {
