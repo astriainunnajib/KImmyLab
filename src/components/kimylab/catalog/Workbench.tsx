@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import * as T from 'three'
 import { atoms, flames, ratios, type LabId } from './experiments'
+import { xiExperiments, type XIExperiment } from './grade-xi'
 
 type Props = {
-  id: LabId
+  id: LabId | XIExperiment['id']
   choice: number
   phase: number
   coefficients: number[]
@@ -85,7 +86,201 @@ function model(scene: T.Scene, { id, choice, phase, coefficients }: Omit<Props, 
     round(x, 0.11 + height / 2, z, radius, height, 0x9bdcff, 0.3, radius, true)
     round(x, 0.11 + height, z, radius * 1.03, 0.1, 0x9bdcff, 0.85, radius * 1.03, true)
   }
-  if (id === 'atom') {
+  const xi: XIExperiment | undefined = xiExperiments.find((entry) => entry.id === id)
+  const preset = xi?.presets[choice]
+  const rod = (from: T.Vector3, to: T.Vector3, radius: number, tint: number) => {
+    const midpoint = from.clone().lerp(to, 0.5)
+    const shaft = round(midpoint.x, midpoint.y, midpoint.z, radius, from.distanceTo(to), tint)
+    shaft.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), to.clone().sub(from).normalize())
+  }
+  const thermometer = (x: number, z: number, temperature: number) => {
+    const color = temperature >= 30 ? 0xff737e : 0x64cffb
+    const length = 0.34 + (temperature - 20) * 0.032
+    box(x, 1.51, z, 0.3, 2.12, 0.19, 0xadc8e6)
+    box(x, 0.6 + length / 2, z + 0.11, 0.09, length, 0.06, color)
+    bead(x, 0.61, z + 0.15, 0.12, color)
+    for (let i = 0; i < 7; i++)
+      box(x + 0.09, 0.76 + i * 0.24, z + 0.11, 0.07, 0.018, 0.034, 0x223958)
+  }
+  const timer = (x: number, elapsed: boolean) => {
+    box(x, 0.45, 0, 1.35, 0.73, 0.83, 0x34416c)
+    box(x, 0.49, 0.43, 1.06, 0.4, 0.05, 0x121c37)
+    for (let i = 0; i < 3; i++)
+      box(x + (i - 1) * 0.29, 0.49, 0.47, 0.18, 0.06, 0.04, elapsed ? 0x77efad : lilac)
+    box(x, 0.85, 0, 0.32, 0.15, 0.31, teal)
+  }
+  const flask = (x: number, liquid: number) => {
+    round(x, 0.56, 0, 0.29, 0.83, 0x9bdcff, 0.35, 0.73, true)
+    round(x, 1.16, 0, 0.28, 0.43, 0x9bdcff, 0.47, 0.28, true)
+    round(x, 0.34, 0, 0.53, 0.34, liquid, 1, 0.6)
+    round(x, 1.37, 0, 0.3, 0.075, 0xb9e8fc, 0.8, 0.3, true)
+  }
+  if (id === 'xi-flame') {
+    burner(-1.1)
+    if (phase) flame(-1.1, preset?.value ?? 0xf1c782)
+    box(1.35, 0.27, 0, 3, 0.38, 1.25, 0x554b93)
+    for (let i = 0; i < 5; i++) {
+      const x = 0.3 + i * 0.51
+      const rise = i === choice ? 0.25 : 0
+      round(x, 0.81 + rise, 0, 0.16, 0.64, 0xb7d6fa, 0.75)
+      round(x, 1.15 + rise, 0, 0.18, 0.12, i === choice ? teal : 0x243159)
+    }
+  } else if (id === 'xi-shape' || id === 'xi-isomer') {
+    stand(0)
+    if (phase) {
+      const vector = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
+      const center = vector(0, 1.73, 0)
+      if (id === 'xi-shape') {
+        const degree = ([109.47, 107, 104.5][choice] * Math.PI) / 180
+        const count = [4, 3, 2][choice]
+        const down = choice < 2 ? Math.sqrt((Math.cos(degree) + 0.5) / 1.5) : Math.cos(degree / 2)
+        const radius = Math.sqrt(1 - down ** 2)
+        bead(center.x, center.y, center.z, 0.35, [0x55768e, 0x626afb, 0xfe657b][choice])
+        for (let i = 0; i < count; i++) {
+          const a = i * (choice === 2 ? Math.PI : (Math.PI * 2) / 3)
+          const tip = center
+            .clone()
+            .add(
+              i === 3
+                ? vector(0, 1.2, 0)
+                : vector(Math.cos(a) * radius, -down, Math.sin(a) * radius).multiplyScalar(1.2),
+            )
+          rod(center, tip, 0.08, 0xabcce0)
+          bead(tip.x, tip.y, tip.z, 0.22, 0xe5f8ff)
+        }
+      } else {
+        const positions =
+          choice === 0
+            ? [
+                vector(-1.62, 1.38, 0),
+                vector(-0.54, 1.95, 0),
+                vector(0.54, 1.38, 0),
+                vector(1.62, 1.95, 0),
+              ]
+            : [vector(-1.08, 1.16, 0), center, vector(1.08, 1.16, 0), vector(0, 2.95, 0)]
+        positions.forEach((point, i) => {
+          if (i) rod(positions[choice && i > 1 ? 1 : i - 1], point, 0.11, lilac)
+          bead(point.x, point.y, point.z, 0.32, teal)
+        })
+      }
+    }
+  } else if (id === 'xi-limit') {
+    const counts = phase
+      ? [
+          [2, 0, 2],
+          [0, 1, 2],
+          [0, 0, 4],
+        ][choice]
+      : [
+          [4, 1, 0],
+          [2, 2, 0],
+          [4, 2, 0],
+        ][choice]
+    counts.forEach((count, i) => {
+      const x = (i - 1) * 2.55
+      box(x, 0.22, 0, 2.25, 0.35, 3.75, [0x376d88, 0x844b72, 0x5d5198][i])
+      for (let j = 0; j < count; j++) {
+        const dx = x + (j % 2 ? 0.52 : -0.52)
+        const z = j < 2 ? -0.78 : 0.78
+        bead(dx, 0.68, z, i === 0 ? 0.17 : 0.22, i === 0 ? 0xe2faff : 0xff747f)
+        bead(dx - 0.24, 0.63, z + 0.16, i === 1 ? 0.22 : 0.17, i === 1 ? 0xff747f : 0xe2faff)
+        if (i === 2) bead(dx + 0.24, 0.63, z + 0.16, 0.17, 0xe2faff)
+      }
+    })
+  } else if (id === 'xi-thermal' || id === 'xi-calorimeter') {
+    const heat = phase ? (preset?.value ?? 25) : 25
+    if (id === 'xi-calorimeter') {
+      round(-0.8, 0.79, 0, 0.84, 1.33, 0xc7d6ef, 1, 0.64)
+      round(-0.8, 1.49, 0, 0.9, 0.19, 0x5d54a5)
+      stand(1.92)
+      if (!phase)
+        for (let i = 0; i < 4 + choice * 5; i++)
+          bead(1.53 + (i % 3) * 0.3, 0.64, -0.3 + Math.floor(i / 3) * 0.3, 0.12, 0xf1fbff)
+    } else {
+      vessel(-0.8, 0, 1.62, 0x67c7df, 0.69, 0.77)
+      vessel(2.15, 0, 0.99, choice ? 0x88dcb0 : 0xdeebff, 0.4)
+      if (phase)
+        for (let i = 0; i < 6; i++)
+          bead(
+            -0.8 + Math.sin(i * 2.4) * 0.45,
+            0.85 + i * 0.12,
+            Math.cos(i * 2.4) * 0.36,
+            0.08,
+            0xdafffb,
+          )
+    }
+    thermometer(-0.66, 0.2, heat)
+  } else if (id === 'xi-concentration' || id === 'xi-temperature') {
+    timer(2.65, Boolean(phase))
+    box(-1.18, 0.075, 0, 1.9, 0.05, 1.9, 0xdcefff)
+    if (!phase)
+      for (const direction of [-1, 1]) {
+        box(-1.18, 0.11, 0, 1.55, 0.03, 0.13, 0x263050).rotation.y = (direction * Math.PI) / 4
+      }
+    vessel(-1.18, 0, 1.6, phase ? 0xdbcd6e : 0xacc8ad, phase ? 1.04 : 0.14, 0.83)
+    if (id === 'xi-temperature') thermometer(0.2, 0, preset?.value ?? 25)
+    else if (!phase)
+      for (let i = 0; i < 4 + choice * 3; i++)
+        bead(
+          -1.15 + Math.sin(i * 2) * 0.52,
+          0.34 + (i % 3) * 0.18,
+          Math.cos(i * 2) * 0.51,
+          0.06,
+          teal,
+        )
+  } else if (id === 'xi-surface' || id === 'xi-catalyst') {
+    flask(-0.95, id === 'xi-surface' ? 0x65dcca : 0xaaa0fa)
+    timer(2.13, Boolean(phase))
+    if (id === 'xi-surface') {
+      const balloon = bead(-0.95, phase ? 2.2 : 1.56, 0, phase ? 0.78 : 0.3, lilac)
+      balloon.scale.y = phase ? 1.16 : 0.65
+      if (!phase)
+        for (let i = 0; i < (choice ? 13 : 4); i++)
+          bead(
+            -0.95 + Math.sin(i * 2.4) * 0.64,
+            0.17,
+            1.31 + Math.cos(i * 2.4) * 0.33,
+            choice ? 0.06 : 0.16,
+            0xf1efff,
+          )
+    } else if (phase) {
+      for (let i = 0; i < (preset?.value ?? 0); i++)
+        bead(
+          -0.95 + Math.sin(i * 2.4) * 0.29,
+          0.59 + i * 0.115,
+          Math.cos(i * 2.4) * 0.28,
+          0.14 - (i % 3) * 0.02,
+          0xe0fffa,
+        )
+    }
+  } else if (id === 'xi-reversal') {
+    const blue = choice === Number(Boolean(phase))
+    stand(-0.75)
+    round(-0.75, 0.62, 0, 0.84, 0.28, 0xd4e1f4, 1, 0.57)
+    for (let i = 0; i < 11; i++)
+      bead(
+        -0.75 + Math.sin(i * 2.4) * 0.53,
+        0.81 + (i % 3) * 0.07,
+        Math.cos(i * 2.4) * 0.44,
+        0.14,
+        blue ? 0x2784ef : 0xe8eff9,
+      )
+    if (choice === 0) burner(1.68)
+    else {
+      const pipette = round(1.44, 1.37, 0, 0.11, 1.33, 0xa2e5ff)
+      pipette.rotation.z = -0.52
+      bead(1.84, 2, 0, 0.25, lilac)
+    }
+  } else if (id === 'xi-shift') {
+    box(0, 0.27, 0, 5.16, 0.41, 1.35, 0x554b93)
+    for (let i = 0; i < 3; i++) {
+      const x = (i - 1) * 1.6
+      const tested = phase && i === choice && choice !== 0
+      round(x, 1.21, 0, 0.42, 1.96, 0xaccbf5, 0.32, 0.42, true)
+      round(x, 0.86, 0, 0.36, 0.88, tested ? 0xab1641 : 0xeb7782)
+      round(x, 2.19, 0, 0.45, 0.1, i === choice ? teal : 0x9cb5e1, 0.83, 0.45, true)
+    }
+  } else if (id === 'atom') {
     const atom = atoms[choice]
     round(0, 0.21, 0, 1.12, 0.3, 0x242450)
     round(0, 0.39, 0, 0.9, 0.08, lilac)

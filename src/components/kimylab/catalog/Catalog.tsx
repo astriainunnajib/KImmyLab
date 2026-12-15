@@ -12,14 +12,18 @@ import {
   Flame,
   GraduationCap,
   Leaf,
+  RotateCw,
   Scale,
   TestTubes,
+  Thermometer,
+  Timer,
 } from 'lucide-react'
 import SectionHeader from '../SectionHeader'
 import Lab from './Lab'
 import { experiments, units, type Experiment } from './experiments'
+import { xiExperiments, xiUnits, type XIExperiment } from './grade-xi'
 
-const icons = {
+const icons: Record<Experiment['id'] | XIExperiment['id'], typeof Atom> = {
   atom: Atom,
   flame: Flame,
   magnesium: Flame,
@@ -27,6 +31,23 @@ const icons = {
   equation: Boxes,
   ratio: TestTubes,
   green: Leaf,
+  'xi-flame': Flame,
+  'xi-shape': Atom,
+  'xi-limit': Scale,
+  'xi-isomer': Boxes,
+  'xi-thermal': Thermometer,
+  'xi-calorimeter': Thermometer,
+  'xi-concentration': Timer,
+  'xi-surface': Timer,
+  'xi-temperature': Thermometer,
+  'xi-catalyst': Beaker,
+  'xi-reversal': RotateCw,
+  'xi-shift': TestTubes,
+}
+function experimentsFor(group: string): readonly (Experiment | XIExperiment)[] {
+  if (group === 'SMA-XI') return xiExperiments
+  if (group === 'SMA-X') return experiments
+  return []
 }
 const accents = [
   'text-[#89f0fa] bg-[#102e46] border-[#235774]',
@@ -157,11 +178,12 @@ function LabArt() {
 export default function Catalog() {
   const [group, setGroup] = useState('SMA-X')
   const [filter, setFilter] = useState<number | null>(null)
-  const [experiment, setExperiment] = useState<Experiment | null>(null)
+  const [experiment, setExperiment] = useState<Experiment | XIExperiment | null>(null)
   const [school, grade] = group.split('-')
-  const available = group === 'SMA-X'
-  const visible =
-    filter === null ? experiments : experiments.filter((entry) => entry.unit === filter)
+  const isXI = group === 'SMA-XI'
+  const entries = experimentsFor(group)
+  const chapters = isXI ? xiUnits : units
+  const visible = filter === null ? entries : entries.filter((entry) => entry.unit === filter)
 
   function pickGroup(value: string) {
     setGroup(value)
@@ -189,8 +211,8 @@ export default function Catalog() {
               <span className="brand-lab">PERCOBAAN</span>
             </h1>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-(--muted) sm:text-base">
-              Rakit atom, amati reaksi, dan uji solusi kimia hijau di meja lab 3D. Mulai dengan
-              materi Kimia SMA Kelas X, Fase E.
+              Rakit molekul, bandingkan hasil reaksi, dan uji prediksi di meja lab 3D. Pilih materi
+              Kimia SMA Kelas X (Fase E) atau Kelas XI (Fase F).
             </p>
             <a href="#pilih-kelas" className="button primary mt-5">
               Jelajahi percobaan <ArrowDown size={15} aria-hidden="true" />
@@ -228,6 +250,7 @@ export default function Catalog() {
                   <div className="grid gap-1 px-1.5 pb-1.5">
                     {item.grades.map((value) => {
                       const key = `${item.name}-${value}`
+                      const count = experimentsFor(key).length
                       return (
                         <button
                           key={value}
@@ -237,9 +260,9 @@ export default function Catalog() {
                           onClick={() => pickGroup(key)}
                         >
                           Kelas {value}
-                          {key === 'SMA-X' && (
+                          {count > 0 && (
                             <span className="rounded bg-(--accent-soft) px-1.5 py-0.5 font-mono text-[10px]">
-                              {experiments.length}
+                              {count}
                             </span>
                           )}
                         </button>
@@ -257,15 +280,17 @@ export default function Catalog() {
             </p>
             {experiment ? (
               <Lab key={experiment.id} experiment={experiment} onBack={() => setExperiment(null)} />
-            ) : available ? (
+            ) : entries.length > 0 ? (
               <>
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
                     <h2 className="font-(--rounded) text-3xl font-black tracking-tight sm:text-4xl">
-                      Kimia Kelas X
+                      Kimia Kelas {grade}
                     </h2>
                     <p className="mt-1 text-sm text-(--muted)">
-                      Fase E · Praktikum buku, model 3D, dan studi kasus
+                      {isXI
+                        ? 'Fase F · Tujuh bab kimia, dari atom hingga kesetimbangan'
+                        : 'Fase E · Praktikum buku, model 3D, dan studi kasus'}
                     </p>
                   </div>
                   <span className="rounded-lg border border-(--border) bg-(--accent-soft) px-3 py-1.5 font-mono text-[11px] font-semibold text-(--cyan)">
@@ -277,7 +302,7 @@ export default function Catalog() {
                   aria-label="Saring berdasarkan bab"
                   className="mt-4 flex flex-wrap gap-2"
                 >
-                  {['Semua bab', ...units.map((unit) => unit.name)].map((label, index) => {
+                  {['Semua bab', ...chapters.map((unit) => unit.name)].map((label, index) => {
                     const next = index === 0 ? null : index - 1
                     return (
                       <button
@@ -301,10 +326,10 @@ export default function Catalog() {
                         className="flex flex-col rounded-2xl border border-(--border) bg-(--glass) p-3 transition hover:border-(--border-strong)"
                       >
                         <div
-                          className={`relative mb-3 flex h-25 items-end justify-between overflow-hidden rounded-xl border p-3 ${accents[entry.unit]}`}
+                          className={`relative mb-3 flex h-25 items-end justify-between overflow-hidden rounded-xl border p-3 ${accents[entry.unit % accents.length]}`}
                         >
                           <span className="z-10 rounded border border-current/30 bg-black/20 px-1.5 py-0.5 font-mono text-[10px] tracking-wider">
-                            BAB {units[entry.unit].chapter}
+                            BAB {chapters[entry.unit].chapter}
                           </span>
                           <span
                             aria-hidden="true"
@@ -349,7 +374,7 @@ export default function Catalog() {
                     />
                   </summary>
                   <div className="mt-4 grid gap-3">
-                    {units.map((unit) => (
+                    {chapters.map((unit) => (
                       <div key={unit.chapter} className="rounded-lg bg-(--inset) p-3">
                         <p className="text-sm font-bold">
                           Bab {unit.chapter} · {unit.name}{' '}
@@ -360,17 +385,29 @@ export default function Catalog() {
                         </p>
                       </div>
                     ))}
-                    <p className="text-xs leading-relaxed text-(--muted)">
-                      Bab I tentang pengukuran dipakai sebagai keterampilan pendukung saat membaca
-                      neraca. Aktivitas 3.1 (penggaris bermuatan) cocok sebagai demonstrasi
-                      pengantar, sedangkan tren periodik dan pengenalan alat ukur dapat dikembangkan
-                      menjadi lab tambahan. Bab nonkimia tidak dimasukkan.
-                    </p>
-                    <p className="text-xs leading-relaxed text-(--muted)">
-                      Sumber: Krisdianti, Tjahjadarmawan, dan Puspaningsih,{' '}
-                      <cite>Ilmu Pengetahuan Alam untuk SMA/MA Kelas X (Edisi Revisi)</cite>, Pusat
-                      Perbukuan Kemendikbudristek, 2023. Nomor halaman mengikuti cetakan buku.
-                    </p>
+                    {isXI ? (
+                      <p className="text-xs leading-relaxed text-(--muted)">
+                        Sumber: Munasprianto Ramli, Nanda Saridewi, Tiktik Mustika Budhi, dan Aang
+                        Suhendar, <cite>Kimia untuk SMA/MA Kelas XI</cite>, Kemendikbudristek, 2022.
+                        Nomor halaman mengikuti cetakan buku. Adaptasi mengikuti tujuan aktivitas
+                        buku; model konsep memvisualisasikan materi, bukan prosedur praktikum.
+                      </p>
+                    ) : (
+                      <>
+                        <p className="text-xs leading-relaxed text-(--muted)">
+                          Bab I tentang pengukuran dipakai sebagai keterampilan pendukung saat
+                          membaca neraca. Aktivitas 3.1 (penggaris bermuatan) cocok sebagai
+                          demonstrasi pengantar, sedangkan tren periodik dan pengenalan alat ukur
+                          dapat dikembangkan menjadi lab tambahan. Bab nonkimia tidak dimasukkan.
+                        </p>
+                        <p className="text-xs leading-relaxed text-(--muted)">
+                          Sumber: Krisdianti, Tjahjadarmawan, dan Puspaningsih,{' '}
+                          <cite>Ilmu Pengetahuan Alam untuk SMA/MA Kelas X (Edisi Revisi)</cite>,
+                          Pusat Perbukuan Kemendikbudristek, 2023. Nomor halaman mengikuti cetakan
+                          buku.
+                        </p>
+                      </>
+                    )}
                   </div>
                 </details>
               </>
@@ -383,15 +420,15 @@ export default function Catalog() {
                   {school} Kelas {grade}
                 </h2>
                 <p className="mt-2 max-w-lg text-sm leading-relaxed text-(--muted)">
-                  Belum ada percobaan untuk kelas ini. Buku yang digunakan saat ini khusus SMA/MA
-                  Kelas X, jadi materinya tidak disalin ke kelas atau jenjang lain.
+                  Belum ada percobaan untuk kelas ini. Materi SMA Kelas X dan XI tidak disalin ke
+                  kelas atau jenjang lain.
                 </p>
                 <button
                   type="button"
                   className="button secondary mt-5"
-                  onClick={() => pickGroup('SMA-X')}
+                  onClick={() => pickGroup('SMA-XI')}
                 >
-                  Lihat katalog SMA Kelas X <ArrowUpRight size={15} aria-hidden="true" />
+                  Lihat katalog SMA Kelas XI <ArrowUpRight size={15} aria-hidden="true" />
                 </button>
               </section>
             )}

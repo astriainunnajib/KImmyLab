@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Box, ClipboardList, RotateCcw, RotateCw } from 'lucide-react'
 import Workbench from './Workbench'
 import { atoms, flames, ratios, type Experiment } from './experiments'
+import type { XIExperiment } from './grade-xi'
 
 const control =
   'min-h-10 rounded-lg border px-3 py-2 text-sm font-semibold transition hover:border-(--cyan) focus-visible:outline-2 focus-visible:outline-(--cyan)'
@@ -10,7 +11,7 @@ export default function Lab({
   experiment,
   onBack,
 }: {
-  experiment: Experiment
+  experiment: Experiment | XIExperiment
   onBack: () => void
 }) {
   const heading = useRef<HTMLHeadingElement>(null)
@@ -21,6 +22,8 @@ export default function Lab({
   const [phase, setPhase] = useState(0)
   const [angle, setAngle] = useState(0.55)
   const [coefficients, setCoefficients] = useState([1, 1, 1])
+  const [observed, setObserved] = useState<number[]>([])
+  const station = 'presets' in experiment ? experiment : null
   const [hydrogen, oxygen, water] = coefficients
   const atom = atoms[choice]
   const sample = flames[choice]
@@ -72,6 +75,15 @@ export default function Lab({
         : 'Gelas digunakan kembali, sehingga sampah dicegah sejak awal. Angka ini hanya menghitung gelas sekali pakai; pencucian tetap membutuhkan air dan energi.',
     ],
   }
+  const outcome =
+    'presets' in experiment
+      ? phase
+        ? [
+            experiment.presets[choice].result,
+            [experiment.presets[choice].note, experiment.explanation].filter(Boolean).join(' '),
+          ]
+        : ['Belum dijalankan', 'Pilih kondisi, buat prediksi, lalu jalankan simulasi.']
+      : outcomes[experiment.id]
 
   function choices(labels: string[], label: string) {
     return (
@@ -159,6 +171,27 @@ export default function Lab({
           <p className="text-xs leading-relaxed text-(--muted)">
             <strong className="text-(--ink)">Alat virtual:</strong> {experiment.tools}
           </p>
+          {station && (
+            <>
+              {choices(
+                station.presets.map((preset) => preset.label),
+                station.variable,
+              )}
+              <button
+                type="button"
+                className="button primary justify-self-start whitespace-normal"
+                onClick={() => {
+                  setPhase(phase ? 0 : 1)
+                  if (!phase)
+                    setObserved((current) =>
+                      current.includes(choice) ? current : [...current, choice],
+                    )
+                }}
+              >
+                {phase ? 'Ulangi kondisi' : 'Jalankan simulasi'}
+              </button>
+            </>
+          )}
           {experiment.id === 'atom' &&
             choices(
               atoms.map((item) => item.label),
@@ -238,11 +271,24 @@ export default function Lab({
             <p className="mb-2 flex items-center gap-2 font-mono text-[10px] tracking-wider text-(--cyan)">
               <ClipboardList size={14} aria-hidden="true" /> HASIL PENGAMATAN
             </p>
-            <p className="text-sm font-extrabold">{outcomes[experiment.id][0]}</p>
-            <p className="mt-1.5 text-xs leading-relaxed text-(--muted)">
-              {outcomes[experiment.id][1]}
-            </p>
+            <p className="text-sm font-extrabold">{outcome[0]}</p>
+            <p className="mt-1.5 text-xs leading-relaxed text-(--muted)">{outcome[1]}</p>
           </div>
+          {station && observed.length > 0 && (
+            <div className="border-t border-(--border) pt-3">
+              <p className="mb-2 font-mono text-[10px] tracking-wider text-(--cyan)">
+                CATATAN PERBANDINGAN
+              </p>
+              <dl className="grid gap-2 text-xs leading-relaxed">
+                {observed.map((index) => (
+                  <div key={index}>
+                    <dt className="font-bold">{station.presets[index].label}</dt>
+                    <dd className="text-(--muted)">{station.presets[index].result}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
         </div>
       </div>
       <p className="text-xs leading-relaxed text-(--muted)">
