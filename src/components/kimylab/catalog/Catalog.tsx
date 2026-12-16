@@ -22,8 +22,11 @@ import SectionHeader from '../SectionHeader'
 import Lab from './Lab'
 import { experiments, units, type Experiment } from './experiments'
 import { xiExperiments, xiUnits, type XIExperiment } from './grade-xi'
+import { xiiExperiments, xiiUnits, type XIIExperiment } from './grade-xii'
 
-const icons: Record<Experiment['id'] | XIExperiment['id'], typeof Atom> = {
+type CatalogExperiment = Experiment | XIExperiment | XIIExperiment
+
+const icons: Record<CatalogExperiment['id'], typeof Atom> = {
   atom: Atom,
   flame: Flame,
   magnesium: Flame,
@@ -43,8 +46,23 @@ const icons: Record<Experiment['id'] | XIExperiment['id'], typeof Atom> = {
   'xi-catalyst': Beaker,
   'xi-reversal': RotateCw,
   'xi-shift': TestTubes,
+  'xii-indicator': TestTubes,
+  'xii-buffer': Scale,
+  'xii-titration': TestTubes,
+  'xii-freezing': Thermometer,
+  'xii-tyndall': Beaker,
+  'xii-conductivity': Flame,
+  'xii-redox': RotateCw,
+  'xii-volta': Boxes,
+  'xii-electrolysis': Beaker,
+  'xii-functional': TestTubes,
+  'xii-organic': Boxes,
+  'xii-polymer': Atom,
+  'xii-iodine': TestTubes,
+  'xii-biuret': TestTubes,
 }
-function experimentsFor(group: string): readonly (Experiment | XIExperiment)[] {
+function experimentsFor(group: string): readonly CatalogExperiment[] {
+  if (group === 'SMA-XII') return xiiExperiments
   if (group === 'SMA-XI') return xiExperiments
   if (group === 'SMA-X') return experiments
   return []
@@ -178,11 +196,12 @@ function LabArt() {
 export default function Catalog() {
   const [group, setGroup] = useState('SMA-X')
   const [filter, setFilter] = useState<number | null>(null)
-  const [experiment, setExperiment] = useState<Experiment | XIExperiment | null>(null)
+  const [experiment, setExperiment] = useState<CatalogExperiment | null>(null)
   const [school, grade] = group.split('-')
   const isXI = group === 'SMA-XI'
+  const isXII = group === 'SMA-XII'
   const entries = experimentsFor(group)
-  const chapters = isXI ? xiUnits : units
+  const chapters = isXII ? xiiUnits : isXI ? xiUnits : units
   const visible = filter === null ? entries : entries.filter((entry) => entry.unit === filter)
 
   function pickGroup(value: string) {
@@ -212,7 +231,7 @@ export default function Catalog() {
             </h1>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-(--muted) sm:text-base">
               Rakit molekul, bandingkan hasil reaksi, dan uji prediksi di meja lab 3D. Pilih materi
-              Kimia SMA Kelas X (Fase E) atau Kelas XI (Fase F).
+              Kimia SMA Kelas X (Fase E), XI, atau XII (Fase F).
             </p>
             <a href="#pilih-kelas" className="button primary mt-5">
               Jelajahi percobaan <ArrowDown size={15} aria-hidden="true" />
@@ -288,9 +307,11 @@ export default function Catalog() {
                       Kimia Kelas {grade}
                     </h2>
                     <p className="mt-1 text-sm text-(--muted)">
-                      {isXI
-                        ? 'Fase F · Tujuh bab kimia, dari atom hingga kesetimbangan'
-                        : 'Fase E · Praktikum buku, model 3D, dan studi kasus'}
+                      {isXII
+                        ? 'Fase F · Larutan, elektrokimia, gugus fungsi, dan makromolekul'
+                        : isXI
+                          ? 'Fase F · Tujuh bab kimia, dari atom hingga kesetimbangan'
+                          : 'Fase E · Praktikum buku, model 3D, dan studi kasus'}
                     </p>
                   </div>
                   <span className="rounded-lg border border-(--border) bg-(--accent-soft) px-3 py-1.5 font-mono text-[11px] font-semibold text-(--cyan)">
@@ -385,7 +406,14 @@ export default function Catalog() {
                         </p>
                       </div>
                     ))}
-                    {isXI ? (
+                    {isXII ? (
+                      <p className="text-xs leading-relaxed text-(--muted)">
+                        Sumber: Galuh Yuliani, Hanhan Dianhar, dan Aang Suhendar,{' '}
+                        <cite>Kimia untuk SMA/MA Kelas XII</cite>, Pusat Perbukuan
+                        Kemendikbudristek, 2022. Rujukan mengikuti halaman cetak. Adaptasi
+                        mempertahankan tujuan pengamatan; model konsep bukan prosedur lab fisik.
+                      </p>
+                    ) : isXI ? (
                       <p className="text-xs leading-relaxed text-(--muted)">
                         Sumber: Munasprianto Ramli, Nanda Saridewi, Tiktik Mustika Budhi, dan Aang
                         Suhendar, <cite>Kimia untuk SMA/MA Kelas XI</cite>, Kemendikbudristek, 2022.
@@ -420,15 +448,15 @@ export default function Catalog() {
                   {school} Kelas {grade}
                 </h2>
                 <p className="mt-2 max-w-lg text-sm leading-relaxed text-(--muted)">
-                  Belum ada percobaan untuk kelas ini. Materi SMA Kelas X dan XI tidak disalin ke
-                  kelas atau jenjang lain.
+                  Belum ada percobaan khusus untuk SMK Kelas X. Materi SMA tidak disalin ke jenjang
+                  lain.
                 </p>
                 <button
                   type="button"
                   className="button secondary mt-5"
-                  onClick={() => pickGroup('SMA-XI')}
+                  onClick={() => pickGroup('SMA-XII')}
                 >
-                  Lihat katalog SMA Kelas XI <ArrowUpRight size={15} aria-hidden="true" />
+                  Lihat katalog SMA Kelas XII <ArrowUpRight size={15} aria-hidden="true" />
                 </button>
               </section>
             )}

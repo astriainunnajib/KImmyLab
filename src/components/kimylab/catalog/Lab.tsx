@@ -3,6 +3,7 @@ import { ArrowLeft, Box, ClipboardList, RotateCcw, RotateCw } from 'lucide-react
 import Workbench from './Workbench'
 import { atoms, flames, ratios, type Experiment } from './experiments'
 import type { XIExperiment } from './grade-xi'
+import type { XIIExperiment } from './grade-xii'
 
 const control =
   'min-h-10 rounded-lg border px-3 py-2 text-sm font-semibold transition hover:border-(--cyan) focus-visible:outline-2 focus-visible:outline-(--cyan)'
@@ -11,7 +12,7 @@ export default function Lab({
   experiment,
   onBack,
 }: {
-  experiment: Experiment | XIExperiment
+  experiment: Experiment | XIExperiment | XIIExperiment
   onBack: () => void
 }) {
   const heading = useRef<HTMLHeadingElement>(null)

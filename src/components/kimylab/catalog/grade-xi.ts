@@ -50,7 +50,7 @@ export const xiUnits = [
 ] as const
 
 type Preset = { label: string; result: string; value?: number; note?: string }
-type Station = {
+export type Station = {
   id: string
   unit: number
   title: string
