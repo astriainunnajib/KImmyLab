@@ -34,6 +34,61 @@
   background-clip: text;
   filter: drop-shadow(0 5px 18px #38bdf848);
 }
+.wordmark:global(.brand-type) {
+  font-size: clamp(3.65rem, 7.2vw, 6.65rem);
+  line-height: 1.09;
+  padding: 0.15em 0.14em 0.16em 0;
+  white-space: nowrap;
+}
+.wordmarkLab:global(.brand-lab) {
+  display: inline-block;
+  margin-block: -0.12em -0.19em;
+  padding-block: 0.12em 0.19em;
+  padding-inline-end: 0.15em;
+}
+.vignette {
+  background:
+    radial-gradient(ellipse at 48% 52%, #38e8ff25, transparent 62%),
+    radial-gradient(ellipse at 86% 95%, #818cf826, transparent 60%), var(--pitch-glass);
+}
+.iconTile {
+  background: linear-gradient(135deg, #38e8ff24, #818cf836);
+  color: var(--cyan);
+}
+.accessTab {
+  border: 1px solid transparent;
+  color: var(--muted);
+  transition:
+    background 160ms,
+    border-color 160ms,
+    color 160ms;
+}
+.accessTab:hover,
+.accessTab[aria-selected='true'] {
+  color: var(--ink);
+}
+.accessTab[aria-selected='true'] {
+  border-color: var(--pitch-rim);
+  background: linear-gradient(112deg, #38e8ff2a, #818cf82b), var(--pitch-glass);
+  box-shadow:
+    0 3px 10px #2563eb15,
+    inset 0 1px #ffffff40;
+}
+.createAccount:global(.button.secondary) {
+  border-color: var(--pitch-rim);
+  background: linear-gradient(112deg, #38e8ff22, #818cf829), var(--pitch-glass);
+  color: var(--ink);
+}
+.signIn:global(.button.secondary) {
+  border-color: #5279dd;
+  background: linear-gradient(110deg, #154eac, #493cc0);
+  color: #fff;
+  box-shadow: 0 5px 15px #405bca33;
+}
+.signIn:global(.button.secondary):hover:not(:disabled) {
+  color: #fff;
+  box-shadow: 0 7px 21px #405bca55;
+}
 .cta:global(.button.primary) {
   border-color: #87c8ed;
   background:

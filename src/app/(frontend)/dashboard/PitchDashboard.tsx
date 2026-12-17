@@ -16,7 +16,6 @@ import Studio from '@/components/kimylab/Studio'
 import SectionHeader from '@/components/kimylab/SectionHeader'
 import type { Mode } from '@/components/kimylab/lab-data'
 import { grades, type Grade } from '@/lib/student-options'
-import AccessForm from './AccessForm'
 import LabIllustration from './LabIllustration'
 import { LoginPitch, SchoolForm, cta, pill, surface } from './PitchForms'
 import {
@@ -81,7 +80,7 @@ function Upgrade({
             <Crown size={14} aria-hidden="true" /> Demo institusi
           </span>
           <h2 id="upgrade-title" className="mt-2 font-(--rounded) text-2xl font-black">
-            Aktifkan Kelas Pro Premium
+            Aktifkan Kelas Premium
           </h2>
         </div>
         <button
@@ -202,7 +201,6 @@ export default function PitchDashboard({
   const [grade, setGrade] = useState<Grade>('10')
   const [opened, setOpened] = useState<{ index: number; mode: Mode } | null>(null)
   const [upgrade, setUpgrade] = useState(false)
-  const [existing, setExisting] = useState<'profile' | 'login' | null>(null)
   const [toast, setToast] = useState('')
   const studio = useRef<HTMLDivElement>(null)
   const legacyToPitch = [4, 9, 5, 0, 8, 1]
@@ -286,7 +284,7 @@ export default function PitchDashboard({
       )
       if (requestedGrade) setGrade(requestedGrade)
     }
-    setToast('Demo Kelas Pro Premium aktif. Semua 12 materi kini terbuka.')
+    setToast('Demo Kelas Premium aktif. Semua 12 materi kini terbuka.')
   }
   function simulate() {
     if (!trial) return
@@ -308,7 +306,6 @@ export default function PitchDashboard({
     setOpened(null)
     setUpgrade(false)
     setToast('')
-    setExisting(null)
     setGrade('10')
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
@@ -337,7 +334,7 @@ export default function PitchDashboard({
               )}
               <span className="truncate">
                 {premium
-                  ? `Kelas Pro Premium · ${session.school} · Lisensi demo aktif`
+                  ? `Kelas Premium · ${session.school} · Lisensi demo aktif`
                   : `Free Trial 3 Hari · ${trial?.userName} · Kelas ${trial?.userGrade} · ${expired ? 'Berakhir' : remaining}`}
               </span>
             </span>
@@ -359,16 +356,7 @@ export default function PitchDashboard({
         <Watermarks />
         <div className="relative">
           {!session ? (
-            existing ? (
-              <div className="mx-auto max-w-5xl">
-                <button type="button" className={pill} onClick={() => setExisting(null)}>
-                  Kembali ke pilihan demo
-                </button>
-                <AccessForm vr={initialMode === 'vr'} initialStep={existing} />
-              </div>
-            ) : (
-              <LoginPitch onTrial={start} onSchool={activate} onExisting={setExisting} />
-            )
+            <LoginPitch onTrial={start} onSchool={activate} />
           ) : (
             <div className="mx-auto max-w-7xl space-y-6">
               <section
@@ -386,7 +374,7 @@ export default function PitchDashboard({
                         <Clock3 size={14} aria-hidden="true" />
                       )}
                       {premium
-                        ? 'Kelas Pro Premium · Lisensi demo aktif'
+                        ? 'Kelas Premium · Lisensi demo aktif'
                         : `Free Trial 3 Hari · Kelas ${trial?.userGrade}`}
                     </span>
                     {trial && (

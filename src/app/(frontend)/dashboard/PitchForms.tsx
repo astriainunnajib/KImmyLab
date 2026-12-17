@@ -1,8 +1,17 @@
-import { useState, type FormEvent, type KeyboardEvent } from 'react'
-import { ArrowRight, Clock3, Crown, FlaskConical } from 'lucide-react'
+import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  Clock3,
+  Crown,
+  FlaskConical,
+  LogIn,
+  UserRoundPlus,
+} from 'lucide-react'
 import { grades, isGrade, type Grade } from '@/lib/student-options'
 import { demoSchool, demoToken, type Trial } from './pitch-data'
 import LabIllustration from './LabIllustration'
+import AccessForm from './AccessForm'
 import s from './pitch.module.css'
 
 type TrialFields = Pick<Trial, 'userName' | 'userEmail' | 'userGrade' | 'userSchool'>
@@ -200,16 +209,21 @@ function TrialForm({ onTrial }: { onTrial: (profile: TrialFields) => void }) {
 export function LoginPitch({
   onTrial,
   onSchool,
-  onExisting,
 }: {
   onTrial: (p: TrialFields) => void
   onSchool: (school: string, studentName: string) => void
-  onExisting: (step: 'profile' | 'login') => void
 }) {
   const [tab, setTab] = useState<'trial' | 'school'>('trial')
+  const [account, setAccount] = useState<'profile' | 'login' | null>(null)
+  const accessCard = useRef<HTMLElement>(null)
+  function showAccount(step: typeof account) {
+    setAccount(step)
+    accessCard.current?.focus({ preventScroll: true })
+    accessCard.current?.scrollIntoView({ block: 'nearest' })
+  }
   const tabs = [
-    { id: 'trial', label: 'Free Trial 3 Hari', Icon: Clock3 },
-    { id: 'school', label: 'Kelas Pro Premium', Icon: Crown },
+    { id: 'trial', label: 'Free Trial 3 Hari', detail: 'Untuk siswa', Icon: Clock3 },
+    { id: 'school', label: 'Kelas Premium', detail: 'Dengan token sekolah', Icon: Crown },
   ] as const
   function navigate(event: KeyboardEvent<HTMLButtonElement>) {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
@@ -226,117 +240,138 @@ export function LoginPitch({
     document.getElementById(`pitch-tab-${next}`)?.focus()
   }
   return (
-    <div className="mx-auto grid max-w-7xl items-start gap-6 md:grid-cols-[1.06fr_1fr] lg:gap-12">
-      <section aria-labelledby="pitch-title" className="min-w-0 md:pt-4">
-        <div className="hero-badge w-fit flex-wrap">
-          <span className="online-dot" />
-          <span className="hero-badge-note">Akses Studio Virtual Lab</span>
-          <strong>
-            WebXR <span>(VR + AR)</span>
-          </strong>
-          <span>Free Trial 3 Hari &amp; Lisensi Sekolah</span>
-        </div>
-        <span className="eyebrow mt-5">AKUN SISWA / AKSES STUDIO</span>
+    <div className="mx-auto grid max-w-6xl items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] md:grid-rows-[auto_1fr] md:gap-x-8 lg:gap-x-14">
+      <div className="min-w-0 md:col-start-1 md:row-start-1 md:pt-3">
+        <span className="eyebrow">AKUN SISWA / AKSES STUDIO</span>
         <h1
           id="pitch-title"
-          className="mt-3 [font-family:var(--signature-face)] text-[clamp(2.6rem,5.4vw,5.25rem)] leading-[1.06] tracking-tight"
+          className="mt-2 font-extrabold tracking-tight text-[clamp(1.7rem,3.8vw,3.45rem)] leading-[1.12]"
         >
-          <span className="hero-first ml-3 inline-block">
-            <svg className="hero-ink-rays" viewBox="0 0 42 38" fill="none" aria-hidden="true">
-              <path
-                d="M14 32 4 27M23 23 14 9M35 18 34 4"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-            </svg>
-            Masuk ke
+          Masuk ke Virtual Lab{' '}
+          <span className={`${s.wordmark} brand-type block w-fit`}>
+            Kimy<span className={`${s.wordmarkLab} brand-lab`}>Lab</span>
           </span>
-          <span className={`${s.script} block pb-2`}>Virtual Lab KimyLab.</span>
         </h1>
-        <figure className={`${surface} mt-5 overflow-hidden p-4 sm:p-5`}>
-          <div className="flex justify-between font-mono text-[10px] font-bold tracking-widest text-(--cyan)">
-            FIG. 02 — STUDIO LAB XR <FlaskConical size={16} aria-hidden="true" />
-          </div>
-          <LabIllustration />
-          <figcaption className="border-t border-(--pitch-rim) pt-2 text-center [font-family:var(--signature-face)] text-[clamp(1.55rem,3vw,2.25rem)] text-(--cyan)">
-            Seru Bereaksi, Aman Berkreasi.
-          </figcaption>
-        </figure>
-        <div
-          className={`${surface} mt-3 grid divide-y divide-(--pitch-rim) text-center text-xs sm:grid-cols-2 sm:divide-x sm:divide-y-0`}
-        >
-          <div className="p-2.5">
-            <strong className="block">Free Trial 3 Hari</strong>
-            <span className="text-(--muted)">1 materi sesuai jenjang</span>
-          </div>
-          <div className="p-2.5">
-            <strong className="block">Kelas Pro Premium</strong>
-            <span className="text-(--muted)">1 token · semua jenjang &amp; VR/AR</span>
-          </div>
-        </div>
-      </section>
+      </div>
       <section
-        className={`${surface} relative overflow-hidden p-4 sm:p-6`}
-        aria-label="Masuk ke dashboard"
+        ref={accessCard}
+        tabIndex={-1}
+        className={`${surface} relative min-w-0 scroll-mt-24 rounded-[1.65rem] p-4 sm:p-7 md:col-start-2 md:row-span-2 md:row-start-1`}
+        aria-label={account ? 'Akun KimyLab' : 'Pilihan akses Virtual Lab'}
       >
-        <div className={`${s.rim} absolute inset-x-0 top-0 h-1`} aria-hidden="true" />
         <div
-          role="tablist"
-          aria-label="Pilihan akses"
-          className="mb-5 grid grid-cols-2 gap-1 rounded-xl border border-(--pitch-rim) bg-(--inset)/60 p-1"
-        >
-          {tabs.map(({ id, label, Icon }) => (
+          className={`${s.rim} pointer-events-none absolute inset-x-8 top-0 h-px`}
+          aria-hidden="true"
+        />
+        {account && (
+          <>
             <button
-              key={id}
-              id={`pitch-tab-${id}`}
-              role="tab"
               type="button"
-              aria-selected={tab === id}
-              aria-controls={`pitch-panel-${id}`}
-              tabIndex={tab === id ? 0 : -1}
-              onKeyDown={navigate}
-              onClick={() => setTab(id)}
-              className={`flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-1 text-xs font-extrabold sm:text-sm ${tab === id ? s.selected : 'text-(--muted)'}`}
+              className="mb-5 inline-flex items-center gap-1.5 rounded-lg text-xs font-extrabold text-(--cyan) hover:underline"
+              onClick={() => showAccount(null)}
             >
-              <Icon size={16} aria-hidden="true" />
-              {label}
+              <ArrowLeft size={15} aria-hidden="true" /> Kembali ke pilihan akses
             </button>
-          ))}
-        </div>
-        <div
-          role="tabpanel"
-          id="pitch-panel-trial"
-          aria-labelledby="pitch-tab-trial"
-          hidden={tab !== 'trial'}
-        >
-          <span className={`${pill} bg-amber-300/15`}>
-            Gratis Uji Coba 3 Hari · 1 Materi Sesuai Kelas
-          </span>
-          <h2 className="mt-2 mb-4 font-(--rounded) text-2xl font-black">Kelas Free Trial</h2>
-          <TrialForm onTrial={onTrial} />
-        </div>
-        <div
-          role="tabpanel"
-          id="pitch-panel-school"
-          aria-labelledby="pitch-tab-school"
-          hidden={tab !== 'school'}
-        >
-          <span className={pill}>
-            <Crown size={14} aria-hidden="true" /> Akses institusi · Mode presentasi
-          </span>
-          <h2 className="mt-2 mb-4 font-(--rounded) text-2xl font-black">Kelas Pro Premium</h2>
-          <SchoolForm onSchool={onSchool} />
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2 border-t border-(--pitch-rim) pt-4">
-          <button type="button" className="button secondary" onClick={() => onExisting('profile')}>
-            Buat Akun
-          </button>
-          <button type="button" className="button secondary" onClick={() => onExisting('login')}>
-            Masuk
-          </button>
+            <AccessForm key={account} initialStep={account} />
+          </>
+        )}
+        <div hidden={account !== null}>
+          <p className="mb-3 font-mono text-[10px] font-bold tracking-[0.17em] text-(--muted)">
+            PILIH AKSES LAB
+          </p>
+          <div
+            role="tablist"
+            aria-label="Pilihan akses"
+            className="mb-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-(--pitch-rim) bg-(--inset)/65 p-1.5"
+          >
+            {tabs.map(({ id, label, detail, Icon }) => (
+              <button
+                key={id}
+                id={`pitch-tab-${id}`}
+                role="tab"
+                type="button"
+                aria-selected={tab === id}
+                aria-controls={`pitch-panel-${id}`}
+                tabIndex={tab === id ? 0 : -1}
+                onKeyDown={navigate}
+                onClick={() => setTab(id)}
+                className={`${s.accessTab} flex min-h-15 min-w-0 items-center gap-2 rounded-xl px-2.5 py-2 text-left sm:px-3`}
+              >
+                <Icon size={17} aria-hidden="true" />
+                <span className="min-w-0">
+                  <span className="block text-xs leading-tight font-extrabold sm:text-sm">
+                    {label}
+                  </span>
+                  <span className="mt-0.5 hidden text-[10px] text-(--muted) min-[370px]:block sm:text-xs">
+                    {detail}
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
+          <div
+            role="tabpanel"
+            id="pitch-panel-trial"
+            aria-labelledby="pitch-tab-trial"
+            hidden={tab !== 'trial'}
+          >
+            <span className={`${pill} bg-amber-300/15`}>
+              Gratis Uji Coba 3 Hari · 1 Materi Sesuai Kelas
+            </span>
+            <h2 className="mt-2 mb-4 font-(--rounded) text-2xl font-black">Kelas Free Trial</h2>
+            <TrialForm onTrial={onTrial} />
+          </div>
+          <div
+            role="tabpanel"
+            id="pitch-panel-school"
+            aria-labelledby="pitch-tab-school"
+            hidden={tab !== 'school'}
+          >
+            <span className={pill}>
+              <Crown size={14} aria-hidden="true" /> Akses institusi · Mode presentasi
+            </span>
+            <h2 className="mt-2 mb-4 font-(--rounded) text-2xl font-black">Kelas Premium</h2>
+            <SchoolForm onSchool={onSchool} />
+          </div>
+          <div className="mt-5 border-t border-(--pitch-rim) pt-4">
+            <p className="mb-2.5 text-xs font-bold text-(--muted)">Akun KimyLab</p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                className={`button secondary justify-center ${s.createAccount}`}
+                onClick={() => showAccount('profile')}
+              >
+                <UserRoundPlus size={16} aria-hidden="true" /> Buat Akun
+              </button>
+              <button
+                type="button"
+                className={`button secondary justify-center ${s.signIn}`}
+                onClick={() => showAccount('login')}
+              >
+                <LogIn size={16} aria-hidden="true" /> Masuk
+              </button>
+            </div>
+          </div>
         </div>
       </section>
+      <figure
+        className={`${surface} ${s.vignette} min-w-0 overflow-hidden p-4 sm:p-5 md:col-start-1 md:row-start-2`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.14em] text-(--cyan)">
+            <FlaskConical size={16} aria-hidden="true" /> STUDIO KIMYLAB
+          </span>
+          <span className="rounded-full border border-(--pitch-rim) px-2 py-1 font-mono text-[10px] font-bold text-(--muted)">
+            WEBXR · 3D / VR / AR
+          </span>
+        </div>
+        <div className="mx-auto max-w-[25rem]">
+          <LabIllustration />
+        </div>
+        <figcaption className="border-t border-(--pitch-rim) pt-3 text-center [font-family:var(--signature-face)] text-[clamp(1.35rem,2.65vw,2rem)] leading-relaxed text-(--cyan)">
+          Seru Bereaksi, Aman Berkreasi.
+        </figcaption>
+      </figure>
     </div>
   )
 }
