@@ -574,6 +574,7 @@ export default function PitchDashboard({
                         initialMode={current.mode}
                         moduleChoices={[current.index]}
                         lessonSet={lessons}
+                        showEquilibrium={grade === '11'}
                         standardOnly={!premium}
                         showReport={premium}
                         pdfReport={premium}

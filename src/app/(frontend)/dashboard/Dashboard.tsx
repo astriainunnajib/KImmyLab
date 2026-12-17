@@ -194,6 +194,7 @@ function StudentLab({
             choose={setModule}
             initialMode={initialMode}
             moduleChoices={moduleChoices}
+            showEquilibrium={grade === '11'}
           />
           <p className="studio-footnote">
             Simulasi untuk pembelajaran. Akses kamera opsional dan hanya digunakan di perangkatmu.

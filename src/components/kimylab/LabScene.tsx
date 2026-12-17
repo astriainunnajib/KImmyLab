@@ -32,7 +32,7 @@ function ScenePlaceholder({
   reacted: boolean
   angle: number
 }) {
-  const tint = reacted ? `#${colors[effect].toString(16).padStart(6, '0')}` : '#6cfef7'
+  const tint = reacted ? `#${colors[effect].toString(16).padStart(6, '0')}` : '#cad8dc'
   return (
     <svg className="scene-placeholder" viewBox="0 0 560 300" fill="none" aria-hidden="true">
       <defs>
@@ -194,25 +194,36 @@ export default function LabScene(props: Props) {
       [0.24, 0.98],
       [0.22, 1.13],
       [0.22, 1.63],
+      [0.213, 1.647],
+      [0.193, 1.647],
+      [0.183, 1.63],
+      [0.183, 1.13],
+      [0.207, 0.98],
+      [0.33, 0.77],
+      [0.627, 0.25],
+      [0.678, 0.15],
+      [0.666, 0.103],
+      [0.56, 0.071],
+      [0, 0.071],
     ].map(([x, y]) => new T.Vector2(x, y))
-    const shell = new T.LatheGeometry(shape, 56)
+    const shell = new T.LatheGeometry(shape, 96)
     const glass = new T.ShaderMaterial({
       transparent: true,
       side: T.DoubleSide,
       depthWrite: false,
-      uniforms: { tint: { value: new T.Color(0x8bdcff) } },
       vertexShader: `
         varying vec3 angle; varying vec3 viewPos; varying vec3 p;
         void main(){ p=position; angle=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.0); viewPos=-mv.xyz; gl_Position=projectionMatrix*mv; }
       `,
       fragmentShader: `
-        uniform vec3 tint; varying vec3 angle; varying vec3 viewPos; varying vec3 p;
+        varying vec3 angle; varying vec3 viewPos; varying vec3 p;
         void main(){
           float edge=pow(1.0-abs(dot(normalize(angle),normalize(viewPos))),2.7);
           float theta=atan(p.z,p.x);
-          float streak=pow(max(0.0,sin(theta*2.0+1.5)),22.0)*0.27 + pow(max(0.0,sin(theta+3.4)),50.0)*0.4;
-          float alpha=0.055+0.51*edge+streak;
-          gl_FragColor=vec4(mix(tint,vec3(0.91,0.98,1.0),edge*0.65+streak),alpha);
+          float broad=pow(max(0.0,cos(theta - 1.8)),18.0)*0.22;
+          float narrow=pow(max(0.0,cos(theta + 0.65)),54.0)*0.28;
+          float alpha=0.014+0.31*edge+broad+narrow;
+          gl_FragColor=vec4(mix(vec3(0.68,0.76,0.80),vec3(1.0,0.99,0.97),clamp(edge+broad+narrow,0.0,1.0)),alpha);
         }
       `,
     })
@@ -236,8 +247,6 @@ export default function LabScene(props: Props) {
       parent.add(mesh)
       return mesh
     }
-    ring(flask, 0.228, 0.027, 1.63, 0xa9e9ff, 0.85)
-    ring(flask, 0.65, 0.012, 0.046, 0x77cdef, 0.64)
     const marks = new T.Group()
     flask.add(marks)
     for (let i = 0; i < 4; i++) {
@@ -245,7 +254,7 @@ export default function LabScene(props: Props) {
         marks,
         [i % 2 ? 0.1 : 0.16, 0.012, 0.013],
         [0.14, 0.22 + 0.135 * i, 0.685 - 0.084 * i],
-        0x80afc1,
+        0xe3e7e8,
       )
       mark.renderOrder = 5
     }
@@ -254,21 +263,19 @@ export default function LabScene(props: Props) {
     const liquidRadius = 0.427
     const liquidGeometry = new T.LatheGeometry(
       [
-        new T.Vector2(0, 0.06),
-        new T.Vector2(0.61, 0.06),
-        new T.Vector2(0.679, 0.12),
-        new T.Vector2(0.66, 0.23),
+        new T.Vector2(0, 0.077),
+        new T.Vector2(0.54, 0.077),
+        new T.Vector2(0.64, 0.12),
+        new T.Vector2(0.6, 0.23),
         new T.Vector2(liquidRadius, liquidHeight),
         new T.Vector2(0, liquidHeight),
       ],
       64,
     )
     const liquidMat = new T.MeshPhysicalMaterial({
-      color: 0x20bad2,
-      emissive: 0x117b9b,
-      emissiveIntensity: 0.55,
-      roughness: 0.2,
-      metalness: 0.18,
+      color: 0xcad8dc,
+      roughness: 0.17,
+      metalness: 0,
       transparent: true,
       opacity: 0.86,
       side: T.DoubleSide,
@@ -276,9 +283,8 @@ export default function LabScene(props: Props) {
     const liquid = new T.Mesh(liquidGeometry, liquidMat)
     liquid.renderOrder = 2
     flask.add(liquid)
-    const surface = ring(flask, liquidRadius, 0.013, liquidHeight, 0x69ffff, 0.84)
+    const surface = ring(flask, liquidRadius, 0.005, liquidHeight, 0xe3eaeb, 0.38)
     surface.renderOrder = 3
-    const basePositions = (liquidGeometry.attributes.position.array as Float32Array).slice()
     const display = new T.Group()
     display.position.set(1.22, 0, 0.05)
     lab.add(display)
@@ -547,7 +553,7 @@ export default function LabScene(props: Props) {
     }
     props.launch.current = launch
 
-    const frameColor = new T.Color(0x24bed5)
+    const frameColor = new T.Color(0xcad8dc)
     const targetColor = new T.Color()
     const viewTarget = new T.Vector3()
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -598,29 +604,14 @@ export default function LabScene(props: Props) {
         }
       }
 
-      targetColor.setHex(reacted ? colors[effect] : 0x25bfd6)
+      targetColor.setHex(reacted ? colors[effect] : 0xcad8dc)
       frameColor.lerp(targetColor, 0.075)
       liquidMat.color.copy(frameColor)
-      liquidMat.emissive.copy(frameColor).multiplyScalar(0.42)
       surface.material.color.copy(frameColor).lerp(targetColor.setHex(0xffffff), 0.39)
       const factor = 0.66 + Math.min(amount, 4) * 0.084
       liquid.scale.y = factor
-      surface.position.y = liquidHeight * factor + 0.017 * Math.sin(t * 2.6)
-      surface.rotation.y = Math.sin(t * 2.7) * 0.06
-      surface.rotation.x = -Math.PI / 2 + Math.cos(t * 2.4) * 0.053
-      const pos = liquidGeometry.attributes.position
-      for (let i = 0; i < pos.count; i++) {
-        const index = i * 3
-        const baseY = basePositions[index + 1]
-        if (baseY >= 0.64)
-          pos.setY(
-            i,
-            baseY +
-              0.024 * Math.sin(basePositions[index] * 5 + t * 2.5) +
-              0.014 * Math.cos(basePositions[index + 2] * 4 - t * 2.2),
-          )
-      }
-      pos.needsUpdate = true
+      liquid.position.y = 0.077 * (1 - factor)
+      surface.position.y = liquid.position.y + liquidHeight * factor
       molecule.visible = effect !== 'orbit'
       atom.visible = effect === 'orbit'
       const model = atom.visible ? atom : molecule
@@ -635,21 +626,22 @@ export default function LabScene(props: Props) {
       for (const [i, { bubble, crystal, mat }] of particles.entries()) {
         const fizz = reacted && effect === 'fizz'
         const solids = reacted && effect === 'crystal'
-        const spark = reacted && effect === 'spark'
-        bubble.visible = (fizz || spark || i < (reacted ? 14 : 5)) && effect !== 'orbit'
+        bubble.visible = fizz
         crystal.visible = solids
         const cycle = (t * (fizz ? 0.79 : 0.27) + i * 0.141) % 1
         const angle = i * 2.4 + t * 0.36
         const r = Math.min(0.55 - cycle * 0.32, 0.07 + (i % 17) * 0.024)
-        bubble.position.set(
-          Math.sin(angle) * r,
-          0.1 + cycle * (fizz ? 1.87 : spark ? 1.35 : liquidHeight * factor - 0.13),
-          Math.cos(angle) * r,
+        bubble.position.set(Math.sin(angle) * r, 0.1 + cycle * 1.65, Math.cos(angle) * r)
+        mat.color.setHex(solids ? 0xf2faff : 0xd8e7ea)
+        mat.opacity = fizz ? Math.min(0.75, (1 - cycle) * 1.5) : 0.72
+        const crystalAngle = i * 2.4
+        const crystalRadius = 0.12 + (i % 17) * 0.023
+        crystal.position.set(
+          Math.sin(crystalAngle) * crystalRadius,
+          0.075 + (i % 3) * 0.021,
+          Math.cos(crystalAngle) * crystalRadius,
         )
-        mat.color.setHex(solids ? 0xf2faff : spark ? 0xffd087 : 0xbdffff)
-        mat.opacity = fizz ? Math.min(1, (1 - cycle) * 2) : 0.72
-        crystal.position.set(Math.sin(angle) * r, 0.09 + (1 - cycle) * 0.39, Math.cos(angle) * r)
-        crystal.rotation.set(angle, t, i)
+        crystal.rotation.set(crystalAngle, 0, i)
       }
       renderer.render(scene, camera)
     })

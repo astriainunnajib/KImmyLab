@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react'
 import {
   ArrowRight,
   Atom,
@@ -29,8 +29,9 @@ const modes = [
   { id: 'vr', label: 'Virtual Lab VR', icon: Glasses },
   { id: 'ar', label: 'Virtual Lab AR', icon: ScanLine },
 ] as const
-const tabs = ['Beranda', 'Teori', 'Media', 'Misi'] as const
-type Tab = (typeof tabs)[number]
+const standardTabs = ['Beranda', 'Materi', 'Media', 'Misi'] as const
+const classElevenTabs = ['Beranda', 'Materi', 'Kesetimbangan Kimia', 'Media', 'Misi'] as const
+type Tab = (typeof classElevenTabs)[number]
 type Work = {
   ready: boolean
   selected: Reagent[]
@@ -65,6 +66,7 @@ export default function Studio({
   lessonSet = modules,
   showReport = true,
   pdfReport = false,
+  showEquilibrium = false,
 }: {
   moduleIndex: number
   choose: (index: number) => void
@@ -74,9 +76,13 @@ export default function Studio({
   lessonSet?: typeof modules
   showReport?: boolean
   pdfReport?: boolean
+  showEquilibrium?: boolean
 }) {
   const [mode, setMode] = useState<Mode>(standardOnly ? '3d' : initialMode)
-  const [tab, setTab] = useState<Tab>('Beranda')
+  const [selectedTab, setTab] = useState<Tab>('Beranda')
+  const tabs: readonly Tab[] = showEquilibrium ? classElevenTabs : standardTabs
+  const tab = tabs.includes(selectedTab) ? selectedTab : 'Beranda'
+  const padId = useId()
   const [history, setHistory] = useState<Record<number, Work>>({})
   const [notice, setNotice] = useState('')
   const [camera, setCamera] = useState<'starting' | 'live' | 'fallback'>('starting')
@@ -511,12 +517,16 @@ export default function Studio({
             </div>
             <i />
           </div>
-          <div className="pad-tabs" role="tablist" aria-label="Layar KimyPad">
+          <div
+            className={`pad-tabs${showEquilibrium ? ' grid-cols-[repeat(2,minmax(0,1fr))_minmax(0,1.65fr)_repeat(2,minmax(0,1fr))]!' : ''}`}
+            role="tablist"
+            aria-label="Layar KimyPad"
+          >
             {tabs.map((title, i) => (
               <button
                 key={title}
-                id={`kimy-tab-${i}`}
-                aria-controls="kimy-panel"
+                id={`${padId}-tab-${i}`}
+                aria-controls={`${padId}-panel`}
                 role="tab"
                 type="button"
                 aria-selected={tab === title}
@@ -532,7 +542,7 @@ export default function Studio({
                         ? tabs.length - 1
                         : (i + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length
                   setTab(tabs[index])
-                  document.getElementById(`kimy-tab-${index}`)?.focus()
+                  document.getElementById(`${padId}-tab-${index}`)?.focus()
                 }}
               >
                 {title}
@@ -542,8 +552,8 @@ export default function Studio({
           <div
             className="pad-content"
             role="tabpanel"
-            id="kimy-panel"
-            aria-labelledby={`kimy-tab-${tabs.indexOf(tab)}`}
+            id={`${padId}-panel`}
+            aria-labelledby={`${padId}-tab-${tabs.indexOf(tab)}`}
             tabIndex={0}
           >
             {firstTab && (
@@ -578,7 +588,7 @@ export default function Studio({
                     <p>
                       {work.correct
                         ? lesson.explanation
-                        : 'Buka tab Teori atau amati hasil percobaan untuk menemukan petunjuk.'}
+                        : 'Buka tab Materi atau amati hasil percobaan untuk menemukan petunjuk.'}
                     </p>
                   </div>
                 )}
@@ -587,7 +597,7 @@ export default function Studio({
                 )}
               </>
             )}
-            {tab === 'Teori' && (
+            {tab === 'Materi' && (
               <>
                 <span className="pad-kicker">
                   <Atom size={14} /> CATATAN KIMIA
@@ -604,6 +614,56 @@ export default function Studio({
                     </details>
                   ))}
                 </div>
+              </>
+            )}
+            {tab === 'Kesetimbangan Kimia' && (
+              <>
+                <span className="pad-kicker">
+                  <Atom size={14} aria-hidden="true" /> MATERI KELAS 11
+                </span>
+                <h3>Kesetimbangan Kimia</h3>
+                <p>
+                  Pada kesetimbangan dinamis, reaksi maju dan balik tetap berlangsung dengan laju
+                  yang sama. Akibatnya, konsentrasi setiap zat tetap, tetapi tidak harus sama.
+                </p>
+                <div className="equation">
+                  <span>SISTEM BESI–TIOSIANAT</span>
+                  <p>Fe³⁺(aq) + SCN⁻(aq) ⇌ [FeSCN]²⁺(aq)</p>
+                </div>
+                <div className="theory-list">
+                  <details open>
+                    <summary>
+                      Percobaan 1 · Warna sebagai petunjuk <ChevronDown size={14} />
+                    </summary>
+                    <p>
+                      Kompleks [FeSCN]²⁺ berwarna merah. Pada suhu tetap, penambahan Fe³⁺ atau SCN⁻
+                      mendorong pembentukan kompleks. Jika salah satu ion bebas berkurang akibat
+                      reaksi lain, kesetimbangan dapat bergeser ke arah reaktan.
+                    </p>
+                  </details>
+                  <details>
+                    <summary>
+                      Percobaan 2 · Asas Le Châtelier <ChevronDown size={14} />
+                    </summary>
+                    <p>
+                      Sistem bergeser untuk mengurangi pengaruh gangguan. Bandingkan sampel dengan
+                      kontrol dan bedakan efek pengenceran dari perubahan jumlah kompleks. Pemanasan
+                      menguntungkan arah endoterm; pendinginan menguntungkan arah eksoterm. Pengaruh
+                      tekanan karena perubahan volume terutama relevan untuk kesetimbangan gas
+                      dengan jumlah mol gas yang berbeda di kedua sisi.
+                    </p>
+                  </details>
+                </div>
+                <p className="pad-note">
+                  Praktikum dengan reagen dilakukan di laboratorium dengan pengawasan guru.
+                </p>
+                <a
+                  className="button secondary mt-3"
+                  href="/materi/kesetimbangan-kimia-kelas-11.pdf"
+                  download
+                >
+                  <Download size={15} aria-hidden="true" /> Unduh panduan praktikum (PDF)
+                </a>
               </>
             )}
             {tab === 'Media' && (
