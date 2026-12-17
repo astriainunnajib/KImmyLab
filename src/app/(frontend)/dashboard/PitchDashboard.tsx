@@ -54,7 +54,15 @@ function write(key: string, value: unknown) {
   }
 }
 
-function Upgrade({ close, activate }: { close: () => void; activate: (school: string) => void }) {
+function Upgrade({
+  close,
+  activate,
+  studentName,
+}: {
+  close: () => void
+  activate: (school: string, studentName: string) => void
+  studentName?: string
+}) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     if (ref.current && !ref.current.open) ref.current.showModal()
@@ -73,7 +81,7 @@ function Upgrade({ close, activate }: { close: () => void; activate: (school: st
             <Crown size={14} aria-hidden="true" /> Demo institusi
           </span>
           <h2 id="upgrade-title" className="mt-2 font-(--rounded) text-2xl font-black">
-            Aktifkan Akses Premium Sekolah
+            Aktifkan Kelas Pro Premium
           </h2>
         </div>
         <button
@@ -109,7 +117,7 @@ function Upgrade({ close, activate }: { close: () => void; activate: (school: st
           </tr>
         </tbody>
       </table>
-      <SchoolForm onSchool={activate} />
+      <SchoolForm onSchool={activate} initialName={studentName} />
     </dialog>
   )
 }
@@ -194,7 +202,7 @@ export default function PitchDashboard({
   const [grade, setGrade] = useState<Grade>('10')
   const [opened, setOpened] = useState<{ index: number; mode: Mode } | null>(null)
   const [upgrade, setUpgrade] = useState(false)
-  const [existing, setExisting] = useState(false)
+  const [existing, setExisting] = useState<'profile' | 'login' | null>(null)
   const [toast, setToast] = useState('')
   const studio = useRef<HTMLDivElement>(null)
   const legacyToPitch = [4, 9, 5, 0, 8, 1]
@@ -211,7 +219,16 @@ export default function PitchDashboard({
     if (trial) {
       setSession(trial)
       setGrade(trial.userGrade)
-    } else if (school) setSession({ kind: 'school', school })
+    } else if (school) {
+      const studentName =
+        saved &&
+        typeof saved === 'object' &&
+        'studentName' in saved &&
+        typeof saved.studentName === 'string'
+          ? saved.studentName
+          : undefined
+      setSession({ kind: 'school', school, studentName })
+    }
   }, [])
   const trial = session?.kind === 'trial' ? session : null
   const premium = session?.kind === 'school'
@@ -257,9 +274,9 @@ export default function PitchDashboard({
     else if (initialMode === 'vr' || (requested !== undefined && !canOpen(next, requested, time)))
       setUpgrade(true)
   }
-  function activate(school: string) {
-    write(sessionKey, { school })
-    setSession({ kind: 'school', school })
+  function activate(school: string, studentName: string) {
+    write(sessionKey, { school, studentName })
+    setSession({ kind: 'school', school, studentName })
     setUpgrade(false)
     if (!session) window.scrollTo({ top: 0, behavior: 'instant' })
     if (requested !== undefined && !session) {
@@ -269,7 +286,7 @@ export default function PitchDashboard({
       )
       if (requestedGrade) setGrade(requestedGrade)
     }
-    setToast('Akses Premium Sekolah dalam demo aktif. Semua 12 materi kini terbuka.')
+    setToast('Demo Kelas Pro Premium aktif. Semua 12 materi kini terbuka.')
   }
   function simulate() {
     if (!trial) return
@@ -291,7 +308,7 @@ export default function PitchDashboard({
     setOpened(null)
     setUpgrade(false)
     setToast('')
-    setExisting(false)
+    setExisting(null)
     setGrade('10')
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
@@ -320,7 +337,7 @@ export default function PitchDashboard({
               )}
               <span className="truncate">
                 {premium
-                  ? `Premium Sekolah · ${session.school} · Lisensi demo aktif`
+                  ? `Kelas Pro Premium · ${session.school} · Lisensi demo aktif`
                   : `Free Trial 3 Hari · ${trial?.userName} · Kelas ${trial?.userGrade} · ${expired ? 'Berakhir' : remaining}`}
               </span>
             </span>
@@ -344,17 +361,13 @@ export default function PitchDashboard({
           {!session ? (
             existing ? (
               <div className="mx-auto max-w-5xl">
-                <button type="button" className={pill} onClick={() => setExisting(false)}>
+                <button type="button" className={pill} onClick={() => setExisting(null)}>
                   Kembali ke pilihan demo
                 </button>
-                <AccessForm vr={initialMode === 'vr'} />
+                <AccessForm vr={initialMode === 'vr'} initialStep={existing} />
               </div>
             ) : (
-              <LoginPitch
-                onTrial={start}
-                onSchool={activate}
-                onExisting={() => setExisting(true)}
-              />
+              <LoginPitch onTrial={start} onSchool={activate} onExisting={setExisting} />
             )
           ) : (
             <div className="mx-auto max-w-7xl space-y-6">
@@ -373,7 +386,7 @@ export default function PitchDashboard({
                         <Clock3 size={14} aria-hidden="true" />
                       )}
                       {premium
-                        ? 'Premium Sekolah · Lisensi demo aktif'
+                        ? 'Kelas Pro Premium · Lisensi demo aktif'
                         : `Free Trial 3 Hari · Kelas ${trial?.userGrade}`}
                     </span>
                     {trial && (
@@ -390,7 +403,9 @@ export default function PitchDashboard({
                     id="student-title"
                     className={`${s.script} mt-3 pb-1 text-[clamp(2.3rem,6vw,4.75rem)] leading-[1.12] wrap-anywhere`}
                   >
-                    {premium ? `Selamat datang, ${session.school}!` : `Halo, ${trial?.userName}!`}
+                    {premium
+                      ? `Selamat datang, ${session.studentName ?? session.school}!`
+                      : `Halo, ${trial?.userName}!`}
                   </h1>
                   <p className="mt-1 text-sm font-bold text-(--muted)">
                     {premium
@@ -583,7 +598,13 @@ export default function PitchDashboard({
             </div>
           )}
         </div>
-        {upgrade && session && <Upgrade close={() => setUpgrade(false)} activate={activate} />}
+        {upgrade && session && (
+          <Upgrade
+            close={() => setUpgrade(false)}
+            activate={activate}
+            studentName={trial?.userName}
+          />
+        )}
         {toast && (
           <p
             role="status"

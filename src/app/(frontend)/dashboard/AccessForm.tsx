@@ -8,8 +8,14 @@ const input =
 const textLink = 'font-bold text-(--cyan) underline-offset-4 hover:underline'
 type Step = 'profile' | 'signup' | 'login' | 'forgot' | 'subscriber'
 
-export default function AccessForm({ vr }: { vr: boolean }) {
-  const [step, setStep] = useState<Step>('login')
+export default function AccessForm({
+  vr,
+  initialStep = 'login',
+}: {
+  vr: boolean
+  initialStep?: 'profile' | 'login'
+}) {
+  const [step, setStep] = useState<Step>(initialStep)
   const [profile, setProfile] = useState({ name: '', grade: '', schoolName: '' })
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)

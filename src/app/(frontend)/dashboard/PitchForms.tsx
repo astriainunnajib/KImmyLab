@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import { ArrowRight, Clock3, Crown, FlaskConical } from 'lucide-react'
 import { grades, isGrade, type Grade } from '@/lib/student-options'
-import { demoSchool, demoToken, gradeModules, lessons, type Trial } from './pitch-data'
+import { demoSchool, demoToken, type Trial } from './pitch-data'
 import LabIllustration from './LabIllustration'
 import s from './pitch.module.css'
 
@@ -11,24 +11,47 @@ export const pill =
   'inline-flex items-center gap-1.5 rounded-full border border-(--pitch-rim) bg-(--accent-soft) px-3 py-1.5 text-xs font-extrabold text-(--cyan)'
 export const surface = `${s.glass} rounded-[1.65rem]`
 
-export function SchoolForm({ onSchool }: { onSchool: (school: string) => void }) {
+export function SchoolForm({
+  onSchool,
+  initialName = '',
+}: {
+  onSchool: (school: string, studentName: string) => void
+  initialName?: string
+}) {
+  const [studentName, setStudentName] = useState(initialName)
   const [school, setSchool] = useState('')
   const [token, setToken] = useState('')
   const [error, setError] = useState('')
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (studentName.trim().length < 2) {
+      setError('Masukkan nama siswa dengan minimal dua karakter.')
+      return
+    }
     if (school.trim().length < 2 || !/^KIMY-[A-Z0-9-]+$/.test(token.trim())) {
       setError('Masukkan nama sekolah dan token demo dengan awalan KIMY-.')
       return
     }
-    onSchool(school.trim())
+    onSchool(school.trim(), studentName.trim())
   }
   return (
     <form className="grid gap-3 text-sm" onSubmit={submit}>
-      <p className="leading-relaxed text-(--muted)">
-        Khusus sekolah berlangganan. Satu token bersama berlaku untuk seluruh siswa dan guru, tanpa
-        token per siswa.
-      </p>
+      <label className="font-bold">
+        Nama Siswa
+        <input
+          className={s.field}
+          value={studentName}
+          onChange={(e) => {
+            setStudentName(e.target.value)
+            setError('')
+          }}
+          autoComplete="name"
+          required
+          minLength={2}
+          maxLength={80}
+          placeholder="Masukkan nama siswa"
+        />
+      </label>
       <label className="font-bold">
         Nama Sekolah
         <input
@@ -60,16 +83,6 @@ export function SchoolForm({ onSchool }: { onSchool: (school: string) => void })
           placeholder={`Contoh: ${demoToken}`}
         />
       </label>
-      <div
-        className={`${s.selected} rounded-xl border border-(--pitch-rim) p-3 text-xs leading-relaxed`}
-      >
-        <strong>1 token untuk seluruh sekolah.</strong> Semua materi kelas 10–12, 3D, VR 360°, AR,
-        dan laporan PDF.
-      </div>
-      <p className="text-xs text-(--muted)">
-        Mode presentasi: gunakan token contoh, bukan kredensial asli. Tidak mengaktifkan lisensi
-        sekolah sungguhan.
-      </p>
       {error && (
         <p
           role="alert"
@@ -85,6 +98,7 @@ export function SchoolForm({ onSchool }: { onSchool: (school: string) => void })
         type="button"
         className="text-xs font-extrabold text-(--cyan) hover:underline"
         onClick={() => {
+          if (!studentName.trim()) setStudentName('Siswa Demo')
           setSchool(demoSchool)
           setToken(demoToken)
           setError('')
@@ -171,21 +185,6 @@ function TrialForm({ onTrial }: { onTrial: (profile: TrialFields) => void }) {
           />
         </label>
       </div>
-      <div
-        className={`${s.selected} rounded-xl border border-(--pitch-rim) p-3 text-xs leading-relaxed`}
-        aria-live="polite"
-      >
-        <strong>Masa aktif:</strong> Free Trial 3 Hari (72 jam)
-        <br />
-        <strong>Materi terbuka gratis:</strong>{' '}
-        {grade
-          ? `1 materi Kelas ${grade} — ${lessons[gradeModules[grade][0]].title}`
-          : '1 materi sesuai kelas'}{' '}
-        · Mode 3D standar
-      </div>
-      <p className="text-xs text-(--muted)">
-        Data demo tersimpan di peramban ini. Untuk presentasi, gunakan identitas contoh.
-      </p>
       {error && (
         <p role="alert" className="font-bold text-red-700 in-data-[theme=dark]:text-red-300">
           {error}
@@ -204,13 +203,13 @@ export function LoginPitch({
   onExisting,
 }: {
   onTrial: (p: TrialFields) => void
-  onSchool: (school: string) => void
-  onExisting: () => void
+  onSchool: (school: string, studentName: string) => void
+  onExisting: (step: 'profile' | 'login') => void
 }) {
   const [tab, setTab] = useState<'trial' | 'school'>('trial')
   const tabs = [
     { id: 'trial', label: 'Free Trial 3 Hari', Icon: Clock3 },
-    { id: 'school', label: 'Premium Sekolah', Icon: Crown },
+    { id: 'school', label: 'Kelas Pro Premium', Icon: Crown },
   ] as const
   function navigate(event: KeyboardEvent<HTMLButtonElement>) {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
@@ -255,10 +254,6 @@ export function LoginPitch({
           </span>
           <span className={`${s.script} block pb-2`}>Virtual Lab KimyLab.</span>
         </h1>
-        <p className="max-w-md leading-relaxed text-(--muted)">
-          Dari satu percobaan pertama hingga satu sekolah yang siap bereksperimen. Jelajahi kimia
-          dengan cara yang lebih nyata.
-        </p>
         <figure className={`${surface} mt-5 overflow-hidden p-4 sm:p-5`}>
           <div className="flex justify-between font-mono text-[10px] font-bold tracking-widest text-(--cyan)">
             FIG. 02 — STUDIO LAB XR <FlaskConical size={16} aria-hidden="true" />
@@ -276,7 +271,7 @@ export function LoginPitch({
             <span className="text-(--muted)">1 materi sesuai jenjang</span>
           </div>
           <div className="p-2.5">
-            <strong className="block">Premium Sekolah</strong>
+            <strong className="block">Kelas Pro Premium</strong>
             <span className="text-(--muted)">1 token · semua jenjang &amp; VR/AR</span>
           </div>
         </div>
@@ -318,11 +313,7 @@ export function LoginPitch({
           <span className={`${pill} bg-amber-300/15`}>
             Gratis Uji Coba 3 Hari · 1 Materi Sesuai Kelas
           </span>
-          <h2 className="mt-2 font-(--rounded) text-2xl font-black">Mulai dari kelasmu</h2>
-          <p className="mt-1 mb-4 text-sm leading-relaxed text-(--muted)">
-            Coba praktikum 3D KimyLab gratis selama 3 hari. Kamu akan mendapatkan akses ke 1 materi
-            pilihan sesuai jenjang kelasmu.
-          </p>
+          <h2 className="mt-2 mb-4 font-(--rounded) text-2xl font-black">Kelas Free Trial</h2>
           <TrialForm onTrial={onTrial} />
         </div>
         <div
@@ -334,16 +325,17 @@ export function LoginPitch({
           <span className={pill}>
             <Crown size={14} aria-hidden="true" /> Akses institusi · Mode presentasi
           </span>
-          <h2 className="my-2 font-(--rounded) text-2xl font-black">Premium Sekolah</h2>
+          <h2 className="mt-2 mb-4 font-(--rounded) text-2xl font-black">Kelas Pro Premium</h2>
           <SchoolForm onSchool={onSchool} />
         </div>
-        <button
-          type="button"
-          onClick={onExisting}
-          className="mt-4 text-xs font-bold text-(--cyan) hover:underline"
-        >
-          Sudah punya akun terdaftar? Masuk dengan email
-        </button>
+        <div className="mt-4 flex flex-wrap gap-2 border-t border-(--pitch-rim) pt-4">
+          <button type="button" className="button secondary" onClick={() => onExisting('profile')}>
+            Buat Akun
+          </button>
+          <button type="button" className="button secondary" onClick={() => onExisting('login')}>
+            Masuk
+          </button>
+        </div>
       </section>
     </div>
   )

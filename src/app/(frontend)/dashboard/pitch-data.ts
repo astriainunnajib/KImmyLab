@@ -15,7 +15,7 @@ export type Trial = {
   userEmail: string
   userSchool: string
 }
-export type Session = Trial | { kind: 'school'; school: string }
+export type Session = Trial | { kind: 'school'; school: string; studentName?: string }
 
 export function readTrial(value: unknown): Trial | null {
   if (!value || typeof value !== 'object') return null
