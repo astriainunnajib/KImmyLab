@@ -199,8 +199,11 @@ function TrialForm({ onTrial }: { onTrial: (profile: TrialFields) => void }) {
           {error}
         </p>
       )}
-      <button className={cta} type="submit">
-        Mulai Free Trial 3 Hari <ArrowRight size={16} aria-hidden="true" />
+      <button
+        className={`${cta} bg-linear-to-r! from-white via-cyan-200 to-blue-300`}
+        type="submit"
+      >
+        Akses Free Trial <ArrowRight size={16} aria-hidden="true" />
       </button>
     </form>
   )
@@ -331,12 +334,9 @@ export function LoginPitch({
             aria-labelledby="pitch-tab-trial"
             hidden={tab !== 'trial'}
           >
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-              <h2 className="font-(--rounded) text-2xl font-black">Kelas Free Trial</h2>
-              <span className="rounded-full bg-(--accent-soft) px-2.5 py-1 font-mono text-[10px] font-bold text-(--cyan)">
-                1 MATERI SESUAI KELAS
-              </span>
-            </div>
+            <span className="mb-4 inline-flex rounded-full bg-(--accent-soft) px-2.5 py-1 font-mono text-[10px] font-bold text-(--cyan)">
+              1 MATERI SESUAI KELAS
+            </span>
             <TrialForm onTrial={onTrial} />
           </div>
           <div
@@ -345,10 +345,9 @@ export function LoginPitch({
             aria-labelledby="pitch-tab-school"
             hidden={tab !== 'school'}
           >
-            <span className={pill}>
-              <Crown size={14} aria-hidden="true" /> Akses institusi · Mode presentasi
+            <span className={`${pill} mb-4`}>
+              <Crown size={14} aria-hidden="true" /> Akses Semua Materi
             </span>
-            <h2 className="mt-2 mb-4 font-(--rounded) text-2xl font-black">Kelas Premium</h2>
             <SchoolForm onSchool={onSchool} />
           </div>
           <div className="mt-5 border-t border-(--pitch-rim) pt-4">
