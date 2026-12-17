@@ -223,7 +223,7 @@ export function LoginPitch({
   }
   const tabs = [
     { id: 'trial', label: 'Free Trial', detail: 'Akses siswa', Icon: Clock3 },
-    { id: 'school', label: 'PREMIUM', detail: 'Token sekolah', Icon: Crown },
+    { id: 'school', label: 'Kelas Premium', detail: 'Token sekolah', Icon: Crown },
   ] as const
   function navigate(event: KeyboardEvent<HTMLButtonElement>) {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
@@ -315,13 +315,7 @@ export function LoginPitch({
                   )}
                 </span>
                 <span className="block min-w-0">
-                  <span
-                    className={`block text-[13px] leading-tight sm:text-base ${
-                      id === 'school'
-                        ? '[font-family:var(--showcase-face)] font-normal'
-                        : 'font-extrabold'
-                    }`}
-                  >
+                  <span className="block text-[13px] leading-tight font-extrabold sm:text-base">
                     {label}
                   </span>
                   <span className="mt-0.5 block text-[10px] text-(--muted) sm:text-xs">
