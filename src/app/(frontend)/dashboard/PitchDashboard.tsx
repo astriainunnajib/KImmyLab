@@ -1,5 +1,10 @@
+'use client'
+
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import {
+  ArrowLeft,
   ArrowRight,
   Atom,
   Box,
@@ -193,10 +198,13 @@ function Assistant({ index }: { index: number }) {
 export default function PitchDashboard({
   requestedModule,
   initialMode,
+  simulationIndex,
 }: {
   requestedModule: number | null
   initialMode: Mode
+  simulationIndex?: number
 }) {
+  const router = useRouter()
   const [session, setSession] = useState<Session | null>(null)
   const [now, setNow] = useState(0)
   const [grade, setGrade] = useState<Grade>('10')
@@ -243,8 +251,8 @@ export default function PitchDashboard({
     }
   }, [trial])
   useEffect(() => {
-    if (expired) setUpgrade(true)
-  }, [expired])
+    if (expired && simulationIndex === undefined) setUpgrade(true)
+  }, [expired, simulationIndex])
   useEffect(() => {
     if (!toast) return
     const timer = window.setTimeout(() => setToast(''), 5000)
@@ -269,7 +277,7 @@ export default function PitchDashboard({
     if (saved)
       setToast('Uji coba di peramban ini dilanjutkan dengan kelas dan masa aktif sebelumnya.')
     if (requested !== undefined && canOpen(next, requested, time) && initialMode === '3d')
-      setOpened({ index: requested, mode: '3d' })
+      router.push(`/dashboard/simulasi/${requested}`)
     else if (initialMode === 'vr' || (requested !== undefined && !canOpen(next, requested, time)))
       setUpgrade(true)
   }
@@ -279,7 +287,8 @@ export default function PitchDashboard({
     setUpgrade(false)
     if (!session) window.scrollTo({ top: 0, behavior: 'instant' })
     if (requested !== undefined && !session) {
-      setOpened({ index: requested, mode: initialMode })
+      if (initialMode === '3d') router.push(`/dashboard/simulasi/${requested}`)
+      else setOpened({ index: requested, mode: initialMode })
       const requestedGrade = grades.find((g) =>
         (gradeModules[g] as readonly number[]).includes(requested),
       )
@@ -315,11 +324,62 @@ export default function PitchDashboard({
       setUpgrade(true)
       return
     }
+    if (mode === '3d') {
+      router.push(`/dashboard/simulasi/${index}`)
+      return
+    }
     setOpened({ index, mode })
     window.requestAnimationFrame(() => studio.current?.scrollIntoView({ block: 'start' }))
   }
   const remaining = trial ? countdown(trial.trialEndTimestamp, now) : ''
   const current = opened && session && canOpen(session, opened.index, now) ? opened : null
+
+  if (simulationIndex !== undefined) {
+    const lesson = lessons[simulationIndex]
+    const allowed = session && canOpen(session, simulationIndex, now)
+    return (
+      <div className={s.shell}>
+        <SectionHeader label="KIMYLAB / SIMULASI 3D" />
+        <main className="mx-auto min-h-[calc(100svh-68px)] max-w-7xl space-y-5 px-4 py-6 sm:px-8 lg:py-9">
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-2 text-sm font-bold text-(--cyan) hover:underline"
+          >
+            <ArrowLeft size={16} aria-hidden="true" /> Kembali ke Dashboard
+          </Link>
+          <header className={`${surface} p-5`}>
+            <span className="eyebrow">STUDIO PRAKTIKUM / 3D</span>
+            <h1 className="mt-2 font-(--rounded) text-2xl font-black sm:text-3xl">
+              {lesson.title}
+            </h1>
+            <p className="mt-1 text-sm text-(--muted)">{lesson.desc}</p>
+          </header>
+          {allowed ? (
+            <>
+              <Studio
+                key={simulationIndex}
+                moduleIndex={simulationIndex}
+                choose={() => {}}
+                initialMode="3d"
+                moduleChoices={[simulationIndex]}
+                lessonSet={lessons}
+                standardOnly={!premium}
+                showReport={premium}
+                pdfReport={premium}
+              />
+              {premium && <Assistant key={simulationIndex} index={simulationIndex} />}
+            </>
+          ) : (
+            <p role="status" className={`${surface} p-5 text-sm text-(--muted)`}>
+              {now === 0
+                ? 'Memeriksa akses simulasi…'
+                : 'Simulasi ini belum tersedia untuk sesi ini. Kembali ke Dashboard untuk memilih materi yang dapat dibuka.'}
+            </p>
+          )}
+        </main>
+      </div>
+    )
+  }
 
   return (
     <div className={s.shell}>
@@ -540,20 +600,21 @@ export default function PitchDashboard({
                                 )
                               })}
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => open(index, '3d')}
-                              className={
-                                allowed ? cta : 'button secondary justify-center whitespace-normal'
-                              }
-                            >
-                              {allowed ? 'Mulai Simulasi 3D' : 'Buka dengan Token Sekolah'}
-                              {allowed ? (
+                            {allowed ? (
+                              <Link href={`/dashboard/simulasi/${index}`} className={cta}>
+                                Mulai Simulasi 3D
                                 <ArrowRight size={15} aria-hidden="true" />
-                              ) : (
+                              </Link>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setUpgrade(true)}
+                                className="button secondary justify-center whitespace-normal"
+                              >
+                                Buka dengan Token Sekolah
                                 <Crown size={15} aria-hidden="true" />
-                              )}
-                            </button>
+                              </button>
+                            )}
                           </article>
                         )
                       })}
