@@ -23,6 +23,7 @@ import type { Mode } from '@/components/kimylab/lab-data'
 import { grades, type Grade } from '@/lib/student-options'
 import { LabDisplay } from './LabIllustration'
 import EquilibriumGuide from './EquilibriumGuide'
+import LabWorkspace from './LabWorkspace'
 import { LoginPitch, SchoolForm, cta, pill, surface } from './PitchForms'
 import {
   canOpen,
@@ -500,7 +501,7 @@ export default function PitchDashboard({
                   </button>
                 </section>
               ) : (
-                <>
+                <LabWorkspace>
                   <section aria-labelledby="materials-title">
                     <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
                       <div>
@@ -646,7 +647,7 @@ export default function PitchDashboard({
                       {premium && <Assistant key={current.index} index={current.index} />}
                     </section>
                   )}
-                </>
+                </LabWorkspace>
               )}
             </div>
           )}
