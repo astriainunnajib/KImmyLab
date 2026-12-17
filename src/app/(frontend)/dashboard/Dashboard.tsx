@@ -10,7 +10,6 @@ import PitchDashboard from './PitchDashboard'
 import { grades, type Grade, type SchoolType } from '@/lib/student-options'
 import { LabDisplay } from './LabIllustration'
 import EquilibriumGuide from './EquilibriumGuide'
-import LabWorkspace from './LabWorkspace'
 import s from './pitch.module.css'
 
 const classes = {
@@ -111,104 +110,102 @@ function StudentLab({
           )}
         </div>
       </section>
-      <LabWorkspace>
-        <section id="virtual-lab" aria-labelledby="class-title" className="min-w-0">
-          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <span className="eyebrow">PRAKTIKUM / MODUL</span>
-              <h2 id="class-title" className="mt-2 font-(--rounded) text-2xl font-black">
-                Pilih kelas
-              </h2>
-            </div>
-            <Link
-              href="/katalog-percobaan"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-(--cyan) hover:underline"
-            >
-              Buka katalog percobaan <ArrowRight size={15} aria-hidden="true" />
-            </Link>
+      <section id="virtual-lab" aria-labelledby="class-title" className="min-w-0">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <span className="eyebrow">PRAKTIKUM / MODUL</span>
+            <h2 id="class-title" className="mt-2 font-(--rounded) text-2xl font-black">
+              Pilih kelas
+            </h2>
           </div>
-          <div className="grid gap-3 sm:grid-cols-3" role="group" aria-label="Pilihan kelas">
-            {grades.map((item) => {
-              const { icon: Icon, color, topic } = classes[item]
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  aria-pressed={grade === item}
-                  onClick={() => {
-                    if (grade !== item) {
-                      setGrade(item)
-                      setModule(null)
-                    }
-                  }}
-                  className={`${s.glass} ${s.lessonCard} flex items-start gap-3 rounded-2xl border p-3 text-left hover:border-(--border-strong) aria-pressed:border-(--cyan) sm:flex-col xl:flex-row`}
-                >
-                  <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${color}`}>
-                    <Icon size={20} aria-hidden="true" />
-                  </span>
-                  <span>
-                    <strong className="block text-lg">Kelas {item}</strong>
-                    <span className="block text-xs text-[var(--muted)]">{topic}</span>
-                    {item === profile.grade && (
-                      <small className="block text-[var(--cyan)]">Kelas profilmu</small>
-                    )}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            {classes[grade].modules.map((index) => {
-              return (
-                <article
-                  key={index}
-                  className={`${s.glass} ${s.lessonCard} flex items-center gap-3 rounded-2xl p-3.5`}
-                >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-(--accent-soft) text-(--cyan)">
-                    <FlaskConical size={17} aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs text-(--muted)">{modules[index].topic}</p>
-                    <h3 className="text-sm font-extrabold">{modules[index].title}</h3>
-                  </div>
-                  {activeModule === index ? (
-                    <span className="text-xs font-bold text-(--cyan)">Terpilih</span>
-                  ) : (
-                    <a
-                      href="#studio-siswa"
-                      onClick={() => setModule(index)}
-                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-extrabold text-(--cyan) hover:underline"
-                    >
-                      Buka <ArrowRight size={14} aria-hidden="true" />
-                      <span className="sr-only"> {modules[index].title}</span>
-                    </a>
+          <Link
+            href="/katalog-percobaan"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-(--cyan) hover:underline"
+          >
+            Buka katalog percobaan <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3" role="group" aria-label="Pilihan kelas">
+          {grades.map((item) => {
+            const { icon: Icon, color, topic } = classes[item]
+            return (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={grade === item}
+                onClick={() => {
+                  if (grade !== item) {
+                    setGrade(item)
+                    setModule(null)
+                  }
+                }}
+                className={`${s.glass} ${s.lessonCard} flex items-start gap-3 rounded-2xl border p-3 text-left hover:border-(--border-strong) aria-pressed:border-(--cyan) sm:flex-col xl:flex-row`}
+              >
+                <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${color}`}>
+                  <Icon size={20} aria-hidden="true" />
+                </span>
+                <span>
+                  <strong className="block text-lg">Kelas {item}</strong>
+                  <span className="block text-xs text-[var(--muted)]">{topic}</span>
+                  {item === profile.grade && (
+                    <small className="block text-[var(--cyan)]">Kelas profilmu</small>
                   )}
-                </article>
-              )
-            })}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {classes[grade].modules.map((index) => {
+            return (
+              <article
+                key={index}
+                className={`${s.glass} ${s.lessonCard} flex items-center gap-3 rounded-2xl p-3.5`}
+              >
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-(--accent-soft) text-(--cyan)">
+                  <FlaskConical size={17} aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs text-(--muted)">{modules[index].topic}</p>
+                  <h3 className="text-sm font-extrabold">{modules[index].title}</h3>
+                </div>
+                {activeModule === index ? (
+                  <span className="text-xs font-bold text-(--cyan)">Terpilih</span>
+                ) : (
+                  <a
+                    href="#studio-siswa"
+                    onClick={() => setModule(index)}
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-extrabold text-(--cyan) hover:underline"
+                  >
+                    Buka <ArrowRight size={14} aria-hidden="true" />
+                    <span className="sr-only"> {modules[index].title}</span>
+                  </a>
+                )}
+              </article>
+            )
+          })}
+        </div>
+        {grade === '11' && (
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <EquilibriumGuide />
           </div>
-          {grade === '11' && (
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <EquilibriumGuide />
-            </div>
-          )}
-          <div id="studio-siswa" className="mt-6">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="font-(--rounded) text-xl font-black">Studio XR · Kelas {grade}</h2>
-              <span className="text-xs text-(--muted)">3D / VR / AR</span>
-            </div>
-            <Studio
-              moduleIndex={activeModule}
-              choose={setModule}
-              initialMode={initialMode}
-              moduleChoices={moduleChoices}
-            />
-            <p className="studio-footnote">
-              Simulasi untuk pembelajaran. Akses kamera opsional dan hanya digunakan di perangkatmu.
-            </p>
+        )}
+        <div id="studio-siswa" className="mt-6">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="font-(--rounded) text-xl font-black">Studio XR · Kelas {grade}</h2>
+            <span className="text-xs text-(--muted)">3D / VR / AR</span>
           </div>
-        </section>
-      </LabWorkspace>
+          <Studio
+            moduleIndex={activeModule}
+            choose={setModule}
+            initialMode={initialMode}
+            moduleChoices={moduleChoices}
+          />
+          <p className="studio-footnote">
+            Simulasi untuk pembelajaran. Akses kamera opsional dan hanya digunakan di perangkatmu.
+          </p>
+        </div>
+      </section>
     </div>
   )
 }
