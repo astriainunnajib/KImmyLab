@@ -17,6 +17,7 @@ import SectionHeader from '@/components/kimylab/SectionHeader'
 import type { Mode } from '@/components/kimylab/lab-data'
 import { grades, type Grade } from '@/lib/student-options'
 import { LabDisplay } from './LabIllustration'
+import EquilibriumGuide from './EquilibriumGuide'
 import { LoginPitch, SchoolForm, cta, pill, surface } from './PitchForms'
 import {
   canOpen,
@@ -556,6 +557,9 @@ export default function PitchDashboard({
                           </article>
                         )
                       })}
+                      {grade === '11' && (premium || trial?.userGrade === '11') && (
+                        <EquilibriumGuide />
+                      )}
                     </div>
                   </section>
                   {current && (
@@ -574,7 +578,6 @@ export default function PitchDashboard({
                         initialMode={current.mode}
                         moduleChoices={[current.index]}
                         lessonSet={lessons}
-                        showEquilibrium={grade === '11'}
                         standardOnly={!premium}
                         showReport={premium}
                         pdfReport={premium}

@@ -9,6 +9,7 @@ import { modules, type Mode } from '@/components/kimylab/lab-data'
 import PitchDashboard from './PitchDashboard'
 import { grades, type Grade, type SchoolType } from '@/lib/student-options'
 import { LabDisplay } from './LabIllustration'
+import EquilibriumGuide from './EquilibriumGuide'
 import s from './pitch.module.css'
 
 const classes = {
@@ -184,6 +185,11 @@ function StudentLab({
             )
           })}
         </div>
+        {grade === '11' && (
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <EquilibriumGuide />
+          </div>
+        )}
         <div id="studio-siswa" className="mt-6">
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="font-(--rounded) text-xl font-black">Studio XR · Kelas {grade}</h2>
@@ -194,7 +200,6 @@ function StudentLab({
             choose={setModule}
             initialMode={initialMode}
             moduleChoices={moduleChoices}
-            showEquilibrium={grade === '11'}
           />
           <p className="studio-footnote">
             Simulasi untuk pembelajaran. Akses kamera opsional dan hanya digunakan di perangkatmu.
