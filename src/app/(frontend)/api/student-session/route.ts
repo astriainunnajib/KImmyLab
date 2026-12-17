@@ -143,13 +143,17 @@ export async function POST(request: Request) {
     const client = await studentClient(true)
     if (intent === 'signup') {
       const { schoolType, grade } = data
+      const schoolName = field('schoolName').trim()
       if (name.length < 2 || name.length > 80 || !isGrade(grade) || !isSchoolType(schoolType)) {
         return reply('Isi nama, pilih SMA atau SMK, dan pilih kelas 10, 11, atau 12.', 400)
+      }
+      if (data.schoolName !== undefined && (schoolName.length < 2 || schoolName.length > 120)) {
+        return reply('Isi asal sekolah dengan 2–120 karakter.', 400)
       }
       const { data: account, error } = await client.auth.signUp({
         email,
         password,
-        options: { data: { name, grade, schoolType } },
+        options: { data: { name, grade, schoolType, ...(schoolName ? { schoolName } : {}) } },
       })
       if (error) {
         if (error.status === 429 || error.code === 'over_email_send_rate_limit')

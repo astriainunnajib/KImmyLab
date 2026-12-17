@@ -61,13 +61,21 @@ export default function Studio({
   choose,
   initialMode = '3d',
   moduleChoices,
+  standardOnly = false,
+  lessonSet = modules,
+  showReport = true,
+  pdfReport = false,
 }: {
   moduleIndex: number
   choose: (index: number) => void
   initialMode?: Mode
   moduleChoices: readonly number[]
+  standardOnly?: boolean
+  lessonSet?: typeof modules
+  showReport?: boolean
+  pdfReport?: boolean
 }) {
-  const [mode, setMode] = useState<Mode>(initialMode)
+  const [mode, setMode] = useState<Mode>(standardOnly ? '3d' : initialMode)
   const [tab, setTab] = useState<Tab>('Beranda')
   const [history, setHistory] = useState<Record<number, Work>>({})
   const [notice, setNotice] = useState('')
@@ -81,10 +89,14 @@ export default function Studio({
   const video = useRef<HTMLVideoElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const launch = useRef<XRLaunch>(null)
-  const lesson = modules[moduleIndex]
+  const lesson = lessonSet[moduleIndex]
+  const observation = lessonSet === modules ? reactionTips[moduleIndex] : lesson.desc
+  const isAtom = lesson.effect === 'orbit'
   const work = history[moduleIndex] ?? initial
   const available: Reagent[] =
-    moduleIndex < 3 ? ['hcl', 'naoh', 'pp', 'agno', 'nacl', 'mg'] : lesson.required
+    lessonSet === modules && moduleIndex < 3
+      ? ['hcl', 'naoh', 'pp', 'agno', 'nacl', 'mg']
+      : lesson.required
   const hasReagents = lesson.required.length
     ? lesson.required.every((reagent) => work.selected.includes(reagent))
     : work.turned
@@ -95,7 +107,7 @@ export default function Studio({
     (work.correct ? 30 : 0)
   const progress = Math.round((score / 120) * 100)
   const tip = work.reacted
-    ? reactionTips[moduleIndex]
+    ? observation
     : work.selected.length
       ? 'Buka tab Misi untuk memeriksa bahan yang masih kurang.'
       : 'Siap bereksperimen? Mulai dengan memilih reagen sesuai modulmu.'
@@ -173,7 +185,7 @@ export default function Studio({
   }, [])
 
   function selectMode(next: Mode) {
-    if (next === mode) return
+    if (next === mode || (standardOnly && next !== '3d')) return
     if (next === 'ar') setCamera('starting')
     setMode(next)
     setNotice('')
@@ -221,18 +233,29 @@ export default function Studio({
       setNotice('Ada reagen yang tidak sesuai. Klik lagi untuk mengeluarkannya dari campuran.')
     } else {
       change({ reacted: true })
-      setNotice(reactionTips[moduleIndex])
+      setNotice(observation)
       setTab('Media')
     }
   }
 
   const saveReport = () => {
-    const blob = new Blob(
-      [
-        `Laporan praktikum KimyLab\n\nModul: ${lesson.title}\nSkor: ${score}/120\nProgres: ${progress}%\nPersamaan: ${lesson.formula}\npH: ${lesson.ph ?? 'Tidak diukur'}\nSuhu simulasi: ${lesson.temp} °C\n\nPengamatan: ${reactionTips[moduleIndex]}\n\nRefleksi: ${lesson.explanation}\n`,
-      ],
-      { type: 'text/plain;charset=utf-8' },
-    )
+    const text = `Laporan praktikum KimyLab\n\nModul: ${lesson.title}\nSkor: ${score}/120\nProgres: ${progress}%\nPersamaan: ${lesson.formula}\npH: ${lesson.ph ?? 'Tidak diukur'}\nSuhu simulasi: ${lesson.temp} °C\n\nPengamatan: ${observation}\n\nRefleksi: ${lesson.explanation}\n`
+    if (pdfReport) {
+      const report = window.open('', '_blank')
+      if (!report) {
+        setNotice('Izinkan jendela baru untuk menyimpan laporan sebagai PDF.')
+        return
+      }
+      report.opener = null
+      report.document.title = 'Laporan Praktikum KimyLab'
+      const content = report.document.createElement('pre')
+      content.style.whiteSpace = 'pre-wrap'
+      content.textContent = text
+      report.document.body.append(content)
+      report.print()
+      return
+    }
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
@@ -263,7 +286,7 @@ export default function Studio({
     <div className="studio-shell glass">
       <div className="studio-toolbar">
         <div className="mode-bar" role="group" aria-label="Mode simulasi">
-          {modes.map(({ id, label, icon: Icon }) => (
+          {(standardOnly ? modes.slice(0, 1) : modes).map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
@@ -289,8 +312,8 @@ export default function Studio({
             }}
           >
             {moduleChoices.map((i) => (
-              <option key={modules[i].title} value={i}>
-                {modules[i].title}
+              <option key={lessonSet[i].title} value={i}>
+                {lessonSet[i].title}
               </option>
             ))}
           </select>
@@ -460,7 +483,7 @@ export default function Studio({
                 <Play size={15} fill="currentColor" />
                 {work.reacted
                   ? 'Pengamatan selesai'
-                  : moduleIndex === 3
+                  : isAtom
                     ? 'Mulai Pengamatan'
                     : 'Jalankan Reaksi'}
               </button>
@@ -602,13 +625,11 @@ export default function Studio({
                   </div>
                 </div>
                 <div className="equation">
-                  <span>{moduleIndex === 3 ? 'KONSEP' : 'PERSAMAAN SETARA'}</span>
+                  <span>{isAtom ? 'KONSEP' : 'PERSAMAAN SETARA'}</span>
                   <p>{lesson.formula}</p>
                 </div>
                 <p className="pad-note">
-                  {work.reacted
-                    ? reactionTips[moduleIndex]
-                    : 'Nilai di atas adalah kondisi awal dalam simulasi.'}
+                  {work.reacted ? observation : 'Nilai di atas adalah kondisi awal dalam simulasi.'}
                 </p>
               </>
             )}
@@ -639,9 +660,10 @@ export default function Studio({
                     Kenakan APD <ArrowRight size={14} />
                   </button>
                 )}
-                {progress === 100 && (
+                {showReport && progress === 100 && (
                   <button type="button" className="button primary pad-action" onClick={saveReport}>
-                    Unduh laporan <Download size={15} />
+                    {pdfReport ? 'Simpan laporan sebagai PDF' : 'Unduh laporan'}{' '}
+                    <Download size={15} />
                   </button>
                 )}
               </>

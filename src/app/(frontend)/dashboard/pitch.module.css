@@ -1,0 +1,75 @@
+.shell {
+  --pitch-gradient: linear-gradient(112deg, #0f766e, #0284c7 32%, #4f46e5 70%, #6d28d9);
+  --pitch-rim: #b5d9f6;
+  --pitch-glass: rgb(255 255 255 / 78%);
+  background:
+    radial-gradient(ellipse at 15% 9%, #38e8ff2e, transparent 43%),
+    radial-gradient(ellipse at 84% 25%, #a78bfa24, transparent 50%),
+    linear-gradient(135deg, #f0f9ff, #eef2ff 58%, #f8fafc);
+}
+:global([data-theme='dark']) .shell {
+  --pitch-gradient: linear-gradient(112deg, #fff, #7df9ff 34%, #38e8ff 60%, #818cf8);
+  --pitch-rim: #34496c;
+  --pitch-glass: rgb(13 26 48 / 82%);
+  background:
+    radial-gradient(ellipse at 12% 8%, #38e8ff23, transparent 45%),
+    radial-gradient(ellipse at 88% 24%, #6366f131, transparent 48%),
+    linear-gradient(135deg, #040811, #0a1428);
+}
+.glass {
+  border: 1px solid var(--pitch-rim);
+  background: linear-gradient(127deg, #38e8ff0c, transparent 43%, #a78bfa10), var(--pitch-glass);
+  box-shadow:
+    0 24px 60px #0ea5e31a,
+    inset 0 1px 0 #ffffff42;
+  backdrop-filter: blur(24px);
+}
+.rim {
+  background: linear-gradient(90deg, transparent, #38e8ffb0, #818cf8b0, transparent);
+}
+.script {
+  font-family: var(--signature-face);
+  color: transparent;
+  background: var(--pitch-gradient);
+  background-clip: text;
+  filter: drop-shadow(0 5px 18px #38bdf848);
+}
+.cta:global(.button.primary) {
+  border-color: #87c8ed;
+  background:
+    linear-gradient(180deg, #ffffff66, transparent 52%),
+    linear-gradient(110deg, #a5f3fc, #7dd3fc 53%, #a5b4fc);
+  box-shadow:
+    0 10px 24px #38bdf84d,
+    inset 0 1px 0 #ffffffa0;
+  white-space: normal;
+}
+.field {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--pitch-rim);
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, var(--inset) 76%, transparent);
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--ink);
+}
+.field:focus {
+  box-shadow: 0 0 0 3px #38bdf831;
+  border-color: var(--cyan);
+}
+.field::placeholder {
+  color: var(--dim);
+}
+.selected {
+  background: linear-gradient(115deg, #38e8ff30, #818cf836);
+  color: var(--ink);
+}
+.watermark {
+  color: var(--cyan);
+  opacity: 0.16;
+}
+.dialog::backdrop {
+  background: #040811a8;
+  backdrop-filter: blur(6px);
+}
