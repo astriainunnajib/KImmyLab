@@ -222,8 +222,8 @@ export function LoginPitch({
     accessCard.current?.scrollIntoView({ block: 'nearest' })
   }
   const tabs = [
-    { id: 'trial', label: 'Free Trial 3 Hari', detail: 'Untuk siswa', Icon: Clock3 },
-    { id: 'school', label: 'Kelas Premium', detail: 'Dengan token sekolah', Icon: Crown },
+    { id: 'trial', label: 'Free Trial', detail: 'Akses siswa', Icon: Clock3 },
+    { id: 'school', label: 'Kelas Premium', detail: 'Token sekolah', Icon: Crown },
   ] as const
   function navigate(event: KeyboardEvent<HTMLButtonElement>) {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
@@ -241,17 +241,17 @@ export function LoginPitch({
   }
   return (
     <div className="mx-auto grid max-w-6xl items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] md:grid-rows-[auto_1fr] md:gap-x-8 lg:gap-x-14">
-      <div className="min-w-0 md:col-start-1 md:row-start-1 md:pt-3">
+      <div className={`${s.hero} min-w-0 md:col-start-1 md:row-start-1 md:pt-3`}>
         <span className="eyebrow">AKUN SISWA / AKSES STUDIO</span>
-        <h1
-          id="pitch-title"
-          className="mt-2 font-extrabold tracking-tight text-[clamp(1.7rem,3.8vw,3.45rem)] leading-[1.12]"
-        >
-          Masuk ke Virtual Lab{' '}
+        <h1 id="pitch-title" className={`${s.displayTitle} mt-3 w-fit`}>
+          <span className="block">MASUK</span> <span className="block">DASHBOARD</span>
+        </h1>
+        <div className="mt-1 flex w-fit max-w-full items-center gap-4 sm:gap-5">
           <span className={`${s.wordmark} brand-type block w-fit`}>
             Kimy<span className={`${s.wordmarkLab} brand-lab`}>Lab</span>
           </span>
-        </h1>
+          <span className={`${s.rim} h-px w-10 sm:w-20`} aria-hidden="true" />
+        </div>
       </div>
       <section
         ref={accessCard}
@@ -279,11 +279,7 @@ export function LoginPitch({
           <p className="mb-3 font-mono text-[10px] font-bold tracking-[0.17em] text-(--muted)">
             PILIH AKSES LAB
           </p>
-          <div
-            role="tablist"
-            aria-label="Pilihan akses"
-            className="mb-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-(--pitch-rim) bg-(--inset)/65 p-1.5"
-          >
+          <div role="tablist" aria-label="Pilihan akses" className="mb-5 grid grid-cols-2 gap-2.5">
             {tabs.map(({ id, label, detail, Icon }) => (
               <button
                 key={id}
@@ -295,14 +291,34 @@ export function LoginPitch({
                 tabIndex={tab === id ? 0 : -1}
                 onKeyDown={navigate}
                 onClick={() => setTab(id)}
-                className={`${s.accessTab} flex min-h-15 min-w-0 items-center gap-2 rounded-xl px-2.5 py-2 text-left sm:px-3`}
+                className={`${s.accessTab} ${id === 'trial' ? s.trialPass : s.schoolPass} flex min-h-25 min-w-0 flex-col items-stretch justify-between gap-1.5 rounded-2xl p-2.5 text-left sm:p-3.5`}
               >
-                <Icon size={17} aria-hidden="true" />
-                <span className="min-w-0">
-                  <span className="block text-xs leading-tight font-extrabold sm:text-sm">
+                <span className="flex items-center justify-between gap-1">
+                  <span className="grid size-7 place-items-center rounded-lg bg-white/45 in-data-[theme=dark]:bg-white/10">
+                    <Icon size={16} aria-hidden="true" />
+                  </span>
+                  {id === 'trial' ? (
+                    <span className={`${s.duration} flex items-center gap-1 rounded-lg px-2 py-1`}>
+                      <strong className="[font-family:var(--showcase-face)] text-base font-normal leading-none">
+                        3
+                      </strong>
+                      <span className="font-mono text-[9px] font-bold uppercase tracking-wider">
+                        Hari
+                      </span>
+                    </span>
+                  ) : (
+                    <span
+                      className={`${s.schoolStamp} rounded-lg px-2 py-1 font-mono text-[9px] font-bold tracking-wider`}
+                    >
+                      SEKOLAH
+                    </span>
+                  )}
+                </span>
+                <span className="block min-w-0">
+                  <span className="block text-[13px] leading-tight font-extrabold sm:text-base">
                     {label}
                   </span>
-                  <span className="mt-0.5 hidden text-[10px] text-(--muted) min-[370px]:block sm:text-xs">
+                  <span className="mt-0.5 block text-[10px] text-(--muted) sm:text-xs">
                     {detail}
                   </span>
                 </span>
@@ -315,10 +331,12 @@ export function LoginPitch({
             aria-labelledby="pitch-tab-trial"
             hidden={tab !== 'trial'}
           >
-            <span className={`${pill} bg-amber-300/15`}>
-              Gratis Uji Coba 3 Hari · 1 Materi Sesuai Kelas
-            </span>
-            <h2 className="mt-2 mb-4 font-(--rounded) text-2xl font-black">Kelas Free Trial</h2>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <h2 className="font-(--rounded) text-2xl font-black">Kelas Free Trial</h2>
+              <span className="rounded-full bg-(--accent-soft) px-2.5 py-1 font-mono text-[10px] font-bold text-(--cyan)">
+                1 MATERI SESUAI KELAS
+              </span>
+            </div>
             <TrialForm onTrial={onTrial} />
           </div>
           <div
