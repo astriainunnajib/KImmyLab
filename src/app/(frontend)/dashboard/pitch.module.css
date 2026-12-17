@@ -5,11 +5,9 @@
   --pitch-mint: #bee6dc;
   --pitch-lilac: #d9d2f1;
   --pitch-peach: #f3ddda;
-  background:
-    radial-gradient(ellipse at 10% 7%, var(--pitch-mint), transparent 40%),
-    radial-gradient(ellipse at 87% 14%, var(--pitch-lilac), transparent 48%),
-    radial-gradient(ellipse at 42% 78%, var(--pitch-peach), transparent 47%),
-    linear-gradient(140deg, #edf6fa, #f3f1fb 72%, #f8f4f2);
+  --pitch-title: #354966;
+  --pitch-signature: #6b5686;
+  background: var(--canvas);
 }
 :global([data-theme='dark']) .shell {
   --pitch-rim: #455370;
@@ -18,11 +16,8 @@
   --pitch-mint: #233f49;
   --pitch-lilac: #353357;
   --pitch-peach: #352b43;
-  background:
-    radial-gradient(ellipse at 10% 7%, var(--pitch-mint), transparent 40%),
-    radial-gradient(ellipse at 87% 14%, var(--pitch-lilac), transparent 48%),
-    radial-gradient(ellipse at 42% 78%, var(--pitch-peach), transparent 47%),
-    linear-gradient(140deg, #111a2b, #171a31);
+  --pitch-title: #d7e4f6;
+  --pitch-signature: #d4bfe9;
 }
 .glass {
   border: 1px solid var(--pitch-rim);
@@ -47,28 +42,30 @@
   container-type: inline-size;
 }
 .displayTitle {
-  font-family: var(--showcase-face);
-  font-size: clamp(1.45rem, 10cqi, 3.25rem);
-  line-height: 1.38;
-  font-weight: 400;
-  letter-spacing: -0.065em;
-  padding-inline-end: 0.12em;
-  color: var(--ink);
+  font-family: var(--rounded);
+  font-size: clamp(1.8rem, 12cqi, 4rem);
+  line-height: 1.06;
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  color: var(--pitch-title);
 }
-@supports (background-clip: text) {
-  .displayTitle {
-    background: var(--studio-title-gradient);
-    background-clip: text;
-    color: transparent;
-  }
+.displayTitle > :first-child {
+  margin-bottom: 0.25em;
+  font-size: 0.57em;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--pitch-signature);
 }
 .wordmark:global(.brand-type) {
-  font-size: clamp(3.1rem, 15cqi, 5.35rem);
+  color: var(--pitch-signature);
+  font-size: clamp(2.75rem, 13cqi, 4.75rem);
   line-height: 1.09;
   padding: 0.15em 0.14em 0.16em 0;
   white-space: nowrap;
 }
 .wordmarkLab:global(.brand-lab) {
+  background: none;
+  color: inherit;
   display: inline-block;
   margin-block: -0.12em -0.19em;
   padding-block: 0.12em 0.19em;
