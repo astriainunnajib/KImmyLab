@@ -111,6 +111,49 @@
 .accessPanel:focus-within {
   border-color: color-mix(in srgb, var(--cyan) 48%, var(--pitch-rim));
 }
+.orbitStage {
+  position: relative;
+  perspective: 2400px;
+}
+.orbitCard {
+  transform-style: preserve-3d;
+}
+.orbitFront,
+.orbitBack {
+  backface-visibility: hidden;
+}
+.orbitFront {
+  transform: translateZ(4px);
+}
+.orbitBack {
+  transform: rotateY(180deg) translateZ(4px);
+  background:
+    radial-gradient(ellipse at top left, var(--pitch-mint), transparent 67%),
+    radial-gradient(ellipse at bottom right, var(--pitch-lilac), transparent 66%),
+    var(--pitch-glass);
+}
+.orbitCard::before,
+.orbitCard::after {
+  position: absolute;
+  inset-block: 1.65rem;
+  width: 8px;
+  border-radius: 4px;
+  background: var(--pitch-rim);
+  content: '';
+}
+.orbitCard::before {
+  left: -4px;
+  transform: rotateY(90deg);
+}
+.orbitCard::after {
+  right: -4px;
+  transform: rotateY(90deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbitCard[data-dragging='false'] {
+    transition: transform 220ms ease-out;
+  }
+}
 .accessTab:active {
   translate: 0 1px;
 }

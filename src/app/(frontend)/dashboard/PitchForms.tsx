@@ -11,6 +11,7 @@ import {
 import { grades, isGrade, type Grade } from '@/lib/student-options'
 import { demoSchool, demoToken, type Trial } from './pitch-data'
 import { LabDisplay } from './LabIllustration'
+import AccessCardOrbit from './AccessCardOrbit'
 import AccessForm from './AccessForm'
 import s from './pitch.module.css'
 
@@ -253,121 +254,129 @@ export function LoginPitch({
           <span className={`${s.rim} h-px w-10 sm:w-20`} aria-hidden="true" />
         </div>
       </div>
-      <section
-        ref={accessCard}
-        tabIndex={-1}
-        className={`${surface} ${s.accessPanel} relative min-w-0 scroll-mt-24 p-4 sm:p-7 md:col-start-2 md:row-span-2 md:row-start-1`}
-        aria-label={account ? 'Akun KimyLab' : 'Pilihan akses Virtual Lab'}
-      >
-        <div
-          className={`${s.rim} pointer-events-none absolute inset-x-8 top-0 h-px`}
-          aria-hidden="true"
-        />
-        {account && (
-          <>
-            <button
-              type="button"
-              className="mb-5 inline-flex items-center gap-1.5 rounded-lg text-xs font-extrabold text-(--cyan) hover:underline"
-              onClick={() => showAccount(null)}
+      <AccessCardOrbit>
+        <section
+          ref={accessCard}
+          tabIndex={-1}
+          className={`${surface} ${s.accessPanel} relative min-w-0 scroll-mt-24 p-4 sm:p-7`}
+          aria-label={account ? 'Akun KimyLab' : 'Pilihan akses Virtual Lab'}
+        >
+          <div
+            className={`${s.rim} pointer-events-none absolute inset-x-8 top-0 h-px`}
+            aria-hidden="true"
+          />
+          {account && (
+            <>
+              <button
+                type="button"
+                className="mb-5 inline-flex items-center gap-1.5 rounded-lg text-xs font-extrabold text-(--cyan) hover:underline"
+                onClick={() => showAccount(null)}
+              >
+                <ArrowLeft size={15} aria-hidden="true" /> Kembali ke pilihan akses
+              </button>
+              <AccessForm key={account} initialStep={account} />
+            </>
+          )}
+          <div hidden={account !== null}>
+            <p className="mb-3 font-mono text-[10px] font-bold tracking-[0.17em] text-(--muted)">
+              PILIH AKSES LAB
+            </p>
+            <div
+              role="tablist"
+              aria-label="Pilihan akses"
+              className="mb-5 grid grid-cols-2 gap-2.5"
             >
-              <ArrowLeft size={15} aria-hidden="true" /> Kembali ke pilihan akses
-            </button>
-            <AccessForm key={account} initialStep={account} />
-          </>
-        )}
-        <div hidden={account !== null}>
-          <p className="mb-3 font-mono text-[10px] font-bold tracking-[0.17em] text-(--muted)">
-            PILIH AKSES LAB
-          </p>
-          <div role="tablist" aria-label="Pilihan akses" className="mb-5 grid grid-cols-2 gap-2.5">
-            {tabs.map(({ id, label, detail, Icon }) => (
-              <button
-                key={id}
-                id={`pitch-tab-${id}`}
-                role="tab"
-                type="button"
-                aria-selected={tab === id}
-                aria-controls={`pitch-panel-${id}`}
-                tabIndex={tab === id ? 0 : -1}
-                onKeyDown={navigate}
-                onClick={() => setTab(id)}
-                className={`${s.accessTab} ${id === 'trial' ? s.trialPass : s.schoolPass} flex min-h-25 min-w-0 flex-col items-stretch justify-between gap-1.5 rounded-2xl p-2.5 text-left sm:p-3.5`}
-              >
-                <span className="flex items-center justify-between gap-1">
-                  <span className="grid size-7 place-items-center rounded-lg bg-white/45 in-data-[theme=dark]:bg-white/10">
-                    <Icon size={16} aria-hidden="true" />
-                  </span>
-                  {id === 'trial' ? (
-                    <span className={`${s.duration} flex items-center gap-1 rounded-lg px-2 py-1`}>
-                      <strong className="[font-family:var(--showcase-face)] text-base font-normal leading-none">
-                        3
-                      </strong>
-                      <span className="font-mono text-[9px] font-bold uppercase tracking-wider">
-                        Hari
+              {tabs.map(({ id, label, detail, Icon }) => (
+                <button
+                  key={id}
+                  id={`pitch-tab-${id}`}
+                  role="tab"
+                  type="button"
+                  aria-selected={tab === id}
+                  aria-controls={`pitch-panel-${id}`}
+                  tabIndex={tab === id ? 0 : -1}
+                  onKeyDown={navigate}
+                  onClick={() => setTab(id)}
+                  className={`${s.accessTab} ${id === 'trial' ? s.trialPass : s.schoolPass} flex min-h-25 min-w-0 flex-col items-stretch justify-between gap-1.5 rounded-2xl p-2.5 text-left sm:p-3.5`}
+                >
+                  <span className="flex items-center justify-between gap-1">
+                    <span className="grid size-7 place-items-center rounded-lg bg-white/45 in-data-[theme=dark]:bg-white/10">
+                      <Icon size={16} aria-hidden="true" />
+                    </span>
+                    {id === 'trial' ? (
+                      <span
+                        className={`${s.duration} flex items-center gap-1 rounded-lg px-2 py-1`}
+                      >
+                        <strong className="[font-family:var(--showcase-face)] text-base font-normal leading-none">
+                          3
+                        </strong>
+                        <span className="font-mono text-[9px] font-bold uppercase tracking-wider">
+                          Hari
+                        </span>
                       </span>
-                    </span>
-                  ) : (
-                    <span
-                      className={`${s.schoolStamp} rounded-lg px-2 py-1 font-mono text-[9px] font-bold tracking-wider`}
-                    >
-                      SEKOLAH
-                    </span>
-                  )}
-                </span>
-                <span className="block min-w-0">
-                  <span className="block text-[13px] leading-tight font-extrabold sm:text-base">
-                    {label}
+                    ) : (
+                      <span
+                        className={`${s.schoolStamp} rounded-lg px-2 py-1 font-mono text-[9px] font-bold tracking-wider`}
+                      >
+                        SEKOLAH
+                      </span>
+                    )}
                   </span>
-                  <span className="mt-0.5 block text-[10px] text-(--muted) sm:text-xs">
-                    {detail}
+                  <span className="block min-w-0">
+                    <span className="block text-[13px] leading-tight font-extrabold sm:text-base">
+                      {label}
+                    </span>
+                    <span className="mt-0.5 block text-[10px] text-(--muted) sm:text-xs">
+                      {detail}
+                    </span>
                   </span>
-                </span>
-              </button>
-            ))}
-          </div>
-          <div
-            role="tabpanel"
-            id="pitch-panel-trial"
-            aria-labelledby="pitch-tab-trial"
-            hidden={tab !== 'trial'}
-          >
-            <span className="mb-4 inline-flex rounded-full bg-(--accent-soft) px-2.5 py-1 font-mono text-[10px] font-bold text-(--cyan)">
-              1 MATERI SESUAI KELAS
-            </span>
-            <TrialForm onTrial={onTrial} />
-          </div>
-          <div
-            role="tabpanel"
-            id="pitch-panel-school"
-            aria-labelledby="pitch-tab-school"
-            hidden={tab !== 'school'}
-          >
-            <span className={`${pill} mb-4`}>
-              <Crown size={14} aria-hidden="true" /> Akses Semua Materi
-            </span>
-            <SchoolForm onSchool={onSchool} />
-          </div>
-          <div className="mt-5 border-t border-(--pitch-rim) pt-4">
-            <p className="mb-2.5 text-xs font-bold text-(--muted)">Akun KimyLab</p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                className={`button secondary justify-center ${s.createAccount}`}
-                onClick={() => showAccount('profile')}
-              >
-                <UserRoundPlus size={16} aria-hidden="true" /> Buat Akun
-              </button>
-              <button
-                type="button"
-                className={`button secondary justify-center ${s.signIn}`}
-                onClick={() => showAccount('login')}
-              >
-                <LogIn size={16} aria-hidden="true" /> Masuk
-              </button>
+                </button>
+              ))}
+            </div>
+            <div
+              role="tabpanel"
+              id="pitch-panel-trial"
+              aria-labelledby="pitch-tab-trial"
+              hidden={tab !== 'trial'}
+            >
+              <span className="mb-4 inline-flex rounded-full bg-(--accent-soft) px-2.5 py-1 font-mono text-[10px] font-bold text-(--cyan)">
+                1 MATERI SESUAI KELAS
+              </span>
+              <TrialForm onTrial={onTrial} />
+            </div>
+            <div
+              role="tabpanel"
+              id="pitch-panel-school"
+              aria-labelledby="pitch-tab-school"
+              hidden={tab !== 'school'}
+            >
+              <span className={`${pill} mb-4`}>
+                <Crown size={14} aria-hidden="true" /> Akses Semua Materi
+              </span>
+              <SchoolForm onSchool={onSchool} />
+            </div>
+            <div className="mt-5 border-t border-(--pitch-rim) pt-4">
+              <p className="mb-2.5 text-xs font-bold text-(--muted)">Akun KimyLab</p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  className={`button secondary justify-center ${s.createAccount}`}
+                  onClick={() => showAccount('profile')}
+                >
+                  <UserRoundPlus size={16} aria-hidden="true" /> Buat Akun
+                </button>
+                <button
+                  type="button"
+                  className={`button secondary justify-center ${s.signIn}`}
+                  onClick={() => showAccount('login')}
+                >
+                  <LogIn size={16} aria-hidden="true" /> Masuk
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </AccessCardOrbit>
       <figure
         className={`${surface} ${s.vignette} min-w-0 overflow-hidden p-4 sm:p-5 md:col-start-1 md:row-start-2`}
       >
