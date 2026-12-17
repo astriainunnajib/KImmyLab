@@ -8,6 +8,8 @@ import SectionHeader from '@/components/kimylab/SectionHeader'
 import { modules, type Mode } from '@/components/kimylab/lab-data'
 import PitchDashboard from './PitchDashboard'
 import { grades, type Grade, type SchoolType } from '@/lib/student-options'
+import { LabDisplay } from './LabIllustration'
+import s from './pitch.module.css'
 
 const classes = {
   '10': {
@@ -68,7 +70,9 @@ function StudentLab({
   }
   return (
     <div className="mx-auto max-w-6xl space-y-7 py-7 sm:py-10">
-      <section className="glass grid items-start gap-4 rounded-[1.75rem] bg-[radial-gradient(ellipse_at_95%_5%,var(--hero-violet-glow),transparent_75%),radial-gradient(ellipse_at_0%_5%,var(--hero-aqua-glow),transparent_75%)] p-5 sm:grid-cols-[1fr_auto] sm:p-8">
+      <section
+        className={`${s.glass} grid items-start gap-4 rounded-[1.75rem] p-5 sm:grid-cols-[1fr_auto] sm:p-8 lg:grid-cols-[1fr_minmax(0,25%)_auto]`}
+      >
         <div className="min-w-0">
           <span className="eyebrow">
             RUANG SISWA / {profile.schoolType} KELAS {profile.grade}
@@ -83,6 +87,9 @@ function StudentLab({
           <p className="mt-4 font-(--signature-face) text-2xl text-(--cyan)">
             Satu reaksi, satu penemuan.
           </p>
+        </div>
+        <div className="hidden self-center lg:block">
+          <LabDisplay />
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end">
           <span className="rounded-full border border-(--border) bg-(--glass) px-3 py-1.5 text-xs font-extrabold text-(--cyan)">
@@ -131,7 +138,7 @@ function StudentLab({
                     setModule(null)
                   }
                 }}
-                className="glass flex items-start gap-3 rounded-2xl border p-3 text-left hover:border-[var(--border-strong)] aria-pressed:border-[var(--cyan)] sm:flex-col xl:flex-row"
+                className={`${s.glass} ${s.lessonCard} flex items-start gap-3 rounded-2xl border p-3 text-left hover:border-(--border-strong) aria-pressed:border-(--cyan) sm:flex-col xl:flex-row`}
               >
                 <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${color}`}>
                   <Icon size={20} aria-hidden="true" />
@@ -150,7 +157,10 @@ function StudentLab({
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {classes[grade].modules.map((index) => {
             return (
-              <article key={index} className="glass flex items-center gap-3 rounded-2xl p-3.5">
+              <article
+                key={index}
+                className={`${s.glass} ${s.lessonCard} flex items-center gap-3 rounded-2xl p-3.5`}
+              >
                 <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-(--accent-soft) text-(--cyan)">
                   <FlaskConical size={17} aria-hidden="true" />
                 </span>
@@ -208,7 +218,7 @@ export default function Dashboard({
   return (
     <>
       <SectionHeader label="VIRTUAL LAB / RUANG SISWA" />
-      <main className="min-h-[calc(100svh-68px)] bg-[var(--hero-glow)] px-4 pb-12 sm:px-7">
+      <main className={`${s.shell} min-h-[calc(100svh-68px)] px-4 pb-12 sm:px-7`}>
         <div className="mx-auto max-w-[1380px]">
           <StudentLab
             profile={profile}

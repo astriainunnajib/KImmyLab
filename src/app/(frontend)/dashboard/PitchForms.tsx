@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import { grades, isGrade, type Grade } from '@/lib/student-options'
 import { demoSchool, demoToken, type Trial } from './pitch-data'
-import LabIllustration from './LabIllustration'
+import { LabDisplay } from './LabIllustration'
 import AccessForm from './AccessForm'
 import s from './pitch.module.css'
 
@@ -199,10 +199,7 @@ function TrialForm({ onTrial }: { onTrial: (profile: TrialFields) => void }) {
           {error}
         </p>
       )}
-      <button
-        className={`${cta} bg-linear-to-r! from-white via-cyan-200 to-blue-300`}
-        type="submit"
-      >
+      <button className={`${cta} ${s.trialCta}`} type="submit">
         Akses Free Trial <ArrowRight size={16} aria-hidden="true" />
       </button>
     </form>
@@ -259,7 +256,7 @@ export function LoginPitch({
       <section
         ref={accessCard}
         tabIndex={-1}
-        className={`${surface} relative min-w-0 scroll-mt-24 rounded-[1.65rem] p-4 sm:p-7 md:col-start-2 md:row-span-2 md:row-start-1`}
+        className={`${surface} ${s.accessPanel} relative min-w-0 scroll-mt-24 p-4 sm:p-7 md:col-start-2 md:row-span-2 md:row-start-1`}
         aria-label={account ? 'Akun KimyLab' : 'Pilihan akses Virtual Lab'}
       >
         <div
@@ -383,7 +380,7 @@ export function LoginPitch({
           </span>
         </div>
         <div className="mx-auto max-w-[25rem]">
-          <LabIllustration />
+          <LabDisplay />
         </div>
         <figcaption className="border-t border-(--pitch-rim) pt-3 text-center [font-family:var(--signature-face)] text-[clamp(1.35rem,2.65vw,2rem)] leading-relaxed text-(--cyan)">
           Seru Bereaksi, Aman Berkreasi.

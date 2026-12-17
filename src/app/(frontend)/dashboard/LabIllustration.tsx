@@ -1,4 +1,34 @@
-import { useId } from 'react'
+import { useId, type PointerEvent } from 'react'
+import s from './pitch.module.css'
+
+function lightLab({ currentTarget, pointerType, clientX, clientY }: PointerEvent<HTMLDivElement>) {
+  if (pointerType !== 'mouse') return
+  const bounds = currentTarget.getBoundingClientRect()
+  const x = (clientX - bounds.left) / bounds.width
+  const y = (clientY - bounds.top) / bounds.height
+  currentTarget.style.setProperty('--light-x', `${x * 100}%`)
+  currentTarget.style.setProperty('--light-y', `${y * 100}%`)
+  currentTarget.style.setProperty('--tilt-x', `${(0.5 - y) * 12}deg`)
+  currentTarget.style.setProperty('--tilt-y', `${(x - 0.5) * 16}deg`)
+}
+
+export function LabDisplay() {
+  return (
+    <div
+      className={s.labStage}
+      onPointerMove={lightLab}
+      onPointerLeave={({ currentTarget }) => {
+        for (const name of ['--light-x', '--light-y', '--tilt-x', '--tilt-y']) {
+          currentTarget.style.removeProperty(name)
+        }
+      }}
+    >
+      <div className={s.labObject}>
+        <LabIllustration />
+      </div>
+    </div>
+  )
+}
 
 export default function LabIllustration() {
   const id = useId()

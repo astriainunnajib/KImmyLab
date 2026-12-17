@@ -10,6 +10,7 @@
   --signature-face: 'La Belle Aurore', 'Segoe Print', cursive;
   --rounded: 'Nunito', var(--display);
   --showcase-face: 'Boldonse', var(--rounded);
+  --studio-title-gradient: linear-gradient(115deg, #70e9f2, #84aaff 51%, #c4a3ff);
   --lab-ink: linear-gradient(115deg, #8ed9ff 12%, #a9a4ff 69%, #d0aafa);
   color-scheme: dark;
   --brand-frost: #c7f2f6;
@@ -47,6 +48,7 @@
 }
 
 :root[data-theme='light'] {
+  --studio-title-gradient: linear-gradient(115deg, #087186, #3059ac 51%, #713aac);
   --lab-ink: linear-gradient(115deg, #176eaa 12%, #494bb4 69%, #763d9b);
   color-scheme: light;
   --partner-mark: #3d3d3d;
@@ -2266,14 +2268,10 @@
   letter-spacing: -0.03em;
   text-transform: uppercase;
   -webkit-text-stroke: 0;
-  background: linear-gradient(115deg, #70e9f2, #84aaff 51%, #c4a3ff);
+  background: var(--studio-title-gradient);
   background-clip: text;
   color: transparent;
   text-wrap: balance;
-}
-
-[data-theme='light'] .studio-title-accent {
-  background-image: linear-gradient(115deg, #087186, #3059ac 51%, #713aac);
 }
 
 /* Keep the personal signatures, but set reading-heavy sections in rounded sans. */

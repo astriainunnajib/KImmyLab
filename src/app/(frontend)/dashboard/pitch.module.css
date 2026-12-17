@@ -1,36 +1,45 @@
 .shell {
-  --pitch-gradient: linear-gradient(112deg, #0f766e, #0284c7 32%, #4f46e5 70%, #6d28d9);
-  --pitch-rim: #b5d9f6;
-  --pitch-glass: rgb(255 255 255 / 78%);
+  --pitch-rim: #cbd9eb;
+  --pitch-glass: rgb(255 255 255 / 51%);
+  --pitch-shadow: #5366921f;
+  --pitch-mint: #bee6dc;
+  --pitch-lilac: #d9d2f1;
+  --pitch-peach: #f3ddda;
   background:
-    radial-gradient(ellipse at 15% 9%, #38e8ff2e, transparent 43%),
-    radial-gradient(ellipse at 84% 25%, #a78bfa24, transparent 50%),
-    linear-gradient(135deg, #f0f9ff, #eef2ff 58%, #f8fafc);
+    radial-gradient(ellipse at 10% 7%, var(--pitch-mint), transparent 40%),
+    radial-gradient(ellipse at 87% 14%, var(--pitch-lilac), transparent 48%),
+    radial-gradient(ellipse at 42% 78%, var(--pitch-peach), transparent 47%),
+    linear-gradient(140deg, #edf6fa, #f3f1fb 72%, #f8f4f2);
 }
 :global([data-theme='dark']) .shell {
-  --pitch-gradient: linear-gradient(112deg, #fff, #7df9ff 34%, #38e8ff 60%, #818cf8);
-  --pitch-rim: #34496c;
-  --pitch-glass: rgb(13 26 48 / 82%);
+  --pitch-rim: #455370;
+  --pitch-glass: rgb(20 27 49 / 54%);
+  --pitch-shadow: #03061165;
+  --pitch-mint: #233f49;
+  --pitch-lilac: #353357;
+  --pitch-peach: #352b43;
   background:
-    radial-gradient(ellipse at 12% 8%, #38e8ff23, transparent 45%),
-    radial-gradient(ellipse at 88% 24%, #6366f131, transparent 48%),
-    linear-gradient(135deg, #040811, #0a1428);
+    radial-gradient(ellipse at 10% 7%, var(--pitch-mint), transparent 40%),
+    radial-gradient(ellipse at 87% 14%, var(--pitch-lilac), transparent 48%),
+    radial-gradient(ellipse at 42% 78%, var(--pitch-peach), transparent 47%),
+    linear-gradient(140deg, #111a2b, #171a31);
 }
 .glass {
   border: 1px solid var(--pitch-rim);
-  background: linear-gradient(127deg, #38e8ff0c, transparent 43%, #a78bfa10), var(--pitch-glass);
+  background: linear-gradient(145deg, #ffffff26, transparent 48%), var(--pitch-glass);
   box-shadow:
-    0 24px 60px #0ea5e31a,
-    inset 0 1px 0 #ffffff42;
-  backdrop-filter: blur(24px);
+    0 3px 0 var(--pitch-shadow),
+    0 20px 44px -14px var(--pitch-shadow),
+    inset 0 1px 0 #ffffff78;
+  backdrop-filter: blur(20px) saturate(112%);
 }
 .rim {
-  background: linear-gradient(90deg, transparent, #38e8ffb0, #818cf8b0, transparent);
+  background: linear-gradient(90deg, transparent, #9dd8cf, #b6a9e4, transparent);
 }
 .script {
   font-family: var(--signature-face);
   color: transparent;
-  background: var(--pitch-gradient);
+  background: var(--studio-title-gradient);
   background-clip: text;
   filter: drop-shadow(0 5px 18px #38bdf848);
 }
@@ -48,7 +57,7 @@
 }
 @supports (background-clip: text) {
   .displayTitle {
-    background: var(--pitch-gradient);
+    background: var(--studio-title-gradient);
     background-clip: text;
     color: transparent;
   }
@@ -67,8 +76,75 @@
 }
 .vignette {
   background:
-    radial-gradient(ellipse at 48% 52%, #38e8ff25, transparent 62%),
-    radial-gradient(ellipse at 86% 95%, #818cf826, transparent 60%), var(--pitch-glass);
+    radial-gradient(ellipse at 5% 5%, #ffffff40, transparent 60%),
+    radial-gradient(ellipse at 95% 96%, var(--pitch-lilac), transparent 70%), var(--pitch-glass);
+}
+.labStage {
+  position: relative;
+  isolation: isolate;
+  perspective: 640px;
+}
+.labStage::before {
+  position: absolute;
+  inset: 9% 8%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at var(--light-x, 48%) var(--light-y, 42%),
+    var(--pitch-mint),
+    transparent 67%
+  );
+  content: '';
+}
+.labObject {
+  filter: drop-shadow(0 12px 14px var(--pitch-shadow));
+}
+.lessonCard {
+  background:
+    radial-gradient(ellipse at top right, var(--pitch-peach), transparent 60%), var(--pitch-glass);
+}
+.lessonCard:nth-child(even) {
+  background:
+    radial-gradient(ellipse at top right, var(--pitch-lilac), transparent 60%), var(--pitch-glass);
+}
+.lessonCard:focus-within,
+.accessPanel:focus-within {
+  border-color: color-mix(in srgb, var(--cyan) 48%, var(--pitch-rim));
+}
+.accessTab:active {
+  translate: 0 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lessonCard,
+  .accessPanel {
+    transition:
+      translate 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lessonCard:hover {
+      translate: 0 -4px;
+      box-shadow:
+        0 20px 34px var(--pitch-shadow),
+        inset 0 1px 0 #ffffff78;
+    }
+    .labObject {
+      transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateZ(12px);
+      transition: transform 240ms ease-out;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .labStage::before {
+    background: radial-gradient(ellipse at center, var(--pitch-mint), transparent 67%);
+  }
+  .accessTab,
+  .accessTab:hover {
+    transition: none;
+    transform: none;
+    translate: none;
+  }
 }
 .iconTile {
   background: linear-gradient(135deg, #38e8ff24, #818cf836);
@@ -89,11 +165,11 @@
 }
 .trialPass {
   --pass-edge: color-mix(in srgb, var(--cyan) 62%, var(--pitch-rim));
-  --pass-wash: linear-gradient(136deg, #28def835, #55b9fa11);
+  --pass-wash: linear-gradient(136deg, var(--pitch-mint), transparent);
 }
 .schoolPass {
   --pass-edge: color-mix(in srgb, #8a75f0 64%, var(--pitch-rim));
-  --pass-wash: linear-gradient(136deg, #7c8bf31c, #a78bfa45);
+  --pass-wash: linear-gradient(136deg, var(--pitch-lilac), transparent);
 }
 .accessTab[aria-selected='true'] {
   border-color: var(--pass-edge);
@@ -103,7 +179,7 @@
     0 6px 18px #2563eb19;
 }
 .duration {
-  background: linear-gradient(120deg, #ffe6a0, #ffc58c);
+  background: linear-gradient(120deg, #faecd5, #f3d6bc);
   color: #542c17;
   border: 1px dashed #98613270;
 }
@@ -118,7 +194,7 @@
 }
 .signIn:global(.button.secondary) {
   border-color: #5279dd;
-  background: linear-gradient(110deg, #154eac, #493cc0);
+  background: linear-gradient(110deg, #2d567c, #594880);
   color: #fff;
   box-shadow: 0 5px 15px #405bca33;
 }
@@ -130,11 +206,14 @@
   border-color: #87c8ed;
   background:
     linear-gradient(180deg, #ffffff66, transparent 52%),
-    linear-gradient(110deg, #a5f3fc, #7dd3fc 53%, #a5b4fc);
+    linear-gradient(110deg, #d7eee7, #c4e1ef 53%, #d8cff2);
   box-shadow:
     0 10px 24px #38bdf84d,
     inset 0 1px 0 #ffffffa0;
   white-space: normal;
+}
+.cta.trialCta:global(.button.primary) {
+  background: linear-gradient(105deg, #d9f3ef, #c5e1f5 54%, #fbfdff);
 }
 .field {
   width: 100%;

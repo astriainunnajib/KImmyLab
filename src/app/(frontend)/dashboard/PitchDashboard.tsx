@@ -16,7 +16,7 @@ import Studio from '@/components/kimylab/Studio'
 import SectionHeader from '@/components/kimylab/SectionHeader'
 import type { Mode } from '@/components/kimylab/lab-data'
 import { grades, type Grade } from '@/lib/student-options'
-import LabIllustration from './LabIllustration'
+import { LabDisplay } from './LabIllustration'
 import { LoginPitch, SchoolForm, cta, pill, surface } from './PitchForms'
 import {
   canOpen,
@@ -419,7 +419,7 @@ export default function PitchDashboard({
                   )}
                 </div>
                 <div className="hidden md:block">
-                  <LabIllustration />
+                  <LabDisplay />
                 </div>
               </section>
               {expired ? (
@@ -494,10 +494,10 @@ export default function PitchDashboard({
                         return (
                           <article
                             key={index}
-                            className={`${surface} flex min-w-0 flex-col gap-3 p-4 ${allowed ? 'ring-1 ring-sky-400/45' : ''}`}
+                            className={`${surface} ${s.lessonCard} flex min-w-0 flex-col gap-3 p-4 ${allowed ? 'ring-1 ring-sky-400/45' : ''}`}
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="grid size-10 place-items-center rounded-xl bg-linear-to-br from-cyan-200 to-indigo-300 text-[#0f172a]">
+                              <span className="grid size-10 place-items-center rounded-xl bg-linear-to-br from-[#d8eee9] to-[#dcd5f2] text-[#203450] shadow-sm">
                                 <Icon size={23} strokeWidth={2.6} aria-hidden="true" />
                               </span>
                               <span className="text-right font-mono text-[10px] font-bold text-(--muted)">
