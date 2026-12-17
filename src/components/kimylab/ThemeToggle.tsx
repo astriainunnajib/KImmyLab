@@ -5,15 +5,13 @@ import { Moon, Sun } from 'lucide-react'
 
 const key = 'kimylab-theme'
 const changeEvent = 'kimylab-theme-change'
-let fallback: 'dark' | 'light' = 'dark'
+const defaultTheme = 'light'
+let fallback: 'dark' | 'light' = defaultTheme
 
 function readTheme() {
   try {
-    return localStorage.getItem(key) === 'light'
-      ? 'light'
-      : localStorage.getItem(key) === 'dark'
-        ? 'dark'
-        : fallback
+    const saved = localStorage.getItem(key)
+    return saved === 'light' || saved === 'dark' ? saved : fallback
   } catch {
     return fallback
   }
@@ -29,7 +27,7 @@ function subscribe(update: () => void) {
 }
 
 export default function ThemeToggle() {
-  const theme = useSyncExternalStore(subscribe, readTheme, () => 'dark')
+  const theme = useSyncExternalStore(subscribe, readTheme, () => defaultTheme)
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
