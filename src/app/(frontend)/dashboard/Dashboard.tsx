@@ -11,6 +11,7 @@ import { grades, type Grade, type SchoolType } from '@/lib/student-options'
 import { LabDisplay } from './LabIllustration'
 import EquilibriumGuide from './EquilibriumGuide'
 import LabWorkspace from './LabWorkspace'
+import DashboardSixModules from '@/components/kimylab/DashboardSixModules'
 import s from './pitch.module.css'
 
 const classes = {
@@ -112,6 +113,7 @@ function StudentLab({
         </div>
       </section>
       <LabWorkspace>
+        <DashboardSixModules premium={false} />
         <section id="virtual-lab" aria-labelledby="class-title" className="min-w-0">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
             <div>

@@ -24,6 +24,8 @@ import { grades, type Grade } from '@/lib/student-options'
 import { LabDisplay } from './LabIllustration'
 import EquilibriumGuide from './EquilibriumGuide'
 import LabWorkspace from './LabWorkspace'
+import DashboardSixModules from '@/components/kimylab/DashboardSixModules'
+import XRClassroom from '@/components/kimylab/XRClassroom'
 import { LoginPitch, SchoolForm, cta, pill, surface } from './PitchForms'
 import {
   canOpen,
@@ -502,6 +504,22 @@ export default function PitchDashboard({
                 </section>
               ) : (
                 <LabWorkspace>
+                  <XRClassroom
+                    premium={premium}
+                    upgrade={() => setUpgrade(true)}
+                    openTrial={
+                      trial ? () => open(gradeModules[trial.userGrade][0], '3d') : undefined
+                    }
+                    trialGrade={trial?.userGrade}
+                    openXR={() => open(gradeModules[grade][0], 'vr')}
+                  />
+                  <DashboardSixModules
+                    premium={premium}
+                    openTrial={
+                      trial ? () => open(gradeModules[trial.userGrade][0], '3d') : undefined
+                    }
+                    upgrade={() => setUpgrade(true)}
+                  />
                   <section aria-labelledby="materials-title">
                     <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
                       <div>
