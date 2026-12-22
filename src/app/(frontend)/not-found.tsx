@@ -1,24 +1,25 @@
-import Link from "next/link"
+import Link from 'next/link'
+import SectionHeader from '@/components/kimylab/SectionHeader'
 
-/**
- * Custom not-found page for the frontend.
- * This renders when `notFound()` is called from any page in the (frontend) route group.
- *
- * Customize this component to match your app's design and provide helpful navigation.
- */
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-[50vh] max-w-2xl flex-col items-center justify-center px-8 py-16 text-center">
-      <h1 className="text-3xl font-semibold tracking-tight">Page Not Found</h1>
-      <p className="mt-4 text-zinc-600">
-        The page you&apos;re looking for doesn&apos;t exist or has been moved.
-      </p>
-      <Link
-        className="mt-6 font-medium text-blue-600 underline-offset-4 hover:underline"
-        href="/"
-      >
-        &larr; Back to Home
-      </Link>
-    </main>
+    <div className="min-h-screen bg-(--canvas) text-(--ink)">
+      <SectionHeader label="HALAMAN TIDAK DITEMUKAN" />
+      <main className="mx-auto flex min-h-[70vh] max-w-xl flex-col items-center justify-center px-6 py-16 text-center">
+        <p className="font-mono text-sm font-bold tracking-widest text-(--cyan)">404</p>
+        <h1 className="mt-2 font-(--rounded) text-3xl font-black tracking-tight">
+          Halaman tidak ditemukan
+        </h1>
+        <p className="mt-3 text-sm text-(--muted)">
+          Halaman yang kamu cari mungkin telah dipindahkan atau belum tersedia di KimyLab.
+        </p>
+        <Link
+          className="mt-6 inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800"
+          href="/"
+        >
+          &larr; Kembali ke Beranda
+        </Link>
+      </main>
+    </div>
   )
 }

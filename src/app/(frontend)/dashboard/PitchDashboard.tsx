@@ -360,7 +360,7 @@ export default function PitchDashboard({
           {allowed ? (
             <>
               <Studio
-                key={simulationIndex}
+                key={`studio-${simulationIndex}`}
                 moduleIndex={simulationIndex}
                 choose={() => {}}
                 initialMode="3d"
@@ -370,7 +370,9 @@ export default function PitchDashboard({
                 showReport={premium}
                 pdfReport={premium}
               />
-              {premium && <Assistant key={simulationIndex} index={simulationIndex} />}
+              {premium && (
+                <Assistant key={`assistant-${simulationIndex}`} index={simulationIndex} />
+              )}
             </>
           ) : (
             <p role="status" className={`${surface} p-5 text-sm text-(--muted)`}>
@@ -637,9 +639,7 @@ export default function PitchDashboard({
                           </article>
                         )
                       })}
-                      {grade === '11' && (premium || trial?.userGrade === '11') && (
-                        <EquilibriumGuide />
-                      )}
+                      {grade === '11' && <EquilibriumGuide />}
                     </div>
                   </section>
                   {current && (
@@ -652,7 +652,7 @@ export default function PitchDashboard({
                         Studio · {lessons[current.index].title}
                       </h2>
                       <Studio
-                        key={`${current.index}-${current.mode}`}
+                        key={`studio-${current.index}-${current.mode}`}
                         moduleIndex={current.index}
                         choose={(index) => setOpened({ index, mode: current.mode })}
                         initialMode={current.mode}
@@ -662,7 +662,9 @@ export default function PitchDashboard({
                         showReport={premium}
                         pdfReport={premium}
                       />
-                      {premium && <Assistant key={current.index} index={current.index} />}
+                      {premium && (
+                        <Assistant key={`assistant-${current.index}`} index={current.index} />
+                      )}
                     </section>
                   )}
                 </LabWorkspace>

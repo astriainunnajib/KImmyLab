@@ -11,7 +11,6 @@ import {
   BookOpen,
   ChevronDown,
   FlaskConical,
-  Glasses,
   Menu,
   ShieldCheck,
   Sparkles,
@@ -22,6 +21,8 @@ import KimyCrowdOverlay from './KimyCrowdOverlay'
 import Founders from './Founders'
 import ThemeToggle from './ThemeToggle'
 import { modules } from './lab-data'
+import KimyBrandLogo from './KimyBrandLogo'
+import { playLaunchChime, playPop } from './kimy-sound'
 
 const links = [
   ['Beranda', 'beranda'],
@@ -80,17 +81,7 @@ const moduleIcons = ['science', 'layers', 'bolt', 'model_training', 'select_all'
 const moduleColors = ['#6ce9f3', '#a99aff', '#fdaf83', '#73b9ff', '#84e7b1', '#f2a2d0']
 
 function Logo({ footer = false }: { footer?: boolean }) {
-  return (
-    <a className="brand" href="#beranda" aria-label="KimyLab, kembali ke beranda">
-      <span className="brand-icon">
-        <Image src={`/kimylab-maskot.png`} alt="" width={192} height={192} />
-      </span>
-      <span className="brand-type">
-        Kimy<span className="brand-lab">Lab</span>
-      </span>
-      {!footer && <span className="brand-tag">WEB XR</span>}
-    </a>
-  )
+  return <KimyBrandLogo href="#beranda" tag={footer ? undefined : 'WEB XR'} />
 }
 
 function ScienceDoodles() {
@@ -235,6 +226,25 @@ export default function App() {
   const [active, setActive] = useState('beranda')
   const [menu, setMenu] = useState(false)
   const [preset, setPreset] = useState(0)
+  const headerRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (!menu) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenu(false)
+    }
+    const onPointerDown = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMenu(false)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('pointerdown', onPointerDown)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('pointerdown', onPointerDown)
+    }
+  }, [menu])
 
   useEffect(() => {
     const mark = () => {
@@ -255,7 +265,7 @@ export default function App() {
       <a className="skip-link" href="#konten">
         Lewati ke konten
       </a>
-      <header className="site-header">
+      <header ref={headerRef} className="site-header">
         <div className="nav-shell">
           <Logo />
           <div className="header-actions">
@@ -266,7 +276,10 @@ export default function App() {
               aria-controls="navigasi-utama"
               aria-expanded={menu}
               aria-label={menu ? 'Tutup menu' : 'Buka menu'}
-              onClick={() => setMenu((value) => !value)}
+              onClick={() => {
+                playPop(menu ? 0.88 : 1.12)
+                setMenu((value) => !value)
+              }}
             >
               {menu ? <X size={22} /> : <Menu size={22} />}
             </button>
@@ -277,21 +290,39 @@ export default function App() {
             id="navigasi-utama"
           >
             {menu && (
-              <div className="grid gap-1 min-[701px]:absolute min-[701px]:top-[calc(100%+6px)] min-[701px]:right-0 min-[701px]:min-w-54 min-[701px]:rounded-xl min-[701px]:border min-[701px]:border-(--border) min-[701px]:bg-(--glass-strong) min-[701px]:p-2 min-[701px]:shadow-xl">
+              <div className="z-50 grid gap-1 min-[701px]:absolute min-[701px]:top-[calc(100%+6px)] min-[701px]:right-0 min-[701px]:min-w-54 min-[701px]:rounded-xl min-[701px]:border min-[701px]:border-(--border) min-[701px]:bg-(--glass-strong) min-[701px]:p-2 min-[701px]:shadow-xl">
                 <Link
                   href="/dashboard"
                   className="dashboard-menu-link rounded-lg px-3 py-2.5 hover:bg-(--accent-soft)"
-                  onClick={() => setMenu(false)}
+                  onClick={() => {
+                    playPop(1.05)
+                    setMenu(false)
+                  }}
                 >
                   <FlaskConical size={17} aria-hidden="true" /> Dashboard
                 </Link>
                 <Link
                   href="/katalog-percobaan"
                   className="dashboard-menu-link rounded-lg px-3 py-2.5 hover:bg-(--accent-soft)"
-                  onClick={() => setMenu(false)}
+                  onClick={() => {
+                    playPop(1.05)
+                    setMenu(false)
+                  }}
                 >
                   <BookOpen size={17} aria-hidden="true" /> Katalog Percobaan
                 </Link>
+                <a
+                  href="/tabel-periodik"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="dashboard-menu-link rounded-lg px-3 py-2.5 hover:bg-(--accent-soft)"
+                  onClick={() => {
+                    playLaunchChime()
+                    setMenu(false)
+                  }}
+                >
+                  <Atom size={17} aria-hidden="true" /> Tabel Periodik & Alat Kimia ↗
+                </a>
               </div>
             )}
             {links.map(([title, id]) => (
@@ -345,9 +376,15 @@ export default function App() {
               <Link className="button primary hero-primary" href="/dashboard?mode=vr">
                 <FlaskConical size={18} /> Mulai Virtual Lab VR <ArrowRight size={17} />
               </Link>
-              <Link className="button secondary hero-secondary" href="#studio">
-                <Glasses size={19} /> Kenali Studio XR
-              </Link>
+              <a
+                className="button secondary hero-secondary"
+                href="/tabel-periodik"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => playLaunchChime()}
+              >
+                <Atom size={19} /> Tabel Periodik & Alat Kimia <ArrowUpRight size={15} />
+              </a>
             </div>
             <div className="quick-launch glass">
               <span className="quick-icon">
@@ -459,9 +496,20 @@ export default function App() {
               Masuk ke dashboard siswa untuk memilih kelas dan membuka simulasi 3D, VR 360°, atau
               AR.
             </p>
-            <Link className="button primary" href="/dashboard">
-              Buka Virtual Lab <ArrowRight size={16} />
-            </Link>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link className="button primary" href="/dashboard">
+                Buka Virtual Lab <ArrowRight size={16} />
+              </Link>
+              <a
+                className="button secondary"
+                href="/tabel-periodik"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => playLaunchChime()}
+              >
+                <Atom size={16} /> Tabel Periodik Interaktif <ArrowUpRight size={14} />
+              </a>
+            </div>
           </div>
           <p className="studio-footnote">
             <ShieldCheck size={14} /> Simulasi edukasi, bukan panduan praktikum fisik. Akses kamera

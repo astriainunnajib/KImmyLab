@@ -1,8 +1,9 @@
 'use client'
 
-import { lazy, Suspense, useRef, useState } from 'react'
+import { useState } from 'react'
 import {
   ArrowRight,
+  ArrowUpRight,
   Atom,
   Droplets,
   Flame,
@@ -11,12 +12,9 @@ import {
   Scale,
   Timer,
 } from 'lucide-react'
-import { experiments } from './catalog/experiments'
-import type { PrecisionMode } from './PrecisionLab'
+import { KimySoundToggle } from './KimyTransitionSplash'
+import { playLaunchChime, playPop } from './kimy-sound'
 
-const PrecisionLab = lazy(() => import('./PrecisionLab'))
-const CatalogLab = lazy(() => import('./catalog/Lab'))
-const PeriodicStudio = lazy(() => import('./PeriodicStudio'))
 const entries = [
   {
     id: 'mix',
@@ -37,8 +35,8 @@ const entries = [
   {
     id: 'periodic',
     title: 'Tabel Periodik',
-    detail: 'Unsur dalam 3D',
-    desc: 'Putar sampel unsur dalam kubus bening dan pelajari sifatnya.',
+    detail: '118 Unsur, Ion & Alat Kimia',
+    desc: 'Tabel periodik interaktif lengkap dengan model Bohr/Orbital 3D, VSEPR, uji nyala, dan lembar kerja.',
     icon: Atom,
     color: 'bg-[#e3def9] text-[#574581]',
   },
@@ -67,7 +65,13 @@ const entries = [
     color: 'bg-[#e5e6fc] text-[#484b8d]',
   },
 ] as const
+
 type StudioId = (typeof entries)[number]['id']
+
+function getStudioHref(id: StudioId): string {
+  if (id === 'periodic') return '/tabel-periodik'
+  return `/dashboard/studio/${id}`
+}
 
 export default function DashboardSixModules({
   premium,
@@ -78,18 +82,17 @@ export default function DashboardSixModules({
   openTrial?: () => void
   upgrade?: () => void
 }) {
-  const [active, setActive] = useState<StudioId | null>(null)
   const [locked, setLocked] = useState(false)
-  const launcher = useRef<HTMLButtonElement>(null)
-  const studio = useRef<HTMLDivElement>(null)
-  function back() {
-    setActive(null)
-    requestAnimationFrame(() => launcher.current?.focus())
+  const [launchedId, setLaunchedId] = useState<StudioId | null>(null)
+
+  const handleLaunchFeedback = (id: StudioId) => {
+    playLaunchChime()
+    setLaunchedId(id)
+    window.setTimeout(() => {
+      setLaunchedId((prev) => (prev === id ? null : prev))
+    }, 900)
   }
-  const catalog =
-    active === 'flame' || active === 'equation'
-      ? experiments.find((entry) => entry.id === active)
-      : undefined
+
   return (
     <section className="mb-6 space-y-4" aria-labelledby="studio-hub-title">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -102,31 +105,29 @@ export default function DashboardSixModules({
             Pilih studio eksperimen
           </h2>
         </div>
-        <span className="rounded-full border border-(--pitch-rim) bg-(--accent-soft) px-3 py-1.5 font-mono text-[10px] font-bold text-(--cyan)">
-          06 STUDIO · KIMIA VIRTUAL
-        </span>
+        <div className="flex items-center gap-2">
+          <KimySoundToggle />
+          <span className="rounded-full border border-(--pitch-rim) bg-(--accent-soft) px-3 py-1.5 font-mono text-[10px] font-bold text-(--cyan)">
+            06 STUDIO · KIMIA VIRTUAL
+          </span>
+        </div>
       </div>
+
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {entries.map(({ id, title, detail, desc, icon: Icon, color }, index) => {
           const trial = id === 'mix' && Boolean(openTrial) && !premium
-          const allowed = trial || premium
-          return (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={active === id}
-              onClick={(event) => {
-                launcher.current = event.currentTarget
-                if (trial) return openTrial?.()
-                if (!allowed) return upgrade ? upgrade() : setLocked(true)
-                setActive(id)
-                requestAnimationFrame(() => studio.current?.focus())
-              }}
-              className="group relative grid content-start gap-2 rounded-[1.5rem] border border-(--pitch-rim) bg-(--pitch-glass) p-4 text-left shadow-sm backdrop-blur-xl hover:border-(--cyan) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--cyan) aria-pressed:border-(--cyan) motion-safe:transition-transform motion-safe:hover:-translate-y-1 sm:p-5"
-            >
+          const openFree = id === 'periodic'
+          const allowed = trial || openFree || premium
+          const isNewTabStudio = openFree || (premium && !trial)
+          const cardClass = `group relative grid content-start gap-2 rounded-[1.5rem] border border-(--pitch-rim) bg-(--pitch-glass) p-4 text-left shadow-sm backdrop-blur-xl hover:border-(--cyan) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--cyan) motion-safe:transition-transform motion-safe:hover:-translate-y-1 active:scale-[0.98] sm:p-5 ${
+            launchedId === id ? 'ring-2 ring-(--cyan)' : ''
+          }`
+
+          const inner = (
+            <>
               <span className="flex items-start justify-between gap-2">
                 <span
-                  className={`grid size-12 place-items-center rounded-2xl shadow-[inset_0_1px_0_#ffffffb0,0_3px_0_#2438581f,0_7px_14px_#24385822] ${color}`}
+                  className={`grid size-12 place-items-center rounded-2xl shadow-[inset_0_1px_0_#ffffffb0,0_3px_0_#2438581f,0_7px_14px_#24385822] transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3 ${color}`}
                 >
                   <Icon size={25} strokeWidth={2.3} aria-hidden="true" />
                 </span>
@@ -140,38 +141,72 @@ export default function DashboardSixModules({
               <span className="text-xs font-extrabold text-(--cyan)">{detail}</span>
               <span className="min-h-10 text-sm leading-relaxed text-(--muted)">{desc}</span>
               <span className="mt-1 flex items-center justify-between gap-2 border-t border-(--pitch-rim) pt-3 text-xs font-extrabold text-(--cyan)">
-                {trial ? 'Buka modul sesuai kelas' : allowed ? 'Mulai studio' : 'Premium Sekolah'}
-                {allowed ? (
+                {launchedId === id
+                  ? 'Membuka di tab baru…'
+                  : trial
+                    ? 'Buka modul sesuai kelas'
+                    : isNewTabStudio
+                      ? 'Mulai studio (Tab Baru)'
+                      : 'Premium Sekolah'}
+                {isNewTabStudio ? (
+                  <ArrowUpRight
+                    size={16}
+                    aria-hidden="true"
+                    className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                ) : allowed ? (
                   <ArrowRight size={16} aria-hidden="true" />
                 ) : (
                   <LockKeyhole size={15} aria-hidden="true" />
                 )}
               </span>
+            </>
+          )
+
+          if (isNewTabStudio) {
+            return (
+              <a
+                key={id}
+                href={getStudioHref(id)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => handleLaunchFeedback(id)}
+                className={cardClass}
+              >
+                {inner}
+              </a>
+            )
+          }
+
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                if (trial) {
+                  playLaunchChime()
+                  return openTrial?.()
+                }
+                playPop(0.8)
+                if (upgrade) return upgrade()
+                setLocked(true)
+              }}
+              className={cardClass}
+            >
+              {inner}
             </button>
           )
         })}
       </div>
+
       {locked && (
         <p
           role="status"
           className="rounded-2xl border border-(--pitch-rim) bg-(--accent-soft) p-3 text-sm"
         >
-          Akses enam studio tersedia di sesi demo Premium Sekolah. Materi akun siswa yang sudah
-          tersedia tetap dapat dibuka di bawah.
+          Akses enam studio tersedia di sesi demo Premium Sekolah. Tabel Periodik dan materi akun
+          siswa tetap dapat dibuka langsung.
         </p>
-      )}
-      {active && premium && (
-        <div ref={studio} tabIndex={-1} className="scroll-mt-24">
-          <Suspense fallback={<p role="status">Memuat studio…</p>}>
-            {active === 'periodic' ? (
-              <PeriodicStudio onBack={back} />
-            ) : catalog ? (
-              <CatalogLab key={catalog.id} experiment={catalog} onBack={back} />
-            ) : (
-              <PrecisionLab key={active} mode={active as PrecisionMode} onBack={back} />
-            )}
-          </Suspense>
-        </div>
       )}
     </section>
   )

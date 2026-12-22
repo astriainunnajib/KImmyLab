@@ -24,7 +24,7 @@ const classes = {
   '11': {
     icon: Beaker,
     color: 'bg-amber-400/20 text-amber-300 in-data-[theme=light]:text-amber-800',
-    topic: 'Titrasi & termokimia',
+    topic: 'Kesetimbangan kimia, titrasi & termokimia',
     modules: [0, 2],
   },
   '12': {

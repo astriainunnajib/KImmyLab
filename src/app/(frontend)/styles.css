@@ -2570,3 +2570,136 @@
 .figma-bypass-link:focus {
   transform: translateY(0);
 }
+
+/* --- KimyLab Spilling Erlenmeyer Flask Transition --- */
+@keyframes kimy-flask-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    transform: rotate(-10deg) scale(1.04, 0.96);
+  }
+  55% {
+    transform: rotate(11deg) scale(0.97, 1.05);
+  }
+  80% {
+    transform: rotate(-7deg) scale(1.03, 0.98);
+  }
+}
+
+@keyframes kimy-flask-tip {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  30% {
+    transform: translate(-6px, -10px) rotate(14deg) scale(1.06, 0.94);
+  }
+  75% {
+    transform: translate(16px, -6px) rotate(-66deg) scale(1.03);
+  }
+  100% {
+    transform: translate(14px, -4px) rotate(-60deg) scale(1);
+  }
+}
+
+@keyframes kimy-wave-drift {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes kimy-wave-drift-reverse {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes kimy-splash-drop {
+  0% {
+    transform: translate(0, 0) scale(0.3);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes kimy-bubble-float {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-130px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes kimy-puddle-spread {
+  0% {
+    transform: scaleX(0.12) scaleY(0.25);
+    opacity: 0.4;
+  }
+  45% {
+    transform: scaleX(1.18) scaleY(1.05);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scaleX(2.4) scaleY(1.8);
+    opacity: 1;
+  }
+}
+
+.kimy-flask-wiggle {
+  animation: kimy-flask-wiggle 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+.kimy-flask-tip {
+  animation: kimy-flask-tip 0.56s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+}
+
+.kimy-wave-drift {
+  animation: kimy-wave-drift 2.6s linear infinite;
+}
+
+.kimy-wave-drift-reverse {
+  animation: kimy-wave-drift-reverse 3.4s linear infinite;
+}
+
+.kimy-splash-drop {
+  animation: kimy-splash-drop 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.kimy-bubble-float {
+  animation: kimy-bubble-float 1.35s ease-out infinite;
+}
+
+.kimy-puddle-spread {
+  animation: kimy-puddle-spread 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kimy-flask-wiggle,
+  .kimy-flask-tip,
+  .kimy-wave-drift,
+  .kimy-wave-drift-reverse,
+  .kimy-splash-drop,
+  .kimy-bubble-float,
+  .kimy-puddle-spread {
+    animation: none;
+  }
+}
