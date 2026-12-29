@@ -8,6 +8,11 @@ let sharedCtx: AudioContext | null = null
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null
   try {
+    const activation = (
+      navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }
+    ).userActivation
+    if (activation && !activation.hasBeenActive) return null
+
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
@@ -17,6 +22,7 @@ function getAudioContext(): AudioContext | null {
     }
     if (sharedCtx.state === 'suspended') {
       void sharedCtx.resume().catch(() => {})
+      return null
     }
     return sharedCtx
   } catch {

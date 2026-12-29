@@ -20,12 +20,15 @@ const cookieOptions = {
   path: '/',
 }
 
+const hasFigmaPayloadEnv = () => Boolean(process.env.FIGMA_EID)
+
 async function setSession(token: string, maxAge: number) {
   ;(await cookies()).set(sessionCookie, token, { ...cookieOptions, maxAge })
 }
 
 export function createAppAuth(appUserCollection: AuthCollectionSlug) {
   async function resolve() {
+    if (!hasFigmaPayloadEnv()) return null
     const token = (await cookies()).get(sessionCookie)?.value
     if (!token) return null
     const payload = await getPayload({ config })
@@ -57,6 +60,7 @@ export function createAppAuth(appUserCollection: AuthCollectionSlug) {
       schoolType: SchoolType
       grade: Grade
     }) {
+      if (!hasFigmaPayloadEnv()) return
       const payload = await getPayload({ config })
       await payload.create({
         collection: appUserCollection,
@@ -67,6 +71,7 @@ export function createAppAuth(appUserCollection: AuthCollectionSlug) {
       })
     },
     async login(email: string, password: string) {
+      if (!hasFigmaPayloadEnv()) return false
       const payload = await getPayload({ config })
       const { token, exp } = await payload.login({
         collection: appUserCollection,

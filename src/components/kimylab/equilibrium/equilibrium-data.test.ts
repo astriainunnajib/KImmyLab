@@ -1,24 +1,87 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
+  BONUS_GOGGLES_PPE,
   CHEMICAL_HAZARD_SYMBOLS,
   EQUILIBRIUM_QUIZ_QUESTIONS,
   EXPERIMENT_1_TUBES,
   EXPERIMENT_2_TUBES,
+  LAB_EQUIPMENT_GUIDE,
   LAB_PPE_ITEMS,
   LE_CHATELIER_FACTORS,
   MODULE_CORRECTIONS,
+  PROCEDURE_FLOWCHART_EXP1,
+  PROCEDURE_FLOWCHART_EXP2,
+  SAFETY_MINI_QUIZ,
+  SHORT_ESSAY_QUESTIONS,
+  TRUE_FALSE_QUESTIONS,
   evaluateEquilibriumQuiz,
+  evaluateFullEquilibriumQuiz,
+  evaluateSafetyMiniQuiz,
   simulateExperiment1Tube,
   simulateExperiment2Tube,
 } from './equilibrium-data'
+import {
+  INTERACTIVE_ROOM_PROPS,
+  LAB_CAMERA_PRESETS,
+  REAGENT_DROPPER_TOOLS,
+  isReagentBottleId,
+  requiredDropsForTube,
+} from './lab-props-catalog'
 
 describe('Class 11 Chemical Equilibrium Virtual Lab Data & Simulation', () => {
-  it('contains exact APD items (4) and Chemical Hazard Symbols (7) from PDF 1', () => {
+  it('defines 5 camera presets including 360° overview and topdown, plus interactive 3D props and 6 reagent droppers mapped to valid tubes', () => {
+    assert.equal(LAB_CAMERA_PRESETS.length, 5)
+    assert.ok(LAB_CAMERA_PRESETS.some((p) => p.id === 'room360'))
+    assert.ok(LAB_CAMERA_PRESETS.some((p) => p.id === 'topdown'))
+
+    const exp1Ids = new Set(EXPERIMENT_1_TUBES.map((t) => t.id))
+    const exp2Ids = new Set(EXPERIMENT_2_TUBES.map((t) => t.id))
+    const props = Object.values(INTERACTIVE_ROOM_PROPS)
+    assert.ok(props.length >= 22)
+    assert.ok('graduated-cylinder' in INTERACTIVE_ROOM_PROPS)
+    assert.ok('stirring-rod' in INTERACTIVE_ROOM_PROPS)
+    assert.ok('lab-sink' in INTERACTIVE_ROOM_PROPS)
+    assert.ok('waste-bin' in INTERACTIVE_ROOM_PROPS)
+    assert.ok('apd-rack' in INTERACTIVE_ROOM_PROPS)
+
+    for (const prop of props) {
+      if (prop.triggersExp1Tube) assert.ok(exp1Ids.has(prop.triggersExp1Tube))
+      if (prop.triggersExp2Tube) assert.ok(exp2Ids.has(prop.triggersExp2Tube))
+    }
+
+    const droppers = Object.values(REAGENT_DROPPER_TOOLS)
+    assert.equal(droppers.length, 6)
+    assert.equal(isReagentBottleId('reagent-fecl3'), true)
+    assert.equal(isReagentBottleId('microscope'), false)
+    for (const d of droppers) {
+      if (d.exp1TargetTube) assert.ok(exp1Ids.has(d.exp1TargetTube))
+      if (d.exp2TargetTube) assert.ok(exp2Ids.has(d.exp2TargetTube))
+    }
+
+    assert.equal(requiredDropsForTube('exp1', 'b'), 3)
+    assert.equal(requiredDropsForTube('exp1', 'd'), 5)
+    assert.equal(requiredDropsForTube('exp2', '2'), 2)
+    assert.equal(requiredDropsForTube('exp2', '5'), 5)
+  })
+
+  it('contains exact APD items (4), bonus goggles, K3 mini-quiz (3), and Chemical Hazard Symbols (7)', () => {
     assert.equal(LAB_PPE_ITEMS.length, 4)
+    assert.equal(BONUS_GOGGLES_PPE.id, 'goggles')
     assert.equal(CHEMICAL_HAZARD_SYMBOLS.length, 7)
     assert.equal(CHEMICAL_HAZARD_SYMBOLS[3].code, 'Xi')
     assert.equal(CHEMICAL_HAZARD_SYMBOLS[4].code, 'Xn')
+
+    assert.equal(SAFETY_MINI_QUIZ.length, 3)
+    const perfectK3: Record<string, string> = {}
+    for (const q of SAFETY_MINI_QUIZ) perfectK3[q.id] = q.correctOptionId
+    const k3Pass = evaluateSafetyMiniQuiz(perfectK3)
+    assert.equal(k3Pass.passed, true)
+    assert.equal(k3Pass.correctCount, 3)
+
+    const k3Fail = evaluateSafetyMiniQuiz({})
+    assert.equal(k3Fail.passed, false)
+    assert.equal(k3Fail.correctCount, 0)
   })
 
   it('models all 8 conditions of Percobaan 1 with exact visual states and shift directions', () => {
@@ -90,20 +153,41 @@ describe('Class 11 Chemical Equilibrium Virtual Lab Data & Simulation', () => {
     assert.ok(t5.volumeFillPercent > simulateExperiment2Tube('1').volumeFillPercent)
   })
 
-  it('includes all 7 Le Chatelier rows, 6 module corrections, and scores quiz accurately', () => {
+  it('includes 7 Le Chatelier rows, 6 corrections, equipment guide, flowcharts, and full 10 PG + 5 B/S + 5 Essay quiz evaluation', () => {
     assert.equal(LE_CHATELIER_FACTORS.length, 7)
     assert.equal(MODULE_CORRECTIONS.length, 6)
+    assert.ok(LAB_EQUIPMENT_GUIDE.length >= 10)
+    assert.equal(PROCEDURE_FLOWCHART_EXP1.length, 5)
+    assert.equal(PROCEDURE_FLOWCHART_EXP2.length, 5)
 
-    const perfectAnswers: Record<string, string> = {}
-    for (const q of EQUILIBRIUM_QUIZ_QUESTIONS) {
-      perfectAnswers[q.id] = q.correctOptionId
+    assert.equal(EQUILIBRIUM_QUIZ_QUESTIONS.length, 10)
+    assert.equal(TRUE_FALSE_QUESTIONS.length, 5)
+    assert.equal(SHORT_ESSAY_QUESTIONS.length, 5)
+
+    const perfectMc: Record<string, string> = {}
+    for (const q of EQUILIBRIUM_QUIZ_QUESTIONS) perfectMc[q.id] = q.correctOptionId
+    const perfectTf: Record<string, boolean> = {}
+    for (const tf of TRUE_FALSE_QUESTIONS) perfectTf[tf.id] = tf.isTrue
+    const sampleEssays: Record<string, string> = {
+      'essay-1': 'Ion fosfat mengikat Fe3+ bebas sehingga berkurang dan kesetimbangan bergeser ke kiri.',
     }
-    const evalPerfect = evaluateEquilibriumQuiz(perfectAnswers)
-    assert.equal(evalPerfect.correctCount, EQUILIBRIUM_QUIZ_QUESTIONS.length)
+
+    const evalPerfect = evaluateEquilibriumQuiz(perfectMc)
+    assert.equal(evalPerfect.correctCount, 10)
     assert.equal(evalPerfect.percentage, 100)
 
-    const evalEmpty = evaluateEquilibriumQuiz({})
-    assert.equal(evalEmpty.correctCount, 0)
-    assert.equal(evalEmpty.percentage, 0)
+    const fullPerfect = evaluateFullEquilibriumQuiz(perfectMc, perfectTf, sampleEssays)
+    assert.equal(fullPerfect.objectiveCorrect, 15)
+    assert.equal(fullPerfect.objectiveTotal, 15)
+    assert.equal(fullPerfect.objectivePercentage, 100)
+    assert.equal(fullPerfect.missedTopics.length, 0)
+    assert.equal(fullPerfect.essayAnsweredCount, 1)
+    assert.ok(fullPerfect.essayKeywordHits['essay-1'] >= 4)
+
+    const fullEmpty = evaluateFullEquilibriumQuiz({}, {}, {})
+    assert.equal(fullEmpty.objectiveCorrect, 0)
+    assert.equal(fullEmpty.objectivePercentage, 0)
+    assert.ok(fullEmpty.missedTopics.length >= 4)
+    assert.ok(fullEmpty.recommendations.length >= 4)
   })
 })

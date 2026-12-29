@@ -4,9 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" next dev --port ${PORT:-3000} --hostname ${FIGMA_DEV_SERVER_HOST:-0.0.0.0}",
-    "build": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" payload build",
+    "dev": "RAYON_NUM_THREADS=2 TOKIO_WORKER_THREADS=2 MALLOC_ARENA_MAX=2 NODE_OPTIONS=\"--no-deprecation --max-old-space-size=512 --max-semi-space-size=16\" next dev --port 3000 --hostname 0.0.0.0",
+    "build": "NODE_ENV=production RAYON_NUM_THREADS=1 TOKIO_WORKER_THREADS=1 MALLOC_ARENA_MAX=1 NODE_OPTIONS=\"--no-deprecation --max-old-space-size=768 --max-semi-space-size=16\" sh -c 'rm -rf .next/cache && if [ -n \"$FIGMA_EID\" ]; then payload build; else next build; fi'",
     "start": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" next start",
+    "lint": "tsc --noEmit",
     "format": "oxfmt",
     "generate:importmap": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" payload generate:importmap",
     "generate:types": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" payload generate:types",
@@ -56,5 +57,12 @@
       "esbuild",
       "unrs-resolver"
     ]
-  }
+  },
+  "overrides": {
+    "monaco-editor@0.55.1>dompurify": "3.5.0"
+  },
+  "trustedDependencies": [
+    "esbuild",
+    "unrs-resolver"
+  ]
 }

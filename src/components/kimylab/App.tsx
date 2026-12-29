@@ -432,6 +432,7 @@ export default function App() {
                               alt={name}
                               width={logo.width}
                               height={logo.height}
+                              unoptimized
                             />
                           ) : (
                             Icon && <Icon size={21} strokeWidth={1.7} aria-hidden="true" />

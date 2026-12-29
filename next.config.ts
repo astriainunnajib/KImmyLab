@@ -30,11 +30,14 @@ const allowedActionHosts = Array.from(
 )
 
 const nextConfig: NextConfig = {
-  webpack: (webpackConfig) => {
+  webpack: (webpackConfig, { dev }) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],
       '.js': ['.ts', '.tsx', '.js', '.jsx'],
       '.mjs': ['.mts', '.mjs'],
+    }
+    if (!dev) {
+      webpackConfig.cache = false
     }
 
     return webpackConfig
@@ -42,7 +45,40 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(dirname),
   },
-  output: 'standalone',
+  output: process.env.FIGMA || process.env.FIGMA_EID ? 'standalone' : undefined,
+  outputFileTracingExcludes: {
+    '**/*': [
+      'node_modules/@swc/core-*',
+      'node_modules/@next/swc-*',
+      'node_modules/@esbuild/**',
+      'node_modules/esbuild/**',
+      'node_modules/oxfmt/**',
+      'node_modules/@oxfmt/**',
+      'node_modules/typescript/**',
+      'node_modules/@types/**',
+      'node_modules/monaco-editor/**',
+      'node_modules/@mediapipe/**',
+      'node_modules/hls.js/**',
+      'node_modules/stats-gl/**',
+      'node_modules/prettier/**',
+      'node_modules/happy-dom/**',
+      'node_modules/three/**',
+      'node_modules/three-stdlib/**',
+      'node_modules/@react-three/**',
+      'node_modules/troika-*/**',
+      'node_modules/meshoptimizer/**',
+      'node_modules/lucide-react/**',
+      'node_modules/tailwindcss/**',
+      'node_modules/@tailwindcss/**',
+      'node_modules/lightningcss/**',
+      'node_modules/lightningcss-*/**',
+      'node_modules/postcss/**',
+      'node_modules/sharp/**',
+      'node_modules/@img/**',
+      '.playwright-cli/**',
+      'public/**',
+    ],
+  },
   images: {
     loader: 'custom',
     loaderFile: './figma-image-loader.ts',
@@ -56,11 +92,35 @@ const nextConfig: NextConfig = {
   // the preview origin is listed here, preventing client hydration inside the iframe.
   // Dev-only - ignored by `next build`.
   allowedDevOrigins: allowedDevHostnames,
+  productionBrowserSourceMaps: false,
   // Prerender source maps add ~100 MB per static build worker
   enablePrerenderSourceMaps: false,
   experimental: {
-    // Caps static build workers (~250-380 MB each) to lower `next build` peak memory
-    cpus: 2,
+    // Keep peak build memory low while finishing in ~25s so builds never OOM or time out
+    cpus: 1,
+    workerThreads: false,
+    optimizePackageImports: ['lucide-react', '@react-three/drei'],
+    serverMinification: false,
+    serverSourceMaps: false,
+    webpackMemoryOptimizations: true,
+    webpackBuildWorker: true,
+    staticGenerationMaxConcurrency: 1,
+    staticGenerationMinPagesPerWorker: 100,
+    preloadEntriesOnStart: false,
+    turbopackMemoryEviction: 'full',
+    turbopackGc: {
+      minProgressMs: 50,
+      rootTtlMs: 0,
+    },
+    turbopackMinify: {
+      client: true,
+      server: false,
+      edge: false,
+    },
+    turbopackFileSystemCacheForBuild: false,
+    turbopackFileSystemCacheForDev: false,
+    turbopackSourceMaps: false,
+    turbopackInputSourceMaps: false,
     // Payload Admin uses Next Server Actions. Allow exact platform-provisioned preview hosts.
     serverActions: {
       allowedOrigins: allowedActionHosts,

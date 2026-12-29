@@ -1,28 +1,33 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   AlertTriangle,
   ArrowLeftRight,
+  Atom,
   Award,
   Beaker,
   BookOpen,
   Check,
   CheckCircle2,
+  ClipboardEdit,
   Download,
   Droplets,
   Eye,
   FileText,
   Flame,
-  FlaskConical,
+  GraduationCap,
   Info,
-  Printer,
+  Lock,
   RotateCcw,
+  Save,
   ShieldCheck,
   Snowflake,
   Sparkles,
   Thermometer,
+  Unlock,
+  Wrench,
   XCircle,
 } from 'lucide-react'
 import KimyBackButton from '@/components/kimylab/KimyBackButton'
@@ -35,6 +40,7 @@ import {
   playTabSwitch,
 } from '@/components/kimylab/kimy-sound'
 import {
+  BONUS_GOGGLES_PPE,
   CHEMICAL_HAZARD_SYMBOLS,
   EQUILIBRIUM_QUIZ_QUESTIONS,
   EXPERIMENT_1_TUBES,
@@ -42,22 +48,30 @@ import {
   LAB_PPE_ITEMS,
   LE_CHATELIER_FACTORS,
   MODULE_CORRECTIONS,
-  MODULE_TEXTBOOK_REFERENCES,
   PDF_DOWNLOADS,
-  REPORT_FORMAT_SECTIONS,
-  SCIENTIFIC_ONLINE_REFERENCES,
+  SAFETY_MINI_QUIZ,
+  SHORT_ESSAY_QUESTIONS,
+  TRUE_FALSE_QUESTIONS,
   TUBE_VISUAL_STATES,
-  evaluateEquilibriumQuiz,
+  evaluateFullEquilibriumQuiz,
+  evaluateSafetyMiniQuiz,
   simulateExperiment1Tube,
   simulateExperiment2Tube,
   type Experiment1Tube,
   type Experiment2Tube,
   type HazardIconKey,
   type ShiftDirection,
+  type StudentObservationNote,
   type ThermalMode,
   type Tube4CrystalOption,
   type TubeVisualState,
 } from './equilibrium-data'
+import EquilibriumLab3D from './EquilibriumLab3D'
+import EquipmentGuideModal from './EquipmentGuideModal'
+import EquilibriumReportView from './EquilibriumReportView'
+import MicroscopicIonVisualizer from './MicroscopicIonVisualizer'
+
+const STORAGE_KEY = 'kimylab_eq11_progress_v1'
 
 type StudioTab = 'safety' | 'exp1' | 'exp2' | 'theory'
 
@@ -417,14 +431,26 @@ function ShiftBadge({ direction }: { direction: ShiftDirection }) {
 export default function EquilibriumLabStudio() {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState<StudioTab>('exp1')
+  const [hydrated, setHydrated] = useState(false)
 
-  // Tab 1: Safety APD checklist
+  // Student profile, guided quest mode & equipment guide
+  const [studentName, setStudentName] = useState('Siswa Kelas XI')
+  const [studentClass, setStudentClass] = useState('XI IPA 1')
+  const [guidedMode, setGuidedMode] = useState(false)
+  const [equipmentModalOpen, setEquipmentModalOpen] = useState(false)
+  const [equipmentGuideDone, setEquipmentGuideDone] = useState(false)
+  const [lockNotice, setLockNotice] = useState<string | null>(null)
+
+  // Tab 1: Safety APD checklist + bonus goggles + 3-question K3 mini-check
   const [checkedPpe, setCheckedPpe] = useState<Record<string, boolean>>({
     labjas: true,
     'sarung-tangan': true,
     masker: false,
     sepatu: false,
   })
+  const [gogglesChecked, setGogglesChecked] = useState(false)
+  const [safetyQuizAnswers, setSafetyQuizAnswers] = useState<Record<string, string>>({})
+  const [safetyQuizChecked, setSafetyQuizChecked] = useState(false)
   const [selectedHazard, setSelectedHazard] = useState<HazardIconKey>('corrosive')
 
   // Tab 2: Percobaan 1 state
@@ -433,6 +459,10 @@ export default function EquilibriumLabStudio() {
   const [exp1DropAnim, setExp1DropAnim] = useState<string | null>(null)
   const [nh3PrecipitateVisible, setNh3PrecipitateVisible] = useState(true)
   const [joveFollowUp, setJoveFollowUp] = useState<'none' | 'add-scn' | 'add-fe'>('none')
+  const [showExp1Micro, setShowExp1Micro] = useState(false)
+  const [exp1ObsMode, setExp1ObsMode] = useState<'auto' | 'student'>('auto')
+  const [exp1StudentNotes, setExp1StudentNotes] = useState<Record<string, StudentObservationNote>>({})
+  const [exp1StudentChecked, setExp1StudentChecked] = useState(false)
 
   // Tab 3: Percobaan 2 state
   const [exp2SelectedId, setExp2SelectedId] = useState<Experiment2Tube['id']>('1')
@@ -440,17 +470,176 @@ export default function EquilibriumLabStudio() {
   const [exp2DropAnim, setExp2DropAnim] = useState<string | null>(null)
   const [tube4Crystal, setTube4Crystal] = useState<Tube4CrystalOption>('na2hpo4')
   const [topViewCompare, setTopViewCompare] = useState(false)
+  const [showExp2Micro, setShowExp2Micro] = useState(false)
+  const [exp2ObsMode, setExp2ObsMode] = useState<'auto' | 'student'>('auto')
+  const [exp2StudentNotes, setExp2StudentNotes] = useState<Record<string, StudentObservationNote>>({})
+  const [exp2StudentChecked, setExp2StudentChecked] = useState(false)
 
-  // Tab 4: Quiz & Report state
+  // Tab 4: Theory Microscopic preview, Full Quiz (10 PG + 5 B/S + 5 Uraian) & Report draft
+  const [theoryMicroPreset, setTheoryMicroPreset] = useState<
+    'init' | 'right' | 'left' | 'heat' | 'ice' | 'dilute'
+  >('init')
   const [quizAnswers, setQuizAnswers] = useState<Record<string, string>>({})
+  const [tfAnswers, setTfAnswers] = useState<Record<string, boolean>>({})
+  const [essayAnswers, setEssayAnswers] = useState<Record<string, string>>({})
   const [quizSubmitted, setQuizSubmitted] = useState(false)
   const [showOfficialAnswers, setShowOfficialAnswers] = useState(false)
+  const [reportAnalysis, setReportAnalysis] = useState('')
+  const [reportDiscussion, setReportDiscussion] = useState('')
+  const [reportConclusion, setReportConclusion] = useState('')
+
+  // Hydrate saved student progress from localStorage on mount
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY)
+      if (raw) {
+        const parsed = JSON.parse(raw)
+        if (typeof parsed.studentName === 'string') setStudentName(parsed.studentName)
+        if (typeof parsed.studentClass === 'string') setStudentClass(parsed.studentClass)
+        if (typeof parsed.guidedMode === 'boolean') setGuidedMode(parsed.guidedMode)
+        if (typeof parsed.equipmentGuideDone === 'boolean')
+          setEquipmentGuideDone(parsed.equipmentGuideDone)
+        if (parsed.checkedPpe && typeof parsed.checkedPpe === 'object') setCheckedPpe(parsed.checkedPpe)
+        if (typeof parsed.gogglesChecked === 'boolean') setGogglesChecked(parsed.gogglesChecked)
+        if (parsed.safetyQuizAnswers) setSafetyQuizAnswers(parsed.safetyQuizAnswers)
+        if (typeof parsed.safetyQuizChecked === 'boolean')
+          setSafetyQuizChecked(parsed.safetyQuizChecked)
+        if (parsed.exp1Tested) setExp1Tested(parsed.exp1Tested)
+        if (parsed.exp2Tested) setExp2Tested(parsed.exp2Tested)
+        if (parsed.exp1StudentNotes) setExp1StudentNotes(parsed.exp1StudentNotes)
+        if (parsed.exp2StudentNotes) setExp2StudentNotes(parsed.exp2StudentNotes)
+        if (parsed.quizAnswers) setQuizAnswers(parsed.quizAnswers)
+        if (parsed.tfAnswers) setTfAnswers(parsed.tfAnswers)
+        if (parsed.essayAnswers) setEssayAnswers(parsed.essayAnswers)
+        if (typeof parsed.quizSubmitted === 'boolean') setQuizSubmitted(parsed.quizSubmitted)
+        if (typeof parsed.reportAnalysis === 'string') setReportAnalysis(parsed.reportAnalysis)
+        if (typeof parsed.reportDiscussion === 'string') setReportDiscussion(parsed.reportDiscussion)
+        if (typeof parsed.reportConclusion === 'string') setReportConclusion(parsed.reportConclusion)
+      }
+    } catch {
+      // Ignore malformed storage
+    }
+    setHydrated(true)
+  }, [])
+
+  // Auto-save progress to localStorage whenever key state updates
+  useEffect(() => {
+    if (!hydrated) return
+    try {
+      window.localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          studentName,
+          studentClass,
+          guidedMode,
+          equipmentGuideDone,
+          checkedPpe,
+          gogglesChecked,
+          safetyQuizAnswers,
+          safetyQuizChecked,
+          exp1Tested,
+          exp2Tested,
+          exp1StudentNotes,
+          exp2StudentNotes,
+          quizAnswers,
+          tfAnswers,
+          essayAnswers,
+          quizSubmitted,
+          reportAnalysis,
+          reportDiscussion,
+          reportConclusion,
+        }),
+      )
+    } catch {
+      // Ignore storage quota issues
+    }
+  }, [
+    hydrated,
+    studentName,
+    studentClass,
+    guidedMode,
+    equipmentGuideDone,
+    checkedPpe,
+    gogglesChecked,
+    safetyQuizAnswers,
+    safetyQuizChecked,
+    exp1Tested,
+    exp2Tested,
+    exp1StudentNotes,
+    exp2StudentNotes,
+    quizAnswers,
+    tfAnswers,
+    essayAnswers,
+    quizSubmitted,
+    reportAnalysis,
+    reportDiscussion,
+    reportConclusion,
+  ])
 
   const ppeCheckedCount = Object.values(checkedPpe).filter(Boolean).length
   const exp1TestedCount = Object.values(exp1Tested).filter(Boolean).length
   const exp2TestedCount = Object.values(exp2Tested).filter(Boolean).length
 
-  const quizEval = useMemo(() => evaluateEquilibriumQuiz(quizAnswers), [quizAnswers])
+  const safetyMiniEval = useMemo(
+    () => evaluateSafetyMiniQuiz(safetyQuizAnswers),
+    [safetyQuizAnswers],
+  )
+  const fullQuizEval = useMemo(
+    () => evaluateFullEquilibriumQuiz(quizAnswers, tfAnswers, essayAnswers),
+    [quizAnswers, tfAnswers, essayAnswers],
+  )
+
+  const safetyReady = ppeCheckedCount === 4 && safetyMiniEval.passed
+  const exp1Done = exp1TestedCount >= EXPERIMENT_1_TUBES.length
+  const exp2Done = exp2TestedCount >= EXPERIMENT_2_TUBES.length
+
+  // Overall progress percentage (APD 15% + K3 10% + Alat 10% + Exp1 25% + Exp2 20% + Quiz 20%)
+  const overallProgress = Math.min(
+    100,
+    Math.round(
+      (ppeCheckedCount / 4) * 15 +
+        (safetyMiniEval.correctCount / SAFETY_MINI_QUIZ.length) * 10 +
+        (equipmentGuideDone ? 10 : 0) +
+        (exp1TestedCount / EXPERIMENT_1_TUBES.length) * 25 +
+        (exp2TestedCount / EXPERIMENT_2_TUBES.length) * 20 +
+        (quizSubmitted ? 20 : (Object.keys(quizAnswers).length / EQUILIBRIUM_QUIZ_QUESTIONS.length) * 10),
+    ),
+  )
+
+  const isTabLocked = (tab: StudioTab): boolean => {
+    if (!guidedMode) return false
+    if (tab === 'safety') return false
+    if (tab === 'exp1') return !safetyReady
+    if (tab === 'exp2') return !safetyReady || !exp1Done
+    if (tab === 'theory') return !safetyReady || !exp1Done || !exp2Done
+    return false
+  }
+
+  const updateExp1Note = (tubeId: string, patch: Partial<StudentObservationNote>) => {
+    setExp1StudentNotes((prev) => ({
+      ...prev,
+      [tubeId]: {
+        observedColor: prev[tubeId]?.observedColor ?? '',
+        precipitate: prev[tubeId]?.precipitate ?? 'Tidak ada',
+        shiftDirection: prev[tubeId]?.shiftDirection ?? '',
+        note: prev[tubeId]?.note ?? '',
+        ...patch,
+      },
+    }))
+  }
+
+  const updateExp2Note = (tubeId: string, patch: Partial<StudentObservationNote>) => {
+    setExp2StudentNotes((prev) => ({
+      ...prev,
+      [tubeId]: {
+        observedColor: prev[tubeId]?.observedColor ?? '',
+        precipitate: prev[tubeId]?.precipitate ?? 'Tidak ada',
+        shiftDirection: prev[tubeId]?.shiftDirection ?? '',
+        note: prev[tubeId]?.note ?? '',
+        ...patch,
+      },
+    }))
+  }
 
   const handleBack = () => {
     playPop(0.95)
@@ -467,6 +656,19 @@ export default function EquilibriumLabStudio() {
   }
 
   const switchTab = (tab: StudioTab) => {
+    if (isTabLocked(tab)) {
+      playPop(0.75)
+      if (tab === 'exp1') {
+        setLockNotice('Mode Misi aktif: Selesaikan 4 APD & Mini-Cek K3 (3/3) dulu untuk membuka Percobaan 1!')
+      } else if (tab === 'exp2') {
+        setLockNotice('Mode Misi aktif: Uji semua 8 kondisi Percobaan 1 dulu untuk membuka Percobaan 2!')
+      } else {
+        setLockNotice('Mode Misi aktif: Selesaikan Percobaan 1 & 2 dulu untuk membuka Kuis & Laporan!')
+      }
+      window.setTimeout(() => setLockNotice(null), 4000)
+      return
+    }
+    setLockNotice(null)
     playTabSwitch()
     setActiveTab(tab)
   }
@@ -537,6 +739,7 @@ export default function EquilibriumLabStudio() {
               { id: 'theory' as const, label: 'Teori, Kuis & Laporan' },
             ].map((item) => {
               const active = activeTab === item.id
+              const locked = isTabLocked(item.id)
               return (
                 <button
                   key={item.id}
@@ -546,9 +749,12 @@ export default function EquilibriumLabStudio() {
                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-extrabold transition ${
                     active
                       ? 'bg-slate-900 text-white shadow-xs'
-                      : 'text-slate-600 hover:bg-white hover:text-slate-900'
+                      : locked
+                        ? 'text-slate-400 hover:bg-white/60'
+                        : 'text-slate-600 hover:bg-white hover:text-slate-900'
                   }`}
                 >
+                  {locked && <Lock size={11} className="text-amber-500" />}
                   <span>{item.label}</span>
                   {item.badge && (
                     <span
@@ -565,11 +771,27 @@ export default function EquilibriumLabStudio() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                playPop(1.06)
+                setEquipmentModalOpen(true)
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                equipmentGuideDone
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                  : 'border-indigo-200 bg-indigo-50/70 text-indigo-800 hover:bg-indigo-100'
+              }`}
+            >
+              <Wrench size={13} />
+              <span className="hidden sm:inline">Alat &amp; Bahan</span>
+              {equipmentGuideDone && <Check size={12} strokeWidth={3} />}
+            </button>
             <a
               href={PDF_DOWNLOADS[0].href}
               download
               onClick={() => playPop(1.05)}
-              className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700 sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700 lg:inline-flex"
             >
               <Download size={13} /> Modul PDF
             </a>
@@ -578,9 +800,37 @@ export default function EquilibriumLabStudio() {
         </div>
       </header>
 
+      {/* Equipment & Reagents Guide Modal */}
+      <EquipmentGuideModal
+        open={equipmentModalOpen}
+        completed={equipmentGuideDone}
+        onClose={() => setEquipmentModalOpen(false)}
+        onMarkCompleted={() => setEquipmentGuideDone(true)}
+      />
+
       {/* Main Content */}
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        {/* Compact Equilibrium Reaction Banner */}
+        {lockNotice && (
+          <div className="mb-4 flex items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-bold text-amber-950 shadow-xs">
+            <span className="inline-flex items-center gap-2">
+              <Lock size={14} className="shrink-0 text-amber-600" />
+              {lockNotice}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                playPop(1.05)
+                setGuidedMode(false)
+                setLockNotice(null)
+              }}
+              className="shrink-0 rounded-lg bg-white px-2.5 py-1 text-[11px] font-extrabold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-100"
+            >
+              Buka Mode Bebas
+            </button>
+          </div>
+        )}
+
+        {/* Compact Equilibrium Reaction Banner + Student Profile & Progress Strip */}
         <section className="mb-6 rounded-3xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -626,6 +876,70 @@ export default function EquilibriumLabStudio() {
                   </span>
                 )
               })}
+            </div>
+          </div>
+
+          {/* Student Identity, Progress Bar & Mode Bebas / Mode Misi Strip */}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5 print:hidden">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-indigo-700">
+                <GraduationCap size={14} /> Profil:
+              </span>
+              <input
+                type="text"
+                value={studentName}
+                onChange={(e) => setStudentName(e.target.value)}
+                aria-label="Nama siswa"
+                placeholder="Nama Siswa"
+                className="w-36 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-800 focus:border-indigo-400 focus:bg-white focus:outline-none"
+              />
+              <input
+                type="text"
+                value={studentClass}
+                onChange={(e) => setStudentClass(e.target.value)}
+                aria-label="Kelas siswa"
+                placeholder="XI IPA 1"
+                className="w-24 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-800 focus:border-indigo-400 focus:bg-white focus:outline-none"
+              />
+              <span className="hidden items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-extrabold text-emerald-700 sm:inline-flex">
+                <Save size={11} /> Progres Tersimpan
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Live Progress Bar */}
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-bold text-slate-500">Progres Lab</span>
+                <div className="h-2 w-24 overflow-hidden rounded-full bg-slate-100 sm:w-32">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-cyan-500 transition-all duration-500"
+                    style={{ width: `${overallProgress}%` }}
+                  />
+                </div>
+                <span className="font-mono text-xs font-black text-indigo-700">
+                  {overallProgress}%
+                </span>
+              </div>
+
+              {/* Mode Bebas (Guru/Eksplorasi) vs Mode Misi Bertahap (Siswa) */}
+              <button
+                type="button"
+                onClick={() => {
+                  playPop(1.06)
+                  const next = !guidedMode
+                  setGuidedMode(next)
+                  if (next && !safetyReady) setActiveTab('safety')
+                }}
+                title="Mode Bebas cocok untuk guru & demo cepat; Mode Misi mengunci tahap berurutan untuk siswa"
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-[11px] font-extrabold transition ${
+                  guidedMode
+                    ? 'border-indigo-300 bg-indigo-950 text-white'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50 hover:text-indigo-900'
+                }`}
+              >
+                {guidedMode ? <Lock size={12} className="text-cyan-300" /> : <Unlock size={12} />}
+                {guidedMode ? 'Mode Misi Bertahap' : 'Mode Bebas (Guru/Siswa)'}
+              </button>
             </div>
           </div>
         </section>
@@ -697,6 +1011,38 @@ export default function EquilibriumLabStudio() {
                   })}
                 </div>
 
+                {/* Bonus Recommended PPE: Safety Goggles (PDF §6) */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !gogglesChecked
+                    setGogglesChecked(next)
+                    playPop(next ? 1.15 : 0.85)
+                  }}
+                  aria-pressed={gogglesChecked}
+                  className={`mt-2.5 flex w-full items-start gap-3 rounded-2xl border border-dashed p-3.5 text-left transition ${
+                    gogglesChecked
+                      ? 'border-cyan-400 bg-cyan-50/70'
+                      : 'border-slate-300 bg-slate-50/50 hover:border-cyan-300 hover:bg-white'
+                  }`}
+                >
+                  <span
+                    className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg border transition ${
+                      gogglesChecked
+                        ? 'border-cyan-600 bg-cyan-600 text-white'
+                        : 'border-slate-300 bg-white text-transparent'
+                    }`}
+                  >
+                    <Check size={14} strokeWidth={3} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-extrabold text-slate-900">
+                      + Rekomendasi Ekstra: {BONUS_GOGGLES_PPE.name}
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-600">{BONUS_GOGGLES_PPE.purpose}</p>
+                  </div>
+                </button>
+
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/70 p-3.5">
                   <div className="flex items-center gap-2 text-xs font-bold text-indigo-900">
                     <ShieldCheck size={18} className="text-indigo-600" />
@@ -714,7 +1060,10 @@ export default function EquilibriumLabStudio() {
                         masker: true,
                         sepatu: true,
                       })
-                      setActiveTab('exp1')
+                      setGogglesChecked(true)
+                      if (!guidedMode || safetyMiniEval.passed) {
+                        setActiveTab('exp1')
+                      }
                     }}
                     className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-extrabold text-white transition hover:bg-indigo-700 active:scale-95"
                   >
@@ -783,12 +1132,123 @@ export default function EquilibriumLabStudio() {
                 </div>
               </section>
             </div>
+
+            {/* Evaluasi Singkat K3 (3 Quick Safety Check Questions - PDF §6) */}
+            <section className="rounded-3xl border border-emerald-200/80 bg-white p-5 shadow-xs sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="font-mono text-[11px] font-bold text-emerald-700 uppercase">
+                    Mini-Cek Keselamatan Kerja (Sebelum Masuk Lab)
+                  </p>
+                  <h2 className="font-(--rounded) text-lg font-black text-slate-900">
+                    Evaluasi Singkat K3 ({safetyMiniEval.correctCount}/{safetyMiniEval.totalCount})
+                  </h2>
+                </div>
+                <div className="flex items-center gap-2">
+                  {safetyMiniEval.passed && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-800">
+                      <CheckCircle2 size={14} /> Lulus Cek K3 · Siap Praktikum!
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSafetyQuizChecked(true)
+                      if (safetyMiniEval.passed) playSuccess()
+                      else playPop(1.05)
+                    }}
+                    className="rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-extrabold text-white transition hover:bg-emerald-700"
+                  >
+                    Periksa K3
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-4 grid gap-3 md:grid-cols-3">
+                {SAFETY_MINI_QUIZ.map((q, idx) => {
+                  const chosen = safetyQuizAnswers[q.id]
+                  const ok = safetyMiniEval.results[q.id]
+                  return (
+                    <article
+                      key={q.id}
+                      className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5"
+                    >
+                      <p className="font-mono text-[10px] font-bold text-indigo-600 uppercase">
+                        Cek K3 #{idx + 1}
+                      </p>
+                      <p className="mt-1 text-xs font-extrabold text-slate-900">{q.prompt}</p>
+                      <div className="mt-2.5 space-y-1.5">
+                        {q.options.map((opt) => {
+                          const selected = chosen === opt.id
+                          const right = safetyQuizChecked && opt.id === q.correctOptionId
+                          const wrong = safetyQuizChecked && selected && opt.id !== q.correctOptionId
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => {
+                                playPop(1.06)
+                                setSafetyQuizAnswers((prev) => ({ ...prev, [q.id]: opt.id }))
+                              }}
+                              className={`flex w-full items-start gap-1.5 rounded-xl border p-2 text-left text-[11px] transition ${
+                                right
+                                  ? 'border-emerald-400 bg-emerald-50 font-bold text-emerald-950'
+                                  : wrong
+                                    ? 'border-rose-400 bg-rose-50 text-rose-900'
+                                    : selected
+                                      ? 'border-indigo-400 bg-indigo-50 font-bold text-indigo-950'
+                                      : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300'
+                              }`}
+                            >
+                              <span className="font-mono font-black uppercase">{opt.id}.</span>
+                              <span>{opt.text}</span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                      {safetyQuizChecked && (
+                        <p
+                          className={`mt-2 rounded-lg px-2 py-1 text-[11px] font-semibold ${
+                            ok ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-900'
+                          }`}
+                        >
+                          {q.feedback}
+                        </p>
+                      )}
+                    </article>
+                  )
+                })}
+              </div>
+            </section>
           </div>
         )}
 
         {/* ===================== TAB 2: PERCOBAAN 1 (8 KONDISI) ===================== */}
         {activeTab === 'exp1' && (
           <div className="space-y-6">
+            {/* Hero 360° Interactive 3D KimyLab Laboratory Room */}
+            <EquilibriumLab3D
+              experiment="exp1"
+              selectedTubeId={exp1SelectedId}
+              testedMap={exp1Tested}
+              nh3PrecipitateVisible={nh3PrecipitateVisible}
+              joveFollowUp={joveFollowUp}
+              tube4Crystal={tube4Crystal}
+              onSelectTube={(id) => setExp1SelectedId(id as Experiment1Tube['id'])}
+              onTestTube={(id) => triggerExp1Test(id as Experiment1Tube['id'])}
+              onTestAll={() => {
+                const all: Record<string, boolean> = {}
+                for (const t of EXPERIMENT_1_TUBES) all[t.id] = true
+                setExp1Tested(all)
+              }}
+              onResetAll={() => {
+                setExp1Tested({ a: true })
+                setExp1SelectedId('a')
+                setJoveFollowUp('none')
+              }}
+              onOpenSafetyTab={() => switchTab('safety')}
+            />
+
             {/* Workbench + Inspector */}
             <div className="grid gap-6 lg:grid-cols-12">
               {/* Left 7 cols: Interactive Test Tube Rack (a..f + Panas + Dingin) */}
@@ -807,7 +1267,21 @@ export default function EquilibriumLabStudio() {
                       <strong>Panas</strong> & <strong>Dingin</strong>.
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playPop(1.08)
+                        setShowExp1Micro((v) => !v)
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-extrabold transition ${
+                        showExp1Micro
+                          ? 'border-cyan-400 bg-indigo-950 text-cyan-200'
+                          : 'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100'
+                      }`}
+                    >
+                      <Atom size={13} /> {showExp1Micro ? 'Tutup Ion Mikroskopis' : 'Lihat Ion Mikroskopis'}
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
@@ -834,6 +1308,19 @@ export default function EquilibriumLabStudio() {
                     </button>
                   </div>
                 </div>
+
+                {showExp1Micro && (
+                  <div className="mt-4">
+                    <MicroscopicIonVisualizer
+                      tubeLabel={`${activeExp1Tube.label} (${activeExp1Tube.treatment})`}
+                      visualState={activeExp1Sim.visualState}
+                      shiftDirection={activeExp1Sim.shiftDirection}
+                      thermal={exp1Tested[activeExp1Tube.id] ? activeExp1Tube.thermal : 'ambient'}
+                      fillPercent={activeExp1Sim.volumeFillPercent}
+                      tested={Boolean(exp1Tested[activeExp1Tube.id])}
+                    />
+                  </div>
+                )}
 
                 {/* Test Tube Rack */}
                 <div className="mt-5 rounded-2xl border border-slate-200/80 bg-gradient-to-b from-slate-50 via-white to-slate-100/90 p-3.5">
@@ -1089,7 +1576,7 @@ export default function EquilibriumLabStudio() {
               </section>
             </div>
 
-            {/* Auto-Filling Observation Table Percobaan 1 (Exact PDF 2 pp. 1–2) */}
+            {/* Observation Table Percobaan 1: Auto Module Key + Student Mandiri Mode (PDF §13) */}
             <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -1097,39 +1584,89 @@ export default function EquilibriumLabStudio() {
                     Tabel Hasil Pengamatan — Percobaan 1
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Terisi otomatis sesuai modul hasil praktikum saat kamu menguji setiap tabung.
+                    {exp1ObsMode === 'student'
+                      ? 'Mode Catat Mandiri: tuliskan hasil pengamatanmu sendiri tanpa bocoran, lalu cek kebenarannya!'
+                      : 'Terisi otomatis sesuai modul hasil praktikum saat kamu menguji setiap tabung.'}
                   </p>
                 </div>
-                <span className="rounded-full bg-indigo-50 px-3 py-1 font-mono text-xs font-extrabold text-indigo-700">
-                  {exp1TestedCount} / {EXPERIMENT_1_TUBES.length} tabung tercatat
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-extrabold">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playPop(1.04)
+                        setExp1ObsMode('auto')
+                      }}
+                      className={`rounded-lg px-2.5 py-1 transition ${
+                        exp1ObsMode === 'auto' ? 'bg-white text-indigo-800 shadow-2xs' : 'text-slate-600'
+                      }`}
+                    >
+                      Kunci Modul
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playPop(1.04)
+                        setExp1ObsMode('student')
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 transition ${
+                        exp1ObsMode === 'student'
+                          ? 'bg-indigo-700 text-white shadow-2xs'
+                          : 'text-slate-600'
+                      }`}
+                    >
+                      <ClipboardEdit size={12} /> Catat Mandiri
+                    </button>
+                  </div>
+                  {exp1ObsMode === 'student' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playSuccess()
+                        setExp1StudentChecked((v) => !v)
+                      }}
+                      className="rounded-xl bg-emerald-600 px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-emerald-700"
+                    >
+                      {exp1StudentChecked ? 'Sembunyikan Cek' : 'Cek Catatan Saya'}
+                    </button>
+                  )}
+                  <span className="rounded-full bg-indigo-50 px-3 py-1 font-mono text-xs font-extrabold text-indigo-700">
+                    {exp1TestedCount} / {EXPERIMENT_1_TUBES.length} tabung
+                  </span>
+                </div>
               </div>
 
               <div className="mt-4 overflow-x-auto">
-                <table className="w-full min-w-[680px] border-collapse text-left text-xs">
+                <table className="w-full min-w-[700px] border-collapse text-left text-xs">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-extrabold text-slate-600 uppercase">
                       <th className="rounded-tl-xl px-3 py-2.5">Tabung</th>
                       <th className="px-3 py-2.5">Perlakuan</th>
                       <th className="px-3 py-2.5">Warna yang Diamati</th>
                       <th className="px-3 py-2.5">Arah Geser</th>
-                      <th className="rounded-tr-xl px-3 py-2.5">Reaksi / Penjelasan</th>
+                      <th className="rounded-tr-xl px-3 py-2.5">
+                        {exp1ObsMode === 'student' ? 'Endapan & Catatan Siswa' : 'Reaksi / Penjelasan'}
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {EXPERIMENT_1_TUBES.map((tube) => {
                       const tested = Boolean(exp1Tested[tube.id])
                       const st = TUBE_VISUAL_STATES[tube.visualState]
+                      const note = exp1StudentNotes[tube.id]
+                      const shiftMatches = note?.shiftDirection === tube.shiftDirection
                       return (
                         <tr
                           key={tube.id}
                           onClick={() => {
-                            playPop(1.0)
-                            setExp1SelectedId(tube.id)
+                            if (exp1ObsMode === 'auto') {
+                              playPop(1.0)
+                              setExp1SelectedId(tube.id)
+                            }
                           }}
-                          className={`cursor-pointer transition ${
+                          className={`transition ${
                             exp1SelectedId === tube.id ? 'bg-indigo-50/70' : 'hover:bg-slate-50'
-                          }`}
+                          } ${exp1ObsMode === 'auto' ? 'cursor-pointer' : ''}`}
                         >
                           <td className="px-3 py-2.5 font-mono font-black text-slate-900">
                             {tube.shortLabel}
@@ -1138,7 +1675,18 @@ export default function EquilibriumLabStudio() {
                             {tube.treatment}
                           </td>
                           <td className="px-3 py-2.5">
-                            {tested ? (
+                            {exp1ObsMode === 'student' ? (
+                              <input
+                                type="text"
+                                value={note?.observedColor ?? ''}
+                                onChange={(e) =>
+                                  updateExp1Note(tube.id, { observedColor: e.target.value })
+                                }
+                                placeholder="Misal: Merah lebih pekat"
+                                aria-label={`Warna pengamatan ${tube.label}`}
+                                className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs focus:border-indigo-400 focus:outline-none"
+                              />
+                            ) : tested ? (
                               <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
                                 <span
                                   className="size-3 shrink-0 rounded-full border border-black/15"
@@ -1151,14 +1699,62 @@ export default function EquilibriumLabStudio() {
                             )}
                           </td>
                           <td className="px-3 py-2.5">
-                            {tested ? (
+                            {exp1ObsMode === 'student' ? (
+                              <div className="flex items-center gap-1.5">
+                                <select
+                                  value={note?.shiftDirection ?? ''}
+                                  onChange={(e) =>
+                                    updateExp1Note(tube.id, {
+                                      shiftDirection: e.target.value as '' | ShiftDirection,
+                                    })
+                                  }
+                                  aria-label={`Arah pergeseran ${tube.label}`}
+                                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold focus:border-indigo-400 focus:outline-none"
+                                >
+                                  <option value="">Pilih arah...</option>
+                                  <option value="Setimbang awal">Setimbang awal</option>
+                                  <option value="Kanan">Kanan (FeSCN²⁺ ↑)</option>
+                                  <option value="Kiri">Kiri (FeSCN²⁺ ↓)</option>
+                                </select>
+                                {exp1StudentChecked && note?.shiftDirection && (
+                                  shiftMatches ? (
+                                    <CheckCircle2 size={15} className="shrink-0 text-emerald-600" />
+                                  ) : (
+                                    <span className="text-[10px] font-extrabold text-rose-600">
+                                      Kunci: {tube.shiftDirection}
+                                    </span>
+                                  )
+                                )}
+                              </div>
+                            ) : tested ? (
                               <ShiftBadge direction={tube.shiftDirection} />
                             ) : (
                               <span className="text-slate-300">—</span>
                             )}
                           </td>
                           <td className="px-3 py-2.5 text-slate-600">
-                            {tested ? tube.reactionSummary : '—'}
+                            {exp1ObsMode === 'student' ? (
+                              <select
+                                value={note?.precipitate ?? 'Tidak ada'}
+                                onChange={(e) =>
+                                  updateExp1Note(tube.id, {
+                                    precipitate: e.target.value as StudentObservationNote['precipitate'],
+                                  })
+                                }
+                                aria-label={`Endapan ${tube.label}`}
+                                className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs focus:border-indigo-400 focus:outline-none"
+                              >
+                                <option value="Tidak ada">Tidak ada endapan</option>
+                                <option value="Endapan putih">Endapan putih (AgSCN↓/AgCl↓)</option>
+                                <option value="Endapan cokelat kemerahan">
+                                  Endapan cokelat kemerahan Fe(OH)₃↓
+                                </option>
+                              </select>
+                            ) : tested ? (
+                              tube.reactionSummary
+                            ) : (
+                              '—'
+                            )}
                           </td>
                         </tr>
                       )
@@ -1173,6 +1769,29 @@ export default function EquilibriumLabStudio() {
         {/* ===================== TAB 3: PERCOBAAN 2 (5 TABUNG + VOLUME) ===================== */}
         {activeTab === 'exp2' && (
           <div className="space-y-6">
+            {/* Hero 360° Interactive 3D KimyLab Laboratory Room */}
+            <EquilibriumLab3D
+              experiment="exp2"
+              selectedTubeId={exp2SelectedId}
+              testedMap={exp2Tested}
+              nh3PrecipitateVisible={nh3PrecipitateVisible}
+              joveFollowUp={joveFollowUp}
+              tube4Crystal={tube4Crystal}
+              onSelectTube={(id) => setExp2SelectedId(id as Experiment2Tube['id'])}
+              onTestTube={(id) => triggerExp2Test(id as Experiment2Tube['id'])}
+              onTestAll={() => {
+                const all: Record<string, boolean> = {}
+                for (const t of EXPERIMENT_2_TUBES) all[t.id] = true
+                setExp2Tested(all)
+              }}
+              onResetAll={() => {
+                setExp2Tested({ '1': true })
+                setExp2SelectedId('1')
+                setTopViewCompare(false)
+              }}
+              onOpenSafetyTab={() => switchTab('safety')}
+            />
+
             <div className="grid gap-6 lg:grid-cols-12">
               {/* Left 7 cols: 5-Tube Rack + Top-Down Optical Comparison */}
               <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7 sm:p-6">
@@ -1189,7 +1808,21 @@ export default function EquilibriumLabStudio() {
                       diaduk sampai warna tetap, lalu dibagi sama banyak ke <strong>5 tabung</strong>.
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playPop(1.08)
+                        setShowExp2Micro((v) => !v)
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-extrabold transition ${
+                        showExp2Micro
+                          ? 'border-cyan-400 bg-indigo-950 text-cyan-200'
+                          : 'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100'
+                      }`}
+                    >
+                      <Atom size={13} /> {showExp2Micro ? 'Tutup Ion Mikroskopis' : 'Lihat Ion Mikroskopis'}
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
@@ -1216,6 +1849,18 @@ export default function EquilibriumLabStudio() {
                     </button>
                   </div>
                 </div>
+
+                {showExp2Micro && (
+                  <div className="mt-4">
+                    <MicroscopicIonVisualizer
+                      tubeLabel={`${activeExp2Tube.label} (${activeExp2Tube.treatment})`}
+                      visualState={activeExp2Sim.visualState}
+                      shiftDirection={activeExp2Sim.shiftDirection}
+                      fillPercent={activeExp2Sim.volumeFillPercent}
+                      tested={Boolean(exp2Tested[activeExp2Tube.id])}
+                    />
+                  </div>
+                )}
 
                 {/* 5-Tube Interactive Rack */}
                 <div className="mt-5 rounded-2xl border border-slate-200/80 bg-gradient-to-b from-slate-50 via-white to-slate-100/90 p-3.5">
@@ -1449,11 +2094,62 @@ export default function EquilibriumLabStudio() {
               </section>
             </div>
 
-            {/* Auto-Filling Observation Table Percobaan 2 (Exact PDF 2 pp. 2–3) */}
+            {/* Observation Table Percobaan 2: Auto Module Key + Student Mandiri Mode */}
             <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-              <h3 className="font-(--rounded) text-lg font-black text-slate-900">
-                Tabel Hasil Pengamatan — Percobaan 2
-              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-(--rounded) text-lg font-black text-slate-900">
+                    Tabel Hasil Pengamatan — Percobaan 2
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    {exp2ObsMode === 'student'
+                      ? 'Mode Catat Mandiri: catat perbandingan warna terhadap Tabung 1 & arah pergeseranmu sendiri.'
+                      : 'Terisi otomatis sesuai modul hasil praktikum saat kamu menguji setiap tabung.'}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-extrabold">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playPop(1.04)
+                        setExp2ObsMode('auto')
+                      }}
+                      className={`rounded-lg px-2.5 py-1 transition ${
+                        exp2ObsMode === 'auto' ? 'bg-white text-indigo-800 shadow-2xs' : 'text-slate-600'
+                      }`}
+                    >
+                      Kunci Modul
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playPop(1.04)
+                        setExp2ObsMode('student')
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 transition ${
+                        exp2ObsMode === 'student'
+                          ? 'bg-indigo-700 text-white shadow-2xs'
+                          : 'text-slate-600'
+                      }`}
+                    >
+                      <ClipboardEdit size={12} /> Catat Mandiri
+                    </button>
+                  </div>
+                  {exp2ObsMode === 'student' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playSuccess()
+                        setExp2StudentChecked((v) => !v)
+                      }}
+                      className="rounded-xl bg-emerald-600 px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-emerald-700"
+                    >
+                      {exp2StudentChecked ? 'Sembunyikan Cek' : 'Cek Catatan Saya'}
+                    </button>
+                  )}
+                </div>
+              </div>
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full min-w-[680px] border-collapse text-left text-xs">
                   <thead>
@@ -1462,23 +2158,29 @@ export default function EquilibriumLabStudio() {
                       <th className="px-3 py-2.5">Perlakuan</th>
                       <th className="px-3 py-2.5">Warna Dibanding Tabung 1</th>
                       <th className="px-3 py-2.5">Arah Geser</th>
-                      <th className="rounded-tr-xl px-3 py-2.5">Kesimpulan</th>
+                      <th className="rounded-tr-xl px-3 py-2.5">
+                        {exp2ObsMode === 'student' ? 'Catatan Siswa' : 'Kesimpulan'}
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {EXPERIMENT_2_TUBES.map((tube) => {
                       const tested = Boolean(exp2Tested[tube.id])
                       const sim = simulateExperiment2Tube(tube.id, { tube4Crystal })
+                      const note = exp2StudentNotes[tube.id]
+                      const shiftMatches = note?.shiftDirection === sim.shiftDirection
                       return (
                         <tr
                           key={tube.id}
                           onClick={() => {
-                            playPop(1.0)
-                            setExp2SelectedId(tube.id)
+                            if (exp2ObsMode === 'auto') {
+                              playPop(1.0)
+                              setExp2SelectedId(tube.id)
+                            }
                           }}
-                          className={`cursor-pointer transition ${
+                          className={`transition ${
                             exp2SelectedId === tube.id ? 'bg-indigo-50/70' : 'hover:bg-slate-50'
-                          }`}
+                          } ${exp2ObsMode === 'auto' ? 'cursor-pointer' : ''}`}
                         >
                           <td className="px-3 py-2.5 font-mono font-black text-slate-900">
                             {tube.shortLabel}
@@ -1489,7 +2191,18 @@ export default function EquilibriumLabStudio() {
                               : tube.treatment}
                           </td>
                           <td className="px-3 py-2.5">
-                            {tested ? (
+                            {exp2ObsMode === 'student' ? (
+                              <input
+                                type="text"
+                                value={note?.observedColor ?? ''}
+                                onChange={(e) =>
+                                  updateExp2Note(tube.id, { observedColor: e.target.value })
+                                }
+                                placeholder="Misal: Lebih merah / lebih pucat"
+                                aria-label={`Warna pengamatan ${tube.label}`}
+                                className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs focus:border-indigo-400 focus:outline-none"
+                              />
+                            ) : tested ? (
                               <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
                                 <span
                                   className="size-3 shrink-0 rounded-full border border-black/15"
@@ -1502,14 +2215,54 @@ export default function EquilibriumLabStudio() {
                             )}
                           </td>
                           <td className="px-3 py-2.5">
-                            {tested ? (
+                            {exp2ObsMode === 'student' ? (
+                              <div className="flex items-center gap-1.5">
+                                <select
+                                  value={note?.shiftDirection ?? ''}
+                                  onChange={(e) =>
+                                    updateExp2Note(tube.id, {
+                                      shiftDirection: e.target.value as '' | ShiftDirection,
+                                    })
+                                  }
+                                  aria-label={`Arah pergeseran ${tube.label}`}
+                                  className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold focus:border-indigo-400 focus:outline-none"
+                                >
+                                  <option value="">Pilih arah...</option>
+                                  <option value="Setimbang awal">Setimbang awal</option>
+                                  <option value="Kanan">Kanan (FeSCN²⁺ ↑)</option>
+                                  <option value="Kiri">Kiri (FeSCN²⁺ ↓)</option>
+                                </select>
+                                {exp2StudentChecked && note?.shiftDirection && (
+                                  shiftMatches ? (
+                                    <CheckCircle2 size={15} className="shrink-0 text-emerald-600" />
+                                  ) : (
+                                    <span className="text-[10px] font-extrabold text-rose-600">
+                                      Kunci: {sim.shiftDirection}
+                                    </span>
+                                  )
+                                )}
+                              </div>
+                            ) : tested ? (
                               <ShiftBadge direction={sim.shiftDirection} />
                             ) : (
                               <span className="text-slate-300">—</span>
                             )}
                           </td>
                           <td className="px-3 py-2.5 text-slate-600">
-                            {tested ? sim.conclusion : '—'}
+                            {exp2ObsMode === 'student' ? (
+                              <input
+                                type="text"
+                                value={note?.note ?? ''}
+                                onChange={(e) => updateExp2Note(tube.id, { note: e.target.value })}
+                                placeholder="Alasan singkat..."
+                                aria-label={`Catatan ${tube.label}`}
+                                className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs focus:border-indigo-400 focus:outline-none"
+                              />
+                            ) : tested ? (
+                              sim.conclusion
+                            ) : (
+                              '—'
+                            )}
                           </td>
                         </tr>
                       )
@@ -1602,20 +2355,98 @@ export default function EquilibriumLabStudio() {
                   </p>
                 </div>
               </div>
+              {/* Interactive Microscopic Ion Playground inside Theory Section (PDF §7) */}
+              <div className="mt-5">
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-extrabold text-slate-800">
+                    Simulasi Partikel Mikroskopis (Klik gangguan untuk melihat perilaku ion):
+                  </p>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(
+                      [
+                        { id: 'init', label: 'Setimbang Awal' },
+                        { id: 'right', label: '+FeCl₃ / KSCN (Kanan)' },
+                        { id: 'left', label: '+AgNO₃ / Na₂HPO₄ (Kiri)' },
+                        { id: 'heat', label: 'Dipanaskan' },
+                        { id: 'ice', label: 'Didinginkan Es' },
+                        { id: 'dilute', label: 'Diencerkan (+5 mL)' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          playPop(1.05)
+                          setTheoryMicroPreset(opt.id)
+                        }}
+                        className={`rounded-xl px-2.5 py-1 text-[11px] font-extrabold transition ${
+                          theoryMicroPreset === opt.id
+                            ? 'bg-indigo-950 text-cyan-200'
+                            : 'bg-slate-100 text-slate-700 hover:bg-indigo-50'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <MicroscopicIonVisualizer
+                  tubeLabel={
+                    theoryMicroPreset === 'init'
+                      ? 'Kesetimbangan Awal (State 1)'
+                      : theoryMicroPreset === 'right'
+                        ? 'Penambahan Reaktan → Geser Kanan'
+                        : theoryMicroPreset === 'left'
+                          ? 'Pengendapan / Pengikatan Ion → Geser Kiri'
+                          : theoryMicroPreset === 'heat'
+                            ? 'Pemanasan → Geser Kiri (Endoterm)'
+                            : theoryMicroPreset === 'ice'
+                              ? 'Pendinginan Es → Geser Kanan (Eksoterm)'
+                              : 'Pengenceran +5 mL H₂O → Geser Kiri'
+                  }
+                  visualState={
+                    theoryMicroPreset === 'right' || theoryMicroPreset === 'ice'
+                      ? TUBE_VISUAL_STATES['state-2']
+                      : theoryMicroPreset === 'left'
+                        ? TUBE_VISUAL_STATES['state-4']
+                        : theoryMicroPreset === 'heat'
+                          ? TUBE_VISUAL_STATES['state-3-orange']
+                          : theoryMicroPreset === 'dilute'
+                            ? TUBE_VISUAL_STATES['state-3']
+                            : TUBE_VISUAL_STATES['state-1']
+                  }
+                  shiftDirection={
+                    theoryMicroPreset === 'init'
+                      ? 'Setimbang awal'
+                      : theoryMicroPreset === 'right' || theoryMicroPreset === 'ice'
+                        ? 'Kanan'
+                        : 'Kiri'
+                  }
+                  thermal={
+                    theoryMicroPreset === 'heat'
+                      ? 'heat'
+                      : theoryMicroPreset === 'ice'
+                        ? 'ice'
+                        : 'ambient'
+                  }
+                  fillPercent={theoryMicroPreset === 'dilute' ? 82 : 52}
+                  tested
+                />
+              </div>
             </section>
 
-            {/* 2. Interactive Quiz & Official Module Answers */}
+            {/* 2. Complete Evaluation Quiz: 10 PG + 5 Benar/Salah + 5 Uraian Singkat (PDF §14) */}
             <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="font-mono text-[11px] font-bold text-indigo-600 uppercase">
-                    Evaluasi & Kunci Jawaban Modul
+                    Evaluasi Lengkap · 10 Pilihan Ganda + 5 Benar/Salah + 5 Uraian Singkat
                   </p>
                   <h2 className="font-(--rounded) text-xl font-black text-slate-900">
-                    Kuis Pemahaman & Jawaban Pertanyaan Modul
+                    Kuis Pemahaman &amp; Kunci Jawaban Modul
                   </h2>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -1629,88 +2460,239 @@ export default function EquilibriumLabStudio() {
                   </button>
                   {quizSubmitted && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800">
-                      <Award size={14} /> Skor: {quizEval.correctCount}/{quizEval.totalCount} (
-                      {quizEval.percentage}%)
+                      <Award size={14} /> Skor Objektif: {fullQuizEval.objectiveCorrect}/
+                      {fullQuizEval.objectiveTotal} ({fullQuizEval.objectivePercentage}%)
                     </span>
                   )}
                 </div>
               </div>
 
-              <div className="mt-5 grid gap-4 md:grid-cols-2">
-                {EQUILIBRIUM_QUIZ_QUESTIONS.map((q, qIdx) => {
-                  const chosen = quizAnswers[q.id]
-                  const isCorrect = quizEval.results[q.id]
-                  return (
-                    <article
-                      key={q.id}
-                      className="flex flex-col rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
-                    >
-                      <span className="font-mono text-[10px] font-bold text-indigo-600 uppercase">
-                        Soal {qIdx + 1} · {q.sourceTag}
-                      </span>
-                      <h3 className="mt-1 text-sm font-extrabold text-slate-900">{q.prompt}</h3>
-
-                      <div className="mt-3 space-y-2">
-                        {q.options.map((opt) => {
-                          const selected = chosen === opt.id
-                          const showRight =
-                            (quizSubmitted || showOfficialAnswers) &&
-                            opt.id === q.correctOptionId
-                          const showWrong =
-                            quizSubmitted && selected && opt.id !== q.correctOptionId
-                          return (
-                            <button
-                              key={opt.id}
-                              type="button"
-                              onClick={() => {
-                                playPop(1.05)
-                                setQuizAnswers((prev) => ({ ...prev, [q.id]: opt.id }))
-                              }}
-                              className={`flex w-full items-start gap-2 rounded-xl border p-2.5 text-left text-xs transition ${
-                                showRight
-                                  ? 'border-emerald-400 bg-emerald-50 font-bold text-emerald-950'
-                                  : showWrong
-                                    ? 'border-rose-400 bg-rose-50 text-rose-950'
-                                    : selected
-                                      ? 'border-indigo-400 bg-indigo-50 font-bold text-indigo-950'
-                                      : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300'
-                              }`}
-                            >
-                              <span className="mt-0.5 font-mono font-black uppercase">
-                                {opt.id}.
-                              </span>
-                              <span className="flex-1 leading-relaxed">{opt.text}</span>
-                              {showRight && (
-                                <CheckCircle2 size={15} className="shrink-0 text-emerald-600" />
-                              )}
-                              {showWrong && (
-                                <XCircle size={15} className="shrink-0 text-rose-600" />
-                              )}
-                            </button>
-                          )
-                        })}
-                      </div>
-
-                      {(quizSubmitted || showOfficialAnswers) && (
-                        <div
-                          className={`mt-3 rounded-xl border p-2.5 text-xs ${
-                            !quizSubmitted || isCorrect
-                              ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950'
-                              : 'border-amber-200 bg-amber-50/70 text-amber-950'
-                          }`}
-                        >
-                          <strong>Jawaban resmi modul:</strong> {q.officialAnswer}
+              {/* A. 10 Pilihan Ganda */}
+              <div className="mt-5">
+                <h3 className="font-mono text-xs font-black tracking-wide text-indigo-700 uppercase">
+                  Bagian A · 10 Soal Pilihan Ganda ({Object.keys(quizAnswers).length}/
+                  {EQUILIBRIUM_QUIZ_QUESTIONS.length} terjawab)
+                </h3>
+                <div className="mt-3 grid gap-4 md:grid-cols-2">
+                  {EQUILIBRIUM_QUIZ_QUESTIONS.map((q, qIdx) => {
+                    const chosen = quizAnswers[q.id]
+                    const isCorrect = fullQuizEval.mcResults[q.id]
+                    return (
+                      <article
+                        key={q.id}
+                        className="flex flex-col rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[10px] font-bold text-indigo-600 uppercase">
+                            PG {qIdx + 1} · {q.sourceTag}
+                          </span>
+                          <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-slate-500 ring-1 ring-slate-200">
+                            {q.topic}
+                          </span>
                         </div>
-                      )}
-                    </article>
-                  )
-                })}
+                        <h4 className="mt-1.5 text-sm font-extrabold text-slate-900">{q.prompt}</h4>
+
+                        <div className="mt-3 space-y-2">
+                          {q.options.map((opt) => {
+                            const selected = chosen === opt.id
+                            const showRight =
+                              (quizSubmitted || showOfficialAnswers) &&
+                              opt.id === q.correctOptionId
+                            const showWrong =
+                              quizSubmitted && selected && opt.id !== q.correctOptionId
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => {
+                                  playPop(1.05)
+                                  setQuizAnswers((prev) => ({ ...prev, [q.id]: opt.id }))
+                                }}
+                                className={`flex w-full items-start gap-2 rounded-xl border p-2.5 text-left text-xs transition ${
+                                  showRight
+                                    ? 'border-emerald-400 bg-emerald-50 font-bold text-emerald-950'
+                                    : showWrong
+                                      ? 'border-rose-400 bg-rose-50 text-rose-950'
+                                      : selected
+                                        ? 'border-indigo-400 bg-indigo-50 font-bold text-indigo-950'
+                                        : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300'
+                                }`}
+                              >
+                                <span className="mt-0.5 font-mono font-black uppercase">
+                                  {opt.id}.
+                                </span>
+                                <span className="flex-1 leading-relaxed">{opt.text}</span>
+                                {showRight && (
+                                  <CheckCircle2 size={15} className="shrink-0 text-emerald-600" />
+                                )}
+                                {showWrong && (
+                                  <XCircle size={15} className="shrink-0 text-rose-600" />
+                                )}
+                              </button>
+                            )
+                          })}
+                        </div>
+
+                        {(quizSubmitted || showOfficialAnswers) && (
+                          <div
+                            className={`mt-3 rounded-xl border p-2.5 text-xs ${
+                              !quizSubmitted || isCorrect
+                                ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950'
+                                : 'border-amber-200 bg-amber-50/70 text-amber-950'
+                            }`}
+                          >
+                            <strong>Jawaban resmi modul:</strong> {q.officialAnswer}
+                          </div>
+                        )}
+                      </article>
+                    )
+                  })}
+                </div>
               </div>
+
+              {/* B. 5 Soal Benar / Salah */}
+              <div className="mt-7 border-t border-slate-200 pt-5">
+                <h3 className="font-mono text-xs font-black tracking-wide text-cyan-700 uppercase">
+                  Bagian B · 5 Soal Benar / Salah ({Object.keys(tfAnswers).length}/
+                  {TRUE_FALSE_QUESTIONS.length} terjawab)
+                </h3>
+                <div className="mt-3 space-y-2.5">
+                  {TRUE_FALSE_QUESTIONS.map((tf, idx) => {
+                    const chosen = tfAnswers[tf.id]
+                    const isRight = fullQuizEval.tfResults[tf.id]
+                    return (
+                      <div
+                        key={tf.id}
+                        className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5"
+                      >
+                        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                          <div className="min-w-0 flex-1">
+                            <span className="font-mono text-[10px] font-bold text-cyan-700 uppercase">
+                              B/S {idx + 1} · {tf.topic}
+                            </span>
+                            <p className="mt-0.5 text-xs font-extrabold text-slate-900">
+                              {tf.statement}
+                            </p>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            {[true, false].map((val) => {
+                              const selected = chosen === val
+                              const showCorrect =
+                                (quizSubmitted || showOfficialAnswers) && tf.isTrue === val
+                              const showWrong = quizSubmitted && selected && tf.isTrue !== val
+                              return (
+                                <button
+                                  key={String(val)}
+                                  type="button"
+                                  onClick={() => {
+                                    playPop(1.06)
+                                    setTfAnswers((prev) => ({ ...prev, [tf.id]: val }))
+                                  }}
+                                  className={`rounded-xl border px-3.5 py-1.5 text-xs font-extrabold transition ${
+                                    showCorrect
+                                      ? 'border-emerald-500 bg-emerald-600 text-white'
+                                      : showWrong
+                                        ? 'border-rose-400 bg-rose-100 text-rose-800'
+                                        : selected
+                                          ? 'border-indigo-500 bg-indigo-600 text-white'
+                                          : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300'
+                                  }`}
+                                >
+                                  {val ? 'Benar' : 'Salah'}
+                                </button>
+                              )
+                            })}
+                          </div>
+                        </div>
+                        {(quizSubmitted || showOfficialAnswers) && (
+                          <p
+                            className={`mt-2 rounded-xl px-3 py-1.5 text-xs ${
+                              !quizSubmitted || isRight
+                                ? 'bg-emerald-50 text-emerald-900'
+                                : 'bg-amber-50 text-amber-950'
+                            }`}
+                          >
+                            {tf.explanation}
+                          </p>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* C. 5 Soal Uraian Singkat */}
+              <div className="mt-7 border-t border-slate-200 pt-5">
+                <h3 className="font-mono text-xs font-black tracking-wide text-purple-700 uppercase">
+                  Bagian C · 5 Soal Uraian Singkat ({fullQuizEval.essayAnsweredCount}/
+                  {SHORT_ESSAY_QUESTIONS.length} diisi)
+                </h3>
+                <div className="mt-3 grid gap-3.5 md:grid-cols-2">
+                  {SHORT_ESSAY_QUESTIONS.map((es, idx) => {
+                    const hits = fullQuizEval.essayKeywordHits[es.id] ?? 0
+                    return (
+                      <div
+                        key={es.id}
+                        className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[10px] font-bold text-purple-700 uppercase">
+                            Uraian {idx + 1} · {es.topic}
+                          </span>
+                          {(quizSubmitted || showOfficialAnswers) && (
+                            <span className="rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-extrabold text-purple-800">
+                              Kata kunci: {hits}/{es.keywords.length}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-xs font-extrabold text-slate-900">{es.prompt}</p>
+                        <textarea
+                          value={essayAnswers[es.id] ?? ''}
+                          onChange={(e) =>
+                            setEssayAnswers((prev) => ({ ...prev, [es.id]: e.target.value }))
+                          }
+                          rows={3}
+                          placeholder="Tuliskan penjelasanmu secara singkat dan jelas..."
+                          aria-label={`Jawaban uraian ${idx + 1}`}
+                          className="mt-2 w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-800 focus:border-indigo-400 focus:outline-none"
+                        />
+                        {(quizSubmitted || showOfficialAnswers) && (
+                          <div className="mt-2 rounded-xl border border-indigo-200 bg-indigo-50/70 p-2.5 text-[11px] leading-relaxed text-indigo-950">
+                            <strong>Pedoman Jawaban:</strong> {es.sampleRubric}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* Automated Score + Personalized Topic Recommendations */}
+              {quizSubmitted && (
+                <div className="mt-5 rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-cyan-50 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-black text-slate-900">
+                      Hasil Evaluasi: {fullQuizEval.objectiveCorrect}/{fullQuizEval.objectiveTotal}{' '}
+                      ({fullQuizEval.objectivePercentage}%) · PG {fullQuizEval.mcCorrect}/
+                      {fullQuizEval.mcTotal} · B/S {fullQuizEval.tfCorrect}/{fullQuizEval.tfTotal}
+                    </p>
+                    <span className="rounded-full bg-indigo-600 px-3 py-0.5 text-[11px] font-extrabold text-white">
+                      Uraian terisi: {fullQuizEval.essayAnsweredCount}/{fullQuizEval.essayTotal}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-xs font-extrabold text-indigo-800">Rekomendasi Materi:</p>
+                  <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-slate-700">
+                    {fullQuizEval.recommendations.map((rec, i) => (
+                      <li key={`rec-${i}`}>{rec}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs text-slate-500">
-                  Terjawab {Object.keys(quizAnswers).length} dari {EQUILIBRIUM_QUIZ_QUESTIONS.length}{' '}
-                  soal.
+                  Objektif terjawab {Object.keys(quizAnswers).length + Object.keys(tfAnswers).length}{' '}
+                  dari {EQUILIBRIUM_QUIZ_QUESTIONS.length + TRUE_FALSE_QUESTIONS.length} soal.
                 </p>
                 <div className="flex items-center gap-2">
                   <button
@@ -1718,6 +2700,8 @@ export default function EquilibriumLabStudio() {
                     onClick={() => {
                       playPop(0.9)
                       setQuizAnswers({})
+                      setTfAnswers({})
+                      setEssayAnswers({})
                       setQuizSubmitted(false)
                     }}
                     className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
@@ -1728,7 +2712,7 @@ export default function EquilibriumLabStudio() {
                     type="button"
                     onClick={() => {
                       setQuizSubmitted(true)
-                      if (quizEval.correctCount === quizEval.totalCount) {
+                      if (fullQuizEval.objectivePercentage >= 80) {
                         playSuccess()
                       } else {
                         playPop(1.1)
@@ -1736,7 +2720,7 @@ export default function EquilibriumLabStudio() {
                     }}
                     className="rounded-xl bg-slate-900 px-5 py-2 text-xs font-extrabold text-white transition hover:bg-indigo-700 active:scale-95"
                   >
-                    Periksa Jawaban
+                    Periksa Semua Jawaban
                   </button>
                 </div>
               </div>
@@ -1779,97 +2763,54 @@ export default function EquilibriumLabStudio() {
               </div>
             </section>
 
-            {/* 4. Format Laporan Praktikum, Daftar Pustaka & Unduh PDF */}
-            <div className="grid gap-6 lg:grid-cols-12">
-              <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7 sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="font-mono text-[11px] font-bold text-indigo-600 uppercase">
-                      Petunjuk Penyusunan Laporan (Modul Hal. 5)
-                    </p>
-                    <h2 className="font-(--rounded) text-lg font-black text-slate-900">
-                      Format Laporan Praktikum
-                    </h2>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playPop(1.05)
-                      window.print()
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-indigo-700 print:hidden"
+            {/* 4. Upgraded Interactive Digital Lab Report with Visual Flowchart (PDF §15) */}
+            <EquilibriumReportView
+              studentName={studentName}
+              studentClass={studentClass}
+              exp1Tested={exp1Tested}
+              exp2Tested={exp2Tested}
+              exp1Notes={exp1StudentNotes}
+              exp2Notes={exp2StudentNotes}
+              nh3PrecipitateVisible={nh3PrecipitateVisible}
+              tube4Crystal={tube4Crystal}
+              quizEval={fullQuizEval}
+              quizSubmitted={quizSubmitted}
+              analysisText={reportAnalysis}
+              discussionText={reportDiscussion}
+              conclusionText={reportConclusion}
+              onChangeAnalysis={setReportAnalysis}
+              onChangeDiscussion={setReportDiscussion}
+              onChangeConclusion={setReportConclusion}
+            />
+
+            {/* 5. Original PDF Downloads */}
+            <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs print:hidden sm:p-6">
+              <p className="font-mono text-[11px] font-bold text-indigo-600 uppercase">
+                Dokumen Modul Resmi
+              </p>
+              <h2 className="font-(--rounded) text-lg font-black text-slate-900">
+                Unduh Modul Praktikum PDF
+              </h2>
+              <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                {PDF_DOWNLOADS.map((doc) => (
+                  <a
+                    key={doc.href}
+                    href={doc.href}
+                    download
+                    onClick={() => playPop(1.05)}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-extrabold text-slate-800 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-900"
                   >
-                    <Printer size={14} /> Cetak Laporan
-                  </button>
-                </div>
-
-                <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                  {REPORT_FORMAT_SECTIONS.map((sec) => (
-                    <div
-                      key={sec.code}
-                      className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs"
-                    >
-                      <p className="font-extrabold text-slate-900">
-                        <span className="mr-1.5 inline-grid size-5 place-items-center rounded bg-indigo-600 font-mono text-[10px] text-white">
-                          {sec.code}
-                        </span>
-                        {sec.title}
-                      </p>
-                      <p className="mt-1 leading-relaxed text-slate-600">{sec.note}</p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              <section className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5 sm:p-6">
-                <div>
-                  <p className="font-mono text-[11px] font-bold text-indigo-600 uppercase">
-                    Sumber Ilmiah & Modul
-                  </p>
-                  <h2 className="font-(--rounded) text-lg font-black text-slate-900">
-                    Daftar Pustaka & Dokumen PDF
-                  </h2>
-
-                  <h3 className="mt-3 text-xs font-extrabold text-slate-800">
-                    Sumber dari Modul Praktikum:
-                  </h3>
-                  <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-slate-600">
-                    {MODULE_TEXTBOOK_REFERENCES.map((ref, i) => (
-                      <li key={`tb-${i}`}>{ref}</li>
-                    ))}
-                  </ul>
-
-                  <h3 className="mt-4 text-xs font-extrabold text-slate-800">
-                    Referensi Demonstrasi & Validasi:
-                  </h3>
-                  <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[11px] text-slate-600">
-                    {SCIENTIFIC_ONLINE_REFERENCES.map((ref, i) => (
-                      <li key={`web-${i}`}>{ref}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mt-5 space-y-2 border-t border-slate-200 pt-4 print:hidden">
-                  {PDF_DOWNLOADS.map((doc) => (
-                    <a
-                      key={doc.href}
-                      href={doc.href}
-                      download
-                      onClick={() => playPop(1.05)}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-extrabold text-slate-800 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-900"
-                    >
-                      <span className="inline-flex items-center gap-2">
-                        <FileText size={15} className="text-indigo-600" />
-                        {doc.label}
-                      </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-700 shadow-2xs">
-                        <Download size={11} /> {doc.badge}
-                      </span>
-                    </a>
-                  ))}
-                </div>
-              </section>
-            </div>
+                    <span className="inline-flex items-center gap-2">
+                      <FileText size={15} className="text-indigo-600" />
+                      {doc.label}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-700 shadow-2xs">
+                      <Download size={11} /> {doc.badge}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </section>
           </div>
         )}
       </main>

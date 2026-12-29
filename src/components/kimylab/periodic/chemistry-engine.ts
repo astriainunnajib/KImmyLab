@@ -912,8 +912,8 @@ export function generateWorksheetProblems(options: {
   }
   if (pool.length === 0) pool = WORKSHEET_BANK
 
-  // Deterministic shuffle if seed provided
-  let s = options.seed ?? Date.now()
+  // Deterministic shuffle so SSR and client renders never diverge
+  let s = options.seed ?? 2026
   const nextRand = () => {
     s = (s * 1664525 + 1013904223) % 4294967296
     return s / 4294967296

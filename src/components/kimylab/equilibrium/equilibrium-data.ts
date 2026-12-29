@@ -701,6 +701,7 @@ export const MODULE_CORRECTIONS: ModuleCorrectionRow[] = [
 export interface QuizQuestion {
   id: string
   sourceTag: string
+  topic: 'Konsentrasi' | 'Pengendapan' | 'Suhu & ΔH' | 'Volume & Pengenceran' | 'Konsep Kc & Dinamis'
   prompt: string
   options: { id: string; text: string }[]
   correctOptionId: string
@@ -711,6 +712,7 @@ export const EQUILIBRIUM_QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'q-p2-1',
     sourceTag: 'Pertanyaan Modul Percobaan 2 (a)',
+    topic: 'Konsentrasi',
     prompt:
       'Bagaimana pengaruh penambahan konsentrasi salah satu komponen dalam sistem kesetimbangan Fe³⁺ + SCN⁻ ⇌ FeSCN²⁺?',
     options: [
@@ -734,6 +736,7 @@ export const EQUILIBRIUM_QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'q-p2-2',
     sourceTag: 'Pertanyaan Modul Percobaan 2 (b)',
+    topic: 'Konsentrasi',
     prompt:
       'Bagaimana pengaruh pengurangan konsentrasi salah satu komponen dalam sistem kesetimbangan (misalnya penambahan kristal Na₂HPO₄ pada tabung 4)?',
     options: [
@@ -757,6 +760,7 @@ export const EQUILIBRIUM_QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'q-p2-3',
     sourceTag: 'Pertanyaan Modul Percobaan 2 (c)',
+    topic: 'Volume & Pengenceran',
     prompt:
       'Bagaimana pengaruh penambahan volume (5 mL akuades pada tabung 5) terhadap sistem kesetimbangan Fe³⁺ + SCN⁻ ⇌ FeSCN²⁺?',
     options: [
@@ -780,6 +784,7 @@ export const EQUILIBRIUM_QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'q-p1-suhu',
     sourceTag: 'Analisis Percobaan 1 (Suhu)',
+    topic: 'Suhu & ΔH',
     prompt:
       'Saat tabung a dipanaskan warna merah memudar menjadi oranye, sedangkan saat didinginkan dengan es warna menjadi merah lebih pekat. Apa kesimpulannya?',
     options: [
@@ -803,6 +808,7 @@ export const EQUILIBRIUM_QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'q-p1-agno3',
     sourceTag: 'Analisis Percobaan 1 (Tabung d)',
+    topic: 'Pengendapan',
     prompt:
       'Mengapa penambahan 5 tetes AgNO₃ 0,1 M menyebabkan larutan memudar dan keruh putih?',
     options: [
@@ -826,6 +832,7 @@ export const EQUILIBRIUM_QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'q-p1-tekanan',
     sourceTag: 'Koreksi Konsep Modul & Nilai K',
+    topic: 'Konsep Kc & Dinamis',
     prompt:
       'Mengapa istilah "penambahan tekanan" di modul asli Percobaan 1 harus dikoreksi, dan faktor apa saja yang dapat mengubah nilai tetapan K?',
     options: [
@@ -845,6 +852,102 @@ export const EQUILIBRIUM_QUIZ_QUESTIONS: QuizQuestion[] = [
     correctOptionId: 'a',
     officialAnswer:
       'Tekanan hanya menggeser kesetimbangan yang melibatkan gas, sedangkan Fe³⁺, SCN⁻, dan FeSCN²⁺ berada dalam larutan (aq), jadi istilahnya diganti "penambahan reagen". Selama suhu tetap, nilai K tidak berubah — hanya perubahan suhu yang mengubah nilai K.',
+  },
+  {
+    id: 'q-p1-nh3',
+    sourceTag: 'Analisis Percobaan 1 (Tabung f)',
+    topic: 'Pengendapan',
+    prompt:
+      'Apa yang terjadi saat 5 tetes NH₃ 1 M ditambahkan ke dalam larutan kesetimbangan FeSCN²⁺?',
+    options: [
+      {
+        id: 'a',
+        text: 'NH₃ bereaksi dengan air menghasilkan OH⁻ yang mengendapkan Fe³⁺ sebagai Fe(OH)₃↓ cokelat kemerahan, sehingga warna merah memudar (geser ke kiri).',
+      },
+      {
+        id: 'b',
+        text: 'NH₃ menambah konsentrasi Fe³⁺ bebas sehingga warna menjadi merah pekat.',
+      },
+      {
+        id: 'c',
+        text: 'NH₃ menghasilkan endapan putih AgCl↓ di dasar tabung.',
+      },
+    ],
+    correctOptionId: 'a',
+    officialAnswer:
+      'NH₃ adalah basa lemah (NH₃ + H₂O ⇌ NH₄⁺ + OH⁻). Ion OH⁻ mengikat Fe³⁺ membentuk endapan Fe(OH)₃↓ cokelat kemerahan, menurunkan [Fe³⁺] sehingga kesetimbangan bergeser ke kiri.',
+  },
+  {
+    id: 'q-p1-dinamis',
+    sourceTag: 'Konsep Dasar Kesetimbangan Dinamis',
+    topic: 'Konsep Kc & Dinamis',
+    prompt:
+      'Pada saat sistem Fe³⁺ + SCN⁻ ⇌ FeSCN²⁺ telah mencapai kesetimbangan (warna oranye kemerahan tetap), apa yang terjadi di tingkat mikroskopis?',
+    options: [
+      {
+        id: 'a',
+        text: 'Semua reaksi kimia berhenti total dan ion-ion diam tidak bertumbukan.',
+      },
+      {
+        id: 'b',
+        text: 'Reaksi maju dan reaksi balik tetap berlangsung terus-menerus dengan laju yang sama (v_maju = v_balik), sehingga konsentrasi tiap ion konstan.',
+      },
+      {
+        id: 'c',
+        text: 'Konsentrasi [Fe³⁺], [SCN⁻], dan [FeSCN²⁺] wajib sama besar tepat 1:1:1.',
+      },
+    ],
+    correctOptionId: 'b',
+    officialAnswer:
+      'Kesetimbangan kimia bersifat dinamis: reaksi maju (pembentukan FeSCN²⁺) dan reaksi balik (penguraian FeSCN²⁺) tetap berjalan pada laju yang sama sehingga komposisi makroskopis (warna) tampak konstan.',
+  },
+  {
+    id: 'q-p2-tampak-atas',
+    sourceTag: 'Prosedur Percobaan 2 (Tabung 5 vs 1)',
+    topic: 'Volume & Pengenceran',
+    prompt:
+      'Mengapa pada Percobaan 2 pengamatan Tabung 5 (+5 mL akuades) dibandingkan dengan Tabung 1 dilihat dari atas mulut tabung?',
+    options: [
+      {
+        id: 'a',
+        text: 'Agar efek ketebalan kolom larutan (pengenceran optik) terkompensasi dan terbukti jumlah total molekul FeSCN²⁺ memang berkurang akibat pergeseran ke kiri.',
+      },
+      {
+        id: 'b',
+        text: 'Karena kaca sisi samping tabung reaksi tidak transparan terhadap cahaya merah.',
+      },
+      {
+        id: 'c',
+        text: 'Supaya endapan putih di dasar tabung dapat diukur suhunya.',
+      },
+    ],
+    correctOptionId: 'a',
+    officialAnswer:
+      'Melihat dari atas (sepanjang sumbu vertikal tabung) membandingkan total jumlah partikel FeSCN²⁺ sepanjang kolom larutan. Tabung 5 tetap tampak lebih pucat dari Tabung 1, membuktikan pengenceran benar-benar menggeser kesetimbangan ke kiri (Q > Kc).',
+  },
+  {
+    id: 'q-p1-kc-formula',
+    sourceTag: 'Rumus Tetapan Kesetimbangan Kc',
+    topic: 'Konsep Kc & Dinamis',
+    prompt:
+      'Bagaimana penulisan rumus tetapan kesetimbangan Kc yang benar untuk reaksi Fe³⁺(aq) + SCN⁻(aq) ⇌ FeSCN²⁺(aq)?',
+    options: [
+      {
+        id: 'a',
+        text: 'Kc = [FeSCN²⁺] / ([Fe³⁺][SCN⁻])',
+      },
+      {
+        id: 'b',
+        text: 'Kc = ([Fe³⁺][SCN⁻]) / [FeSCN²⁺]',
+      },
+      {
+        id: 'c',
+        text: 'Kc = [FeSCN²⁺] × [Fe³⁺] × [SCN⁻]',
+      },
+    ],
+    correctOptionId: 'a',
+    officialAnswer:
+      'Sesuai hukum aksi massa, Kc = [Produk] / [Reaktan] = [FeSCN²⁺] / ([Fe³⁺][SCN⁻]), dengan nilai sekitar 113 pada suhu 20 °C.',
   },
 ]
 
@@ -872,6 +975,473 @@ export function evaluateEquilibriumQuiz(answers: Record<string, string>): QuizEv
     percentage: Math.round((correctCount / totalCount) * 100),
     results,
   }
+}
+
+/* ==================== ENHANCEMENTS FROM MASTER PROMPT PDF ==================== */
+
+export const BONUS_GOGGLES_PPE = {
+  id: 'goggles',
+  name: 'Kacamata Pelindung (Safety Goggles)',
+  icon: '🥽',
+  purpose:
+    'Rekomendasi keselamatan tambahan untuk melindungi mata dari percikan larutan FeCl₃ korosif, uap NH₃, atau percikan saat pemanasan.',
+} as const
+
+export interface SafetyMiniQuizQuestion {
+  id: string
+  prompt: string
+  options: { id: string; text: string }[]
+  correctOptionId: string
+  feedback: string
+}
+
+export const SAFETY_MINI_QUIZ: SafetyMiniQuizQuestion[] = [
+  {
+    id: 'k3-1',
+    prompt: 'Saat menggunakan larutan NH₃ 1 M yang berbau menyengat dan iritan (Xi), APD apa yang wajib dipakai?',
+    options: [
+      { id: 'a', text: 'Masker, sarung tangan, jas lab, dan sepatu tertutup' },
+      { id: 'b', text: 'Hanya sepatu tertutup saja sudah cukup' },
+      { id: 'c', text: 'Tidak perlu APD karena volumenya hanya 5 tetes' },
+    ],
+    correctOptionId: 'a',
+    feedback: 'Tepat! NH₃ mengeluarkan uap menyengat (iritan) sehingga masker + APD lengkap wajib dipakai.',
+  },
+  {
+    id: 'k3-2',
+    prompt: 'Apa arti simbol huruf "Xi" dan "C" pada botol reagen praktikum kesetimbangan?',
+    options: [
+      { id: 'a', text: 'Xi = Radioaktif, C = Mudah meledak' },
+      { id: 'b', text: 'Xi = Iritan (Irritant), C = Korosif (Corrosive)' },
+      { id: 'c', text: 'Xi = Aman diminum, C = Dingin' },
+    ],
+    correctOptionId: 'b',
+    feedback: 'Benar! Xi menandakan bahan iritan (misal NH₃/FeCl₃) dan C menandakan bahan korosif (misal AgNO₃/FeCl₃).',
+  },
+  {
+    id: 'k3-3',
+    prompt: 'Bagaimana aturan aman saat memanaskan Tabung Panas pada Percobaan 1?',
+    options: [
+      { id: 'a', text: 'Panaskan perlahan dan JANGAN sampai mendidih, arahkan mulut tabung menjauhi wajah' },
+      { id: 'b', text: 'Didihkan sekuat mungkin sambil melihat tepat di atas mulut tabung' },
+      { id: 'c', text: 'Tutup rapat mulut tabung dengan sumbat karet saat dipanaskan' },
+    ],
+    correctOptionId: 'a',
+    feedback: 'Sempurna! Pemanasan cukup sampai perubahan warna terlihat (tidak mendidih) dan mulut tabung diarahkan menjauhi orang.',
+  },
+]
+
+export function evaluateSafetyMiniQuiz(answers: Record<string, string>) {
+  let correctCount = 0
+  const results: Record<string, boolean> = {}
+  for (const q of SAFETY_MINI_QUIZ) {
+    const ok = answers[q.id] === q.correctOptionId
+    results[q.id] = ok
+    if (ok) correctCount += 1
+  }
+  return {
+    correctCount,
+    totalCount: SAFETY_MINI_QUIZ.length,
+    passed: correctCount === SAFETY_MINI_QUIZ.length,
+    results,
+  }
+}
+
+export interface LabEquipmentGuideItem {
+  id: string
+  name: string
+  category: 'Alat Kaca & Ukur' | 'Alat Suhu & Penunjang' | 'Reagen & Bahan Kimia'
+  spec: string
+  functionText: string
+  howToUse: string
+  safetyTag?: string
+  relatedExp: 'Percobaan 1 & 2' | 'Percobaan 1' | 'Percobaan 2'
+}
+
+export const LAB_EQUIPMENT_GUIDE: LabEquipmentGuideItem[] = [
+  {
+    id: 'eq-tube',
+    name: 'Tabung Reaksi Sedang',
+    category: 'Alat Kaca & Ukur',
+    spec: '6–7 buah (kaca borosilikat tahan panas)',
+    functionText: 'Wadah mereaksikan larutan induk dengan reagen uji, pemanasan, serta pendinginan.',
+    howToUse: 'Isi sama banyak dari larutan induk, beri label a–f (P1) atau 1–5 (P2), lalu klik langsung di Lab 3D untuk meneteskan.',
+    relatedExp: 'Percobaan 1 & 2',
+  },
+  {
+    id: 'eq-rack',
+    name: 'Rak Tabung Reaksi',
+    category: 'Alat Suhu & Penunjang',
+    spec: '1 buah (kayu / logam berpenanda slot)',
+    functionText: 'Menyangga seluruh tabung reaksi tegak lurus agar warna setiap tabung mudah dibandingkan sejajar.',
+    howToUse: 'Bandingkan tabung uji terhadap Tabung a / Tabung 1 (pembanding) dengan latar cerah.',
+    relatedExp: 'Percobaan 1 & 2',
+  },
+  {
+    id: 'eq-pipette',
+    name: 'Pipet Tetes (Dropper)',
+    category: 'Alat Kaca & Ukur',
+    spec: '2–5 buah (kaca + bola karet)',
+    functionText: 'Mengambil dan meneteskan reagen secara presisi tetes demi tetes tanpa kontaminasi silang.',
+    howToUse: 'Di Lab 3D, klik botol reagen untuk mengambil pipetnya, arahkan ke tabung, lalu klik untuk meneteskan (bisa mode 1-per-1!).',
+    relatedExp: 'Percobaan 1 & 2',
+  },
+  {
+    id: 'eq-beaker',
+    name: 'Gelas Kimia (Beaker Glass)',
+    category: 'Alat Kaca & Ukur',
+    spec: '100 mL (P1) & 150 mL (P2), berskala + bibir tuang',
+    functionText: 'Wadah mencampur 50 mL akuades + FeCl₃ + KSCN untuk membuat larutan induk oranye kemerahan.',
+    howToUse: 'Campurkan akuades dan tetesan reagen awal, aduk hingga homogen sebelum dibagi ke tabung reaksi.',
+    relatedExp: 'Percobaan 1 & 2',
+  },
+  {
+    id: 'eq-cylinder',
+    name: 'Silinder Ukur 100 mL',
+    category: 'Alat Kaca & Ukur',
+    spec: '1 buah, skala ketelitian 1 mL',
+    functionText: 'Mengukur volume 50 mL akuades larutan awal dan 5 mL akuades pengenceran (Tabung 5) secara akurat.',
+    howToUse: 'Baca meniskus cekung bagian bawah sejajar mata agar volume akuades tepat.',
+    relatedExp: 'Percobaan 2',
+  },
+  {
+    id: 'eq-stirrod',
+    name: 'Batang Pengaduk Kaca',
+    category: 'Alat Kaca & Ukur',
+    spec: '1 buah, kaca borosilikat padat',
+    functionText: 'Menghomogenkan larutan induk FeCl₃ + KSCN hingga warna oranye kemerahan merata dan stabil.',
+    howToUse: 'Klik batang pengaduk di Lab 3D untuk animasi pengadukan larutan induk di gelas kimia.',
+    relatedExp: 'Percobaan 1 & 2',
+  },
+  {
+    id: 'eq-bunsen',
+    name: 'Pembakar Spiritus / Bunsen & Wadah Es',
+    category: 'Alat Suhu & Penunjang',
+    spec: '1 set pemanas api + gelas penangas es batu',
+    functionText: 'Menguji pengaruh kenaikan suhu (panas → geser kiri) dan penurunan suhu (dingin → geser kanan).',
+    howToUse: 'Panaskan Tabung Panas perlahan (jangan mendidih!) dan dinginkan Tabung Dingin di wadah es.',
+    safetyTag: 'Mudah Menyala (F)',
+    relatedExp: 'Percobaan 1',
+  },
+  {
+    id: 'eq-fecl3',
+    name: 'Larutan FeCl₃ 1 M',
+    category: 'Reagen & Bahan Kimia',
+    spec: 'Kuning kecokelatan · Sumber kation Fe³⁺',
+    functionText: 'Menaikkan [Fe³⁺] sehingga kesetimbangan bergeser ke KANAN dan warna merah darah makin pekat.',
+    howToUse: '8 tetes (larutan induk P1), 3 tetes (Tabung b / larutan induk P2), 2 tetes (Tabung 2).',
+    safetyTag: 'Korosif (C) & Iritan (Xi)',
+    relatedExp: 'Percobaan 1 & 2',
+  },
+  {
+    id: 'eq-kscn',
+    name: 'Larutan KSCN 1 M',
+    category: 'Reagen & Bahan Kimia',
+    spec: 'Jernih tak berwarna · Sumber anion SCN⁻',
+    functionText: 'Menaikkan [SCN⁻] sehingga kesetimbangan bergeser ke KANAN membentuk lebih banyak FeSCN²⁺.',
+    howToUse: '8 tetes (induk P1), 3 tetes (Tabung c / induk P2), 2 tetes (Tabung 3).',
+    safetyTag: 'Berbahaya (Xn)',
+    relatedExp: 'Percobaan 1 & 2',
+  },
+  {
+    id: 'eq-agno3',
+    name: 'Larutan AgNO₃ 0,1 M',
+    category: 'Reagen & Bahan Kimia',
+    spec: 'Botol cokelat (peka cahaya) · Sumber Ag⁺',
+    functionText: 'Mengendapkan SCN⁻ (AgSCN↓ putih) & Cl⁻ (AgCl↓ putih) sehingga [SCN⁻] turun dan geser ke KIRI.',
+    howToUse: 'Teteskan 5 tetes ke Tabung d (P1); hindari kontak kulit karena meninggalkan noda hitam.',
+    safetyTag: 'Korosif (C) & Oksidator',
+    relatedExp: 'Percobaan 1',
+  },
+  {
+    id: 'eq-na2hpo4',
+    name: 'Na₂HPO₄ 1 M / Kristal Na₂HPO₄',
+    category: 'Reagen & Bahan Kimia',
+    spec: 'Larutan bening (P1) / Kristal putih (P2 Tabung 4)',
+    functionText: 'Ion fosfat mengikat Fe³⁺ bebas → [Fe³⁺] turun, kesetimbangan bergeser ke KIRI (kuning pucat).',
+    howToUse: '5 tetes ke Tabung e (P1) atau 2 butir kristal ke Tabung 4 (P2; konfirmasi identitas kristal dengan guru).',
+    safetyTag: 'Iritan Ringan (Xi)',
+    relatedExp: 'Percobaan 1 & 2',
+  },
+  {
+    id: 'eq-nh3',
+    name: 'Larutan NH₃ 1 M (Amonia)',
+    category: 'Reagen & Bahan Kimia',
+    spec: 'Basa lemah berbau menyengat · Sumber OH⁻',
+    functionText: 'OH⁻ mengendapkan Fe³⁺ sebagai Fe(OH)₃↓ cokelat kemerahan → [Fe³⁺] turun, geser ke KIRI.',
+    howToUse: 'Teteskan 5 tetes ke Tabung f (P1) dengan masker terpasang.',
+    safetyTag: 'Iritan (Xi) & Berbau Tajam',
+    relatedExp: 'Percobaan 1',
+  },
+]
+
+export interface TrueFalseQuestion {
+  id: string
+  topic: QuizQuestion['topic']
+  statement: string
+  isTrue: boolean
+  explanation: string
+}
+
+export const TRUE_FALSE_QUESTIONS: TrueFalseQuestion[] = [
+  {
+    id: 'tf-1',
+    topic: 'Konsentrasi',
+    statement: 'Menambahkan beberapa tetes FeCl₃ 1 M ke dalam larutan kesetimbangan FeSCN²⁺ membuat warna larutan menjadi lebih merah pekat karena kesetimbangan bergeser ke kanan.',
+    isTrue: true,
+    explanation: 'BENAR. Penambahan FeCl₃ menaikkan [Fe³⁺], sehingga sistem melawannya dengan bergeser ke kanan membentuk lebih banyak kompleks merah FeSCN²⁺.',
+  },
+  {
+    id: 'tf-2',
+    topic: 'Konsep Kc & Dinamis',
+    statement: 'Penambahan konsentrasi KSCN 1 M pada suhu tetap akan memperbesar nilai tetapan kesetimbangan Kc.',
+    isTrue: false,
+    explanation: 'SALAH. Nilai Kc hanya berubah jika SUHU diubah. Penambahan KSCN hanya menggeser komposisi hingga Q kembali sama dengan Kc yang tetap.',
+  },
+  {
+    id: 'tf-3',
+    topic: 'Suhu & ΔH',
+    statement: 'Karena pemanasan memudarkan warna merah FeSCN²⁺ menjadi oranye, maka reaksi pembentukan FeSCN²⁺ bersifat eksoterm (ΔH < 0).',
+    isTrue: true,
+    explanation: 'BENAR. Kenaikan suhu menggeser kesetimbangan ke arah endoterm (kiri/penguraian), yang membuktikan arah maju (kanan) melepas kalor (eksoterm, ΔH < 0).',
+  },
+  {
+    id: 'tf-4',
+    topic: 'Volume & Pengenceran',
+    statement: 'Menambahkan 5 mL akuades (memperbesar volume) pada sistem Fe³⁺ + SCN⁻ ⇌ FeSCN²⁺ menggeser kesetimbangan ke arah kanan.',
+    isTrue: false,
+    explanation: 'SALAH. Pengenceran menggeser ke sisi dengan jumlah partikel/ion lebih banyak, yaitu KIRI (2 ion: Fe³⁺ + SCN⁻ vs 1 ion FeSCN²⁺).',
+  },
+  {
+    id: 'tf-5',
+    topic: 'Pengendapan',
+    statement: 'Endapan putih yang muncul saat AgNO₃ ditambahkan ke larutan induk berbasis FeCl₃ hanya terdiri dari AgSCN tanpa adanya AgCl.',
+    isTrue: false,
+    explanation: 'SALAH. Karena larutan induk memakai FeCl₃ yang mengandung Cl⁻, Ag⁺ mengendapkan SCN⁻ sebagai AgSCN↓ putih sekaligus Cl⁻ sebagai AgCl↓ putih.',
+  },
+]
+
+export interface ShortEssayQuestion {
+  id: string
+  topic: QuizQuestion['topic']
+  prompt: string
+  keywords: string[]
+  sampleRubric: string
+}
+
+export const SHORT_ESSAY_QUESTIONS: ShortEssayQuestion[] = [
+  {
+    id: 'essay-1',
+    topic: 'Konsentrasi',
+    prompt: 'Jelaskan mengapa penambahan Na₂HPO₄ (Tabung e / Tabung 4) membuat warna merah larutan memudar menjadi kuning pucat!',
+    keywords: ['fosfat', 'fe3+', 'mengikat', 'berkurang', 'kiri'],
+    sampleRubric:
+      'Ion fosfat (HPO₄²⁻/H₂PO₄⁻) dari Na₂HPO₄ mengikat ion Fe³⁺ bebas membentuk kompleks/endapan tak berwarna. Akibatnya [Fe³⁺] berkurang sehingga kesetimbangan bergeser ke kiri dan [FeSCN²⁺] menurun (warna merah memudar).',
+  },
+  {
+    id: 'essay-2',
+    topic: 'Pengendapan',
+    prompt: 'Bagaimana eksperimen lanjutan (JoVE) membuktikan bahwa pemudaran warna akibat AgNO₃ disebabkan berkurangnya ion SCN⁻?',
+    keywords: ['kscn', 'scn', 'merah', 'fecl3', 'agscn'],
+    sampleRubric:
+      'Jika larutan yang sudah memudar karena AgNO₃ ditambah KSCN (SCN⁻), warna merah kembali muncul (geser kanan). Sebaliknya, jika ditambah FeCl₃ (Fe³⁺), warna merah tidak kembali. Ini membuktikan SCN⁻ yang dihabiskan Ag⁺ sebagai AgSCN↓.',
+  },
+  {
+    id: 'essay-3',
+    topic: 'Suhu & ΔH',
+    prompt: 'Bandingkan perubahan warna saat Tabung Panas dipanaskan dan Tabung Dingin didinginkan, lalu jelaskan pengaruhnya terhadap nilai Kc!',
+    keywords: ['memudar', 'pekat', 'eksoterm', 'kc', 'suhu'],
+    sampleRubric:
+      'Saat dipanaskan warna memudar menjadi oranye (geser kiri, arah endoterm) dan nilai Kc mengecil. Saat didinginkan warna merah makin pekat (geser kanan, arah eksoterm) dan nilai Kc membesar. Ini karena reaksi pembentukan FeSCN²⁺ eksoterm (ΔH < 0).',
+  },
+  {
+    id: 'essay-4',
+    topic: 'Volume & Pengenceran',
+    prompt: 'Jelaskan dua faktor yang menyebabkan Tabung 5 (+5 mL akuades) tampak lebih pucat daripada Tabung 1, serta hubungan Q dan Kc!',
+    keywords: ['pengenceran', 'volume', 'kiri', '2', 'q'],
+    sampleRubric:
+      'Pertama, efek pengenceran langsung (volume membesar sehingga molaritas semua ion turun). Kedua, saat semua konsentrasi terbagi faktor f, Q = [FeSCN²⁺]/([Fe³⁺][SCN⁻]) naik menjadi f × Kc (Q > Kc), sehingga kesetimbangan bergeser ke kiri (sisi 2 ion vs 1 ion).',
+  },
+  {
+    id: 'essay-5',
+    topic: 'Konsep Kc & Dinamis',
+    prompt: 'Mengapa pada modul Percobaan 2 identitas "kristal" di Tabung 4 perlu dikonfirmasi terlebih dahulu kepada guru/pengampu?',
+    keywords: ['kristal', 'na2hpo4', 'kscn', 'kiri', 'kanan'],
+    sampleRubric:
+      'Karena modul asli hanya menulis "kristal" tanpa rumus kimia. Jika kristalnya Na₂HPO₄ (pengikat Fe³⁺), kesetimbangan bergeser ke kiri (memudar); tetapi jika kristalnya KSCN atau FeCl₃, kesetimbangan justru bergeser ke kanan (merah pekat).',
+  },
+]
+
+export interface FullQuizEvaluation {
+  mcCorrect: number
+  mcTotal: number
+  tfCorrect: number
+  tfTotal: number
+  objectiveCorrect: number
+  objectiveTotal: number
+  objectivePercentage: number
+  essayAnsweredCount: number
+  essayTotal: number
+  essayKeywordHits: Record<string, number>
+  mcResults: Record<string, boolean>
+  tfResults: Record<string, boolean>
+  missedTopics: QuizQuestion['topic'][]
+  recommendations: string[]
+}
+
+const TOPIC_RECOMMENDATIONS: Record<QuizQuestion['topic'], string> = {
+  Konsentrasi:
+    'Ulangi uji Tabung b, c, e (Percobaan 1) & Tabung 2, 3, 4 (Percobaan 2): ingat prinsip "ditambah geser menjauhi, dikurangi geser mendekati".',
+  Pengendapan:
+    'Pelajari ulang reaksi samping Tabung d (AgSCN↓/AgCl↓ putih) dan Tabung f (Fe(OH)₃↓ cokelat kemerahan) serta Uji Lanjutan JoVE.',
+  'Suhu & ΔH':
+    'Coba ulang fitur Pembakar & Es Batu di Lab 3D: karena ΔH < 0 (eksoterm), panas menggeser ke kiri (endoterm) dan dingin ke kanan (eksoterm).',
+  'Volume & Pengenceran':
+    'Buka fitur "Lihat dari Atas" pada Tabung 5 vs Tabung 1 (Percobaan 2) dan perhatikan perbandingan koefisien 2 ion di kiri vs 1 ion di kanan.',
+  'Konsep Kc & Dinamis':
+    'Aktifkan Mode Mikroskopis Ion untuk melihat bahwa pada setimbang v_maju = v_balik, tekanan tak menggeser fase larutan (aq), dan hanya suhu yang mengubah Kc.',
+}
+
+export function evaluateFullEquilibriumQuiz(
+  mcAnswers: Record<string, string>,
+  tfAnswers: Record<string, boolean>,
+  essayAnswers: Record<string, string>,
+): FullQuizEvaluation {
+  const mcEval = evaluateEquilibriumQuiz(mcAnswers)
+  const tfResults: Record<string, boolean> = {}
+  let tfCorrect = 0
+  const missedTopicSet = new Set<QuizQuestion['topic']>()
+
+  for (const q of EQUILIBRIUM_QUIZ_QUESTIONS) {
+    if (!mcEval.results[q.id]) {
+      missedTopicSet.add(q.topic)
+    }
+  }
+
+  for (const tf of TRUE_FALSE_QUESTIONS) {
+    const ok = tfAnswers[tf.id] === tf.isTrue
+    tfResults[tf.id] = ok
+    if (ok) tfCorrect += 1
+    else missedTopicSet.add(tf.topic)
+  }
+
+  const essayKeywordHits: Record<string, number> = {}
+  let essayAnsweredCount = 0
+  for (const es of SHORT_ESSAY_QUESTIONS) {
+    const raw = (essayAnswers[es.id] || '').trim().toLowerCase()
+    if (raw.length >= 12) essayAnsweredCount += 1
+    let hits = 0
+    for (const kw of es.keywords) {
+      if (raw.includes(kw.toLowerCase())) hits += 1
+    }
+    essayKeywordHits[es.id] = hits
+  }
+
+  const objectiveCorrect = mcEval.correctCount + tfCorrect
+  const objectiveTotal = mcEval.totalCount + TRUE_FALSE_QUESTIONS.length
+  const objectivePercentage = Math.round((objectiveCorrect / objectiveTotal) * 100)
+  const missedTopics = Array.from(missedTopicSet)
+  const recommendations =
+    missedTopics.length > 0
+      ? missedTopics.map((t) => `${t}: ${TOPIC_RECOMMENDATIONS[t]}`)
+      : ['Luar biasa! Seluruh konsep kesetimbangan kimia sudah kamu kuasai dengan sempurna.']
+
+  return {
+    mcCorrect: mcEval.correctCount,
+    mcTotal: mcEval.totalCount,
+    tfCorrect,
+    tfTotal: TRUE_FALSE_QUESTIONS.length,
+    objectiveCorrect,
+    objectiveTotal,
+    objectivePercentage,
+    essayAnsweredCount,
+    essayTotal: SHORT_ESSAY_QUESTIONS.length,
+    essayKeywordHits,
+    mcResults: mcEval.results,
+    tfResults,
+    missedTopics,
+    recommendations,
+  }
+}
+
+export interface FlowchartStep {
+  stepNo: number
+  title: string
+  detail: string
+  badge: string
+}
+
+export const PROCEDURE_FLOWCHART_EXP1: FlowchartStep[] = [
+  {
+    stepNo: 1,
+    title: 'Siapkan APD & Larutan Induk',
+    detail: 'Kenakan 4 APD wajib (+ goggles), tuang 50 mL akuades ke gelas kimia 100 mL, tambah 8 tetes FeCl₃ 1 M + 8 tetes KSCN 1 M, lalu aduk hingga oranye kemerahan stabil.',
+    badge: 'Persiapan',
+  },
+  {
+    stepNo: 2,
+    title: 'Bagi ke 6 Tabung (a – f)',
+    detail: 'Tuang larutan induk sama banyak ke tabung a, b, c, d, e, f. Jadikan Tabung a sebagai kontrol pembanding warna.',
+    badge: 'Pembagian',
+  },
+  {
+    stepNo: 3,
+    title: 'Teteskan Reagen Uji (b – f)',
+    detail: 'b: +3 tetes FeCl₃ | c: +3 tetes KSCN | d: +5 tetes AgNO₃ 0,1 M | e: +5 tetes Na₂HPO₄ 1 M | f: +5 tetes NH₃ 1 M.',
+    badge: 'Uji Konsentrasi',
+  },
+  {
+    stepNo: 4,
+    title: 'Uji Pengaruh Suhu (Panas & Dingin)',
+    detail: 'Panaskan sampel perlahan di atas pembakar (jangan mendidih) dan dinginkan sampel lain dalam wadah es batu.',
+    badge: 'Uji Suhu',
+  },
+  {
+    stepNo: 5,
+    title: 'Amati & Bandingkan dengan Tabung a',
+    detail: 'Catat perubahan intensitas warna, endapan (AgSCN↓ / Fe(OH)₃↓), dan arah pergeseran kesetimbangan sesuai Asas Le Châtelier.',
+    badge: 'Analisis',
+  },
+]
+
+export const PROCEDURE_FLOWCHART_EXP2: FlowchartStep[] = [
+  {
+    stepNo: 1,
+    title: 'Ukur & Buat Larutan Awal',
+    detail: 'Ukur 50 mL akuades dengan silinder ukur 100 mL ke gelas kimia 150 mL, tambah 3 tetes KSCN 1 M + 3 tetes FeCl₃ 1 M, aduk hingga warna tetap.',
+    badge: 'Larutan Induk',
+  },
+  {
+    stepNo: 2,
+    title: 'Bagi Sama Banyak ke 5 Tabung (1 – 5)',
+    detail: 'Isi Tabung 1 sampai Tabung 5 dengan volume yang sama. Jadikan Tabung 1 sebagai pembanding.',
+    badge: 'Pembagian',
+  },
+  {
+    stepNo: 3,
+    title: 'Beri Perlakuan Konsentrasi & Volume',
+    detail: 'T2: +2 tetes FeCl₃ 1 M | T3: +2 tetes KSCN 1 M | T4: +2 butir kristal Na₂HPO₄ (konfirmasi pengampu) | T5: +5 mL akuades.',
+    badge: 'Perlakuan',
+  },
+  {
+    stepNo: 4,
+    title: 'Bandingkan Samping & Tampak Atas',
+    detail: 'Bandingkan T2, T3, T4 dengan T1 dari samping; bandingkan T5 dengan T1 dilihat dari ATAS mulut tabung.',
+    badge: 'Observasi',
+  },
+  {
+    stepNo: 5,
+    title: 'Simpulkan Konsentrasi & Pengenceran',
+    detail: 'Rumuskan hubungan arah pergeseran terhadap Q vs Kc untuk penambahan konsentrasi, pengurangan konsentrasi, dan penambahan volume.',
+    badge: 'Kesimpulan',
+  },
+]
+
+export interface StudentObservationNote {
+  observedColor: string
+  precipitate: 'Tidak ada' | 'Endapan putih' | 'Endapan cokelat kemerahan'
+  shiftDirection: '' | ShiftDirection
+  note: string
 }
 
 export const MODULE_TEXTBOOK_REFERENCES = [
